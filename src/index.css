@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: #F7F4EF;
+  --color-foreground: #252321;
+  --color-ink: #49372F;
+  --color-ink-deep: #362822;
+  --color-muted: #7C7169;
+  --color-subtle: #B6ACA3;
+  --color-line: #E2D9CE;
+  --color-surface: #E8DED2;
+  --color-surface-2: #DDD1C3;
+  --color-accent: #B98583;
+  --color-accent-from: #C99896;
+  --color-accent-to: #9D6A68;
+  --color-plum: #5E3743;
+  --color-hero-bg: #F7F5F0;
+
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Onest", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #F7F4EF;
+    color: #252321;
+    font-family: "Onest", -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow-x: hidden;
+    line-height: 1.5;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid #B98583;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.brand-wordmark {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.font-editorial {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
+.tabular-price {
+  font-variant-numeric: tabular-nums;
+}
+
+.brand-logo-light {
+  filter: brightness(0) invert(0.96);
+}
+
+.shell-container {
+  max-width: 88rem;
+  margin-inline: auto;
+  width: 100%;
+}
+
+.cat-underline {
+  position: relative;
+}
+.cat-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.2rem;
+  height: 1px;
+  background: #49372F;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.group:hover .cat-underline::after,
+.group:focus-visible .cat-underline::after,
+.cat-active .cat-underline::after {
+  transform: scaleX(1);
+}

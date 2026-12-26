@@ -1,0 +1,6 @@
+{
+  "name": "LOCAPOLA — Contemporary Women's Fashion",
+  "description": "Contemporary women's blouses, tops, sets, tunics, outerwear, and bottoms designed for everyday dressing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
