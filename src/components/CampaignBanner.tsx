@@ -7,8 +7,8 @@ interface CampaignBannerProps {
 
 export function CampaignBanner({ onExplore }: CampaignBannerProps) {
   return (
-    <section className="bg-[#F7F4EF] px-5 py-16 sm:px-8">
-      <div className="shell-container relative flex min-h-[28rem] items-end overflow-hidden rounded-[2rem] bg-[#49372F] p-8 text-white md:min-h-[36rem] md:p-16">
+    <section className="bg-background px-5 py-16 sm:px-8">
+      <div className="shell-container relative flex min-h-[28rem] items-end overflow-hidden rounded-[2rem] bg-graphite p-8 text-chalk md:min-h-[36rem] md:p-16">
         <img
           src={BRAND_ASSETS.campaign}
           alt="Editorial gaya kasual LOCAPOLA"
@@ -20,7 +20,7 @@ export function CampaignBanner({ onExplore }: CampaignBannerProps) {
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#252321]/88 via-[#252321]/64 to-[#252321]/25"
+          className="absolute inset-0 bg-gradient-to-r from-graphite/88 via-graphite/64 to-graphite/25"
         />
         <div className="relative z-10 flex max-w-[36rem] flex-col gap-5">
           <h2
@@ -29,7 +29,7 @@ export function CampaignBanner({ onExplore }: CampaignBannerProps) {
           >
             TAMPILAN FAVORIT BERIKUTNYA.
           </h2>
-          <p className="text-base leading-[1.55] text-white/90">
+          <p className="text-base leading-[1.55] text-chalk/90">
             Busana yang nyaman menemani aktivitas dari urusan pagi hingga santai sore tanpa perlu
             banyak berpikir.
           </p>
@@ -37,10 +37,10 @@ export function CampaignBanner({ onExplore }: CampaignBannerProps) {
             <button
               type="button"
               onClick={onExplore}
-              className="group inline-flex items-center gap-3 rounded-full bg-[#F7F4EF] py-1.5 pl-6 pr-1.5 text-[13px] font-medium tracking-[0.02em] text-[#252321] transition-all duration-200 hover:scale-[1.02] hover:bg-white"
+              className="group inline-flex items-center gap-3 rounded-full bg-chalk py-1.5 pl-6 pr-1.5 text-[13px] font-medium tracking-[0.02em] text-graphite transition-all duration-200 hover:scale-[1.02] hover:bg-pumice"
             >
               <span>JELAJAHI KOLEKSI</span>
-              <span className="grid h-9 w-9 place-items-center rounded-full bg-[#49372F] text-white">
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-graphite text-chalk">
                 <ArrowRight
                   className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
                   strokeWidth={2}

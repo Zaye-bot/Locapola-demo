@@ -1,46 +1,158 @@
 @import "tailwindcss";
 
 @theme {
-  --color-background: #F7F4EF;
-  --color-foreground: #252321;
-  --color-ink: #49372F;
-  --color-ink-deep: #362822;
-  --color-muted: #7C7169;
-  --color-subtle: #B6ACA3;
-  --color-line: #E2D9CE;
-  --color-surface: #E8DED2;
-  --color-surface-2: #DDD1C3;
-  --color-accent: #B98583;
-  --color-accent-from: #C99896;
-  --color-accent-to: #9D6A68;
-  --color-plum: #5E3743;
-  --color-hero-bg: #F7F5F0;
+  --color-background: var(--locapola-background);
+  --color-foreground: var(--locapola-foreground);
+  --color-ink: var(--locapola-ink);
+  --color-ink-deep: var(--locapola-ink-deep);
+  --color-muted: var(--locapola-muted);
+  --color-subtle: var(--locapola-subtle);
+  --color-line: var(--locapola-line);
+  --color-surface: var(--locapola-surface);
+  --color-surface-2: var(--locapola-surface-2);
+  --color-card: var(--locapola-card);
+  --color-accent: var(--locapola-accent);
+  --color-accent-from: var(--locapola-accent-soft);
+  --color-accent-to: var(--locapola-accent-deep);
+  --color-plum: var(--locapola-plum);
+  --color-hero-bg: var(--locapola-background);
+  --color-on-ink: var(--locapola-on-ink);
+  --color-chalk: #F2F0EA;
+  --color-pumice: #D5D0C7;
+  --color-ash: #77736C;
+  --color-graphite: #292723;
 
   --font-serif: "Cormorant Garamond", Georgia, serif;
   --font-sans: "Onest", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+:root {
+  color-scheme: light;
+  /* Palette: Chalk #F2F0EA, Pumice #D5D0C7, Ash #77736C, Graphite #292723 */
+  --locapola-chalk: #F2F0EA;
+  --locapola-pumice: #D5D0C7;
+  --locapola-ash: #77736C;
+  --locapola-graphite: #292723;
+  --locapola-background: #F2F0EA;
+  --locapola-foreground: #292723;
+  --locapola-ink: #292723;
+  --locapola-ink-deep: #1F1D1A;
+  --locapola-muted: #6B6761; /* Ash+Graphite mix for 4.5:1+ on Chalk */
+  --locapola-subtle: #706C66; /* Accessible secondary text on Chalk */
+  --locapola-line: #D5D0C7;
+  --locapola-surface: #D5D0C7;
+  --locapola-surface-2: #C9C4BA; /* Pumice-Ash mix for gentle depth */
+  --locapola-card: #F2F0EA;
+  --locapola-accent: #292723;
+  --locapola-accent-soft: #77736C;
+  --locapola-accent-deep: #1F1D1A;
+  --locapola-plum: #292723;
+  --locapola-action: #292723;
+  --locapola-action-hover: #3A3833;
+  --locapola-on-ink: #F2F0EA;
+  --locapola-danger: #A84540;
+  --locapola-radius-control: 0.75rem;
+  --locapola-shadow-dialog: 0 20px 48px rgba(41, 39, 35, 0.18);
+  --locapola-shadow-card-hover: 0 12px 28px rgba(41, 39, 35, 0.1);
+  --motion-fast: 160ms;
+  --motion-standard: 260ms;
+  --motion-page: 360ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Type scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --text-5xl: 3rem;
+  /* 8pt spacing scale */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-6: 3rem;
+  --space-8: 4rem;
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(41, 39, 35, 0.06);
+  --shadow-md: 0 6px 16px rgba(41, 39, 35, 0.08);
+  --shadow-lg: 0 16px 40px rgba(41, 39, 35, 0.12);
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
+    background: var(--locapola-background);
+    transition: background-color 240ms ease, color 240ms ease;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   body {
-    background-color: #F7F4EF;
-    color: #252321;
+    background-color: var(--locapola-background);
+    color: var(--locapola-foreground);
+    transition: background-color 240ms ease, color 240ms ease;
     font-family: "Onest", -apple-system, BlinkMacSystemFont, sans-serif;
-    overflow-x: hidden;
     line-height: 1.5;
+    background-image:
+      radial-gradient(1200px 600px at 10% -10%, color-mix(in srgb, var(--locapola-accent) 10%, transparent), transparent 60%),
+      radial-gradient(900px 500px at 90% 10%, color-mix(in srgb, var(--locapola-surface-2) 55%, transparent), transparent 65%);
+    background-attachment: fixed;
   }
 
   button {
     cursor: pointer;
   }
+  button,
+  [type="button"],
+  [type="submit"],
+  .button-primary,
+  .button-secondary {
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 400;
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    color: var(--locapola-foreground);
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--locapola-muted);
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--locapola-accent);
+    outline-offset: 2px;
+  }
+  button:not(:disabled) {
+    transition:
+      transform var(--motion-fast) var(--motion-ease),
+      color var(--motion-fast) ease,
+      background-color var(--motion-fast) ease,
+      border-color var(--motion-fast) ease,
+      box-shadow var(--motion-fast) var(--motion-ease);
+  }
+  button:not(:disabled):active {
+    transform: scale(0.985);
+  }
 
   :focus-visible {
-    outline: 2px solid #B98583;
+    outline: 2px solid var(--locapola-accent);
     outline-offset: 2px;
   }
 
@@ -56,12 +168,218 @@
   }
 }
 
+/* Dark theme uses token values directly (ink/action flip to Chalk for contrast). */
+
+.motion-button {
+  transition:
+    transform var(--motion-fast) var(--motion-ease),
+    color var(--motion-fast) ease,
+    background-color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) var(--motion-ease);
+}
+.motion-button:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+.motion-button:not(:disabled):active {
+  transform: scale(0.98);
+}
+.motion-card {
+  transition: transform var(--motion-standard) var(--motion-ease), box-shadow var(--motion-standard) var(--motion-ease);
+}
+.motion-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--locapola-shadow-card-hover);
+}
+.motion-spring {
+  transition-timing-function: var(--motion-spring);
+}
+.field-control {
+  transition: border-color var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease);
+}
+.field-control:focus-visible {
+  border-color: var(--locapola-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--locapola-accent) 18%, transparent);
+}
+.field-control:invalid:not(:placeholder-shown) {
+  border-color: var(--locapola-danger);
+}
+.field-control:valid:not(:placeholder-shown) {
+  border-color: var(--locapola-accent-soft);
+}
+.motion-backdrop {
+  animation: motion-backdrop-in var(--motion-standard) ease-out both;
+}
+.motion-dialog {
+  animation: motion-dialog-in var(--motion-standard) var(--motion-ease) both;
+}
+.motion-drawer {
+  animation: motion-drawer-in var(--motion-standard) var(--motion-ease) both;
+}
+.motion-cart-item {
+  animation: motion-item-enter 220ms var(--motion-ease) both;
+}
+.motion-table tbody tr {
+  animation: motion-item-enter 260ms var(--motion-ease) both;
+}
+.motion-table tbody tr:nth-child(2) { animation-delay: 30ms; }
+.motion-table tbody tr:nth-child(3) { animation-delay: 60ms; }
+.motion-table tbody tr:nth-child(4) { animation-delay: 90ms; }
+.motion-table tbody tr:nth-child(n + 5) { animation-delay: 120ms; }
+.toast-progress {
+  animation: toast-progress 2.4s linear both;
+}
+.motion-exit.motion-backdrop {
+  animation: motion-backdrop-out 180ms ease-in both;
+}
+.motion-exit.motion-dialog {
+  animation: motion-dialog-out 180ms ease-in both;
+}
+.motion-exit.motion-drawer {
+  animation: motion-drawer-out 180ms ease-in both;
+}
+.motion-exit:not(.motion-backdrop):not(.motion-dialog):not(.motion-drawer) {
+  animation: motion-backdrop-out 180ms ease-in both;
+}
+.motion-page-enter {
+  animation: motion-page-enter var(--motion-page) var(--motion-ease) both;
+}
+.motion-stagger > * {
+  animation: motion-item-enter 320ms var(--motion-ease) both;
+}
+.motion-stagger > :nth-child(1) { animation-delay: 0ms; }
+.motion-stagger > :nth-child(2) { animation-delay: 35ms; }
+.motion-stagger > :nth-child(3) { animation-delay: 70ms; }
+.motion-stagger > :nth-child(4) { animation-delay: 105ms; }
+.motion-stagger > :nth-child(5) { animation-delay: 140ms; }
+.motion-stagger > :nth-child(n + 6) { animation-delay: 175ms; }
+@keyframes motion-page-enter {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes motion-item-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes motion-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes motion-dialog-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes motion-drawer-in {
+  from { opacity: 0.8; transform: translateX(18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes motion-backdrop-out {
+  to { opacity: 0; }
+}
+@keyframes motion-dialog-out {
+  to { opacity: 0; transform: translateY(6px) scale(0.99); }
+}
+@keyframes motion-drawer-out {
+  to { opacity: 0.8; transform: translateX(18px); }
+}
+@keyframes toast-progress {
+  to { transform: scaleX(0); }
+}
+
 .brand-wordmark {
   font-family: "Cormorant Garamond", Georgia, serif;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   line-height: 1;
+}
+
+.header-utility {
+  display: inline-flex;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0 0.15rem;
+  color: var(--locapola-foreground);
+  transition: color var(--motion-fast) ease;
+}
+
+.header-utility:hover {
+  color: var(--locapola-ink);
+}
+
+.header-utility:active {
+  transform: none;
+}
+
+.header-utility-icon {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.header-utility-label {
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.header-utility-count {
+  min-width: 0.7rem;
+  color: var(--locapola-muted);
+  font-size: 0.68rem;
+  font-weight: 500;
+  line-height: 1;
+  text-align: center;
+}
+
+.header-utility-expanded {
+  min-width: auto;
+  gap: 0.55rem;
+  padding-inline: 0.6rem;
+}
+
+.social-link {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.65rem;
+  color: rgb(242 240 234 / 0.72);
+  font-size: 0.875rem;
+  line-height: 1.25;
+  transition: color var(--motion-fast) ease;
+}
+
+.social-link:hover {
+  color: #F2F0EA;
+}
+
+.social-link-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  object-fit: contain;
+  transition: transform var(--motion-standard) var(--motion-ease);
+}
+
+.social-link:hover .social-link-icon {
+  transform: translateY(-1px) scale(1.06);
+}
+
+.social-link-label {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .font-editorial {
@@ -72,8 +390,15 @@
   font-variant-numeric: tabular-nums;
 }
 
-.brand-logo-light {
-  filter: brightness(0) invert(0.96);
+.brand-mark {
+  /* Tints the mark image to Graphite #292723 on light surfaces. */
+  filter: brightness(0) saturate(100%) invert(12%) sepia(7%) saturate(500%)
+    hue-rotate(7deg) brightness(95%) contrast(92%);
+}
+
+.brand-mark-on-light {
+  filter: brightness(0) saturate(100%) invert(12%) sepia(7%) saturate(500%)
+    hue-rotate(7deg) brightness(95%) contrast(92%);
 }
 
 .shell-container {
@@ -81,6 +406,93 @@
   margin-inline: auto;
   width: 100%;
 }
+
+@media (max-width: 25rem) {
+  .header-wordmark {
+    display: none;
+  }
+}
+
+@media (max-width: 40rem) {
+  .header-utilities {
+    gap: 0.25rem;
+  }
+}
+
+.button-label {
+  white-space: nowrap;
+}
+
+.field-control {
+  min-height: 2.75rem;
+  border: 1px solid var(--locapola-line);
+  border-radius: var(--locapola-radius-control);
+  background: var(--locapola-card);
+  padding: 0.625rem 0.75rem;
+  color: var(--locapola-foreground);
+  font-size: 0.875rem;
+}
+
+.field-control::placeholder {
+  color: var(--locapola-muted);
+}
+
+.field-control:focus-visible {
+  border-color: var(--locapola-ink);
+}
+
+.button-primary,
+.button-secondary {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  padding: 0.625rem 1.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition:
+    background-color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    color var(--motion-fast) ease,
+    transform var(--motion-fast) var(--motion-ease);
+}
+
+.button-primary {
+  border-color: var(--locapola-action);
+  background: var(--locapola-action);
+  color: var(--locapola-on-ink);
+}
+
+.button-primary:hover:not(:disabled) {
+  border-color: var(--locapola-action-hover);
+  background: var(--locapola-action-hover);
+}
+
+.button-secondary {
+  border-color: var(--locapola-line);
+  background: var(--locapola-card);
+  color: var(--locapola-ink);
+}
+
+.button-secondary:hover:not(:disabled) {
+  border-color: var(--locapola-ink);
+  background: var(--locapola-surface);
+}
+
+.button-primary:disabled,
+.button-secondary:disabled {
+  opacity: 0.5;
+}
+
+.shadow-dialog {
+  box-shadow: var(--locapola-shadow-dialog);
+}
+
 
 .cat-underline {
   position: relative;
@@ -92,13 +504,75 @@
   right: 0;
   bottom: -0.2rem;
   height: 1px;
-  background: #49372F;
+  background: var(--locapola-ink);
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-page-enter,
+  .motion-stagger > *,
+  .motion-backdrop,
+  .motion-dialog,
+  .motion-drawer,
+  .motion-cart-item {
+    animation: none;
+  }
+  .motion-table tbody tr,
+  .toast-progress {
+    animation: none;
+  }
+  .motion-button,
+  .motion-card {
+    transition: none;
+  }
 }
 .group:hover .cat-underline::after,
 .group:focus-visible .cat-underline::after,
 .cat-active .cat-underline::after {
   transform: scaleX(1);
+}
+
+.glass {
+  background: color-mix(in srgb, var(--locapola-card) 60%, transparent);
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  border: 1px solid color-mix(in srgb, var(--locapola-line) 70%, transparent);
+}
+.glass-strong {
+  background: color-mix(in srgb, var(--locapola-card) 78%, transparent);
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  border: 1px solid color-mix(in srgb, var(--locapola-line) 80%, transparent);
+}
+.ambient-light::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(600px 400px at 20% 30%, color-mix(in srgb, var(--locapola-accent) 5%, transparent), transparent 70%),
+    radial-gradient(500px 350px at 80% 70%, color-mix(in srgb, var(--locapola-surface-2) 35%, transparent), transparent 70%);
+}
+
+/* Subtle film grain for depth (no color shift) */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.6 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before { display: none; }
+}
+
+/* Section divider utility */
+.section-divider {
+  border-top: 1px solid var(--locapola-line);
 }

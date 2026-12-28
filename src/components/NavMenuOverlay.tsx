@@ -14,7 +14,8 @@ interface NavMenuOverlayProps {
   onNavigate: (id: string) => void;
   onSelectCategory: (cat: CategoryFilter) => void;
   onOpenProduct: (product: Product) => void;
-  onSocialClick: (channel: string) => void;
+  onSocialClick?: (channel: string) => void;
+  products?: Product[];
 }
 
 export function NavMenuOverlay({
@@ -30,12 +31,12 @@ export function NavMenuOverlay({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-[#49372F] text-white"
+      className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-graphite text-chalk"
       role="dialog"
       aria-modal="true"
       aria-label="Navigasi situs"
     >
-      <div className="shell-container flex items-center justify-between border-b border-white/10 px-5 py-5 sm:px-8 sm:py-6">
+      <div className="shell-container flex items-center justify-between border-b border-chalk/10 px-5 py-5 sm:px-8 sm:py-6">
         <div className="flex items-center gap-2 text-xl font-semibold tracking-[0.14em]">
           <img
             src={BRAND_ASSETS.logo}
@@ -51,7 +52,7 @@ export function NavMenuOverlay({
         <button
           type="button"
           onClick={onClose}
-          className="inline-flex items-center gap-1.5 rounded-full border border-white/24 px-4.5 py-2 text-xs font-semibold uppercase tracking-[0.06em] text-white/88 transition-colors hover:border-white hover:bg-white/10 hover:text-white"
+          className="inline-flex items-center gap-1.5 rounded-full border border-chalk/24 px-4.5 py-2 text-xs font-semibold uppercase tracking-[0.06em] text-chalk/88 transition-colors hover:border-chalk hover:bg-chalk/10 hover:text-chalk"
         >
           <span>Tutup</span>
           <X className="h-3.5 w-3.5" strokeWidth={2} />
@@ -69,16 +70,16 @@ export function NavMenuOverlay({
                     onClose();
                     onNavigate(item.id);
                   }}
-                  className="group flex w-full items-center gap-4 border-b border-white/8 py-2.5 text-left transition-colors hover:border-white/28"
+                  className="group flex w-full items-center gap-4 border-b border-chalk/8 py-2.5 text-left transition-colors hover:border-chalk/28"
                 >
-                  <span className="tabular-price min-w-[1.75rem] text-sm font-medium text-white/42 transition-colors group-hover:text-[#B98583]">
+                  <span className="tabular-price min-w-[1.75rem] text-sm font-medium text-chalk/42 transition-colors group-hover:text-pumice">
                     {item.idx}
                   </span>
-                  <span className="font-editorial text-[2.25rem] font-semibold leading-[1.12] tracking-[-0.01em] text-white/82 transition-all duration-200 group-hover:translate-x-1.5 group-hover:text-white sm:text-[3.25rem]">
+                  <span className="font-editorial text-[2.25rem] font-semibold leading-[1.12] tracking-[-0.01em] text-chalk/82 transition-all duration-200 group-hover:translate-x-1.5 group-hover:text-chalk sm:text-[3.25rem]">
                     {item.label}
                   </span>
                   <ArrowRight
-                    className="ml-auto h-5 w-5 -translate-x-2 text-[#B98583] opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100"
+                    className="ml-auto h-5 w-5 -translate-x-2 text-pumice opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100"
                     strokeWidth={1.8}
                   />
                 </button>
@@ -86,9 +87,9 @@ export function NavMenuOverlay({
             ))}
           </ul>
 
-          <div className="flex flex-col gap-6 rounded-[1.5rem] border border-white/12 bg-white/5 p-6">
+          <div className="flex flex-col gap-6 rounded-[1.5rem] border border-chalk/12 bg-chalk/5 p-6">
             <div>
-              <div className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-white/56">
+              <div className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-chalk/58">
                 Jelajahi Kategori
               </div>
               <div className="flex flex-wrap gap-2">
@@ -100,7 +101,7 @@ export function NavMenuOverlay({
                       onClose();
                       onSelectCategory(tab.id);
                     }}
-                    className="rounded-full border border-white/20 bg-white/6 px-3.5 py-1.5 text-xs font-medium text-white/88 transition-colors hover:border-white hover:bg-white hover:text-[#49372F]"
+                    className="rounded-full border border-chalk/20 bg-chalk/6 px-3.5 py-1.5 text-xs font-medium text-chalk/88 transition-colors hover:border-chalk hover:bg-pumice hover:text-graphite"
                   >
                     {tab.id === 'All' ? 'Semua Produk' : tab.id}
                   </button>
@@ -110,7 +111,7 @@ export function NavMenuOverlay({
 
             {featured && (
               <div>
-                <div className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-white/56">
+                <div className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-chalk/58">
                   Produk Unggulan
                 </div>
                 <button
@@ -119,7 +120,7 @@ export function NavMenuOverlay({
                     onClose();
                     onOpenProduct(featured);
                   }}
-                  className="flex w-full items-center gap-4 rounded-2xl border border-white/10 bg-white/6 p-3.5 text-left transition-colors hover:border-white/26 hover:bg-white/12"
+                  className="flex w-full items-center gap-4 rounded-2xl border border-chalk/10 bg-chalk/6 p-3.5 text-left transition-colors hover:border-chalk/26 hover:bg-pumice/12"
                 >
                   <img
                     src={featured.img}
@@ -131,13 +132,13 @@ export function NavMenuOverlay({
                     }}
                   />
                   <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#B98583]">
+                    <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-pumice">
                       Katalog Resmi • 5 Warna
                     </div>
-                    <div className="font-editorial mt-0.5 text-xl font-semibold text-white">
+                    <div className="font-editorial mt-0.5 text-xl font-semibold text-chalk">
                       {featured.name}
                     </div>
-                    <div className="tabular-price mt-0.5 text-[13px] text-white/72">
+                    <div className="tabular-price mt-0.5 text-[13px] text-chalk/72">
                       Rp150.000 • Lihat Detail →
                     </div>
                   </div>
@@ -145,27 +146,27 @@ export function NavMenuOverlay({
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3 text-xs text-white/62">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-chalk/10 pt-3 text-xs text-chalk/62">
               <span>Pakaian Wanita Kontemporer</span>
               <div className="flex gap-4">
                 <button
                   type="button"
-                  onClick={() => onSocialClick('instagram')}
-                  className="font-medium text-white/82 hover:text-white hover:underline"
+                  onClick={() => onSocialClick?.('')}
+                  className="font-medium text-chalk/82 hover:text-chalk hover:underline"
                 >
                   Instagram
                 </button>
                 <button
                   type="button"
-                  onClick={() => onSocialClick('tiktok')}
-                  className="font-medium text-white/82 hover:text-white hover:underline"
+                  onClick={() => onSocialClick?.('')}
+                  className="font-medium text-chalk/82 hover:text-chalk hover:underline"
                 >
                   TikTok
                 </button>
                 <button
                   type="button"
-                  onClick={() => onSocialClick('whatsapp')}
-                  className="font-medium text-white/82 hover:text-white hover:underline"
+                  onClick={() => onSocialClick?.('')}
+                  className="font-medium text-chalk/82 hover:text-chalk hover:underline"
                 >
                   WhatsApp
                 </button>

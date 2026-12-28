@@ -1,7 +1,6 @@
-import { useMemo, useState, type RefObject } from 'react';
+﻿import { Heart } from 'lucide-react';
+import { useEffect, useMemo, useState, type RefObject } from 'react';
 import {
-  FILTER_TABS,
-  PRODUCTS,
   formatRp,
   type CategoryFilter,
   type Product,
@@ -9,6 +8,7 @@ import {
 } from '../data/catalog';
 
 interface ProductCatalogProps {
+  products: Product[];
   activeCategory: CategoryFilter;
   onCategoryChange: (cat: CategoryFilter) => void;
   searchQuery: string;
@@ -18,7 +18,171 @@ interface ProductCatalogProps {
   onQuickAdd: (product: Product) => void;
 }
 
+const WISHLIST_KEY = 'locapola_wishlist_v1';
+
+function loadWishlist(): Set<string> {
+  try {
+    const raw = window.localStorage.getItem(WISHLIST_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? new Set(parsed as string[]) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
+function useNow() {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  return now;
+}
+
+function formatCountdown(ms: number): string {
+  if (ms <= 0) return '00:00:00';
+  const total = Math.floor(ms / 1000);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(h)}:${pad(m)}:${pad(s)}`;
+}
+
+function FlashSaleBadge({ endsAt }: { endsAt: string }) {
+  const now = useNow();
+  const remaining = new Date(endsAt).getTime() - now;
+  if (remaining <= 0) return null;
+  return (
+    <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-pink-500 to-orange-400 px-2.5 py-1 text-[10.5px] font-medium text-white shadow-sm">
+      <span aria-hidden="true">⚡</span>
+      Flash sale
+      <span className="tabular-nums">{formatCountdown(remaining)}</span>
+    </span>
+  );
+}
+
+function ProductCard({
+  product,
+  onOpenProduct,
+  onQuickAdd,
+  wishlisted,
+  onToggleWishlist,
+}: {
+  product: Product;
+  onOpenProduct: (p: Product) => void;
+  onQuickAdd: (p: Product) => void;
+  wishlisted: boolean;
+  onToggleWishlist: (id: string) => void;
+}) {
+  const hasDiscount =
+    typeof product.originalPrice === 'number' &&
+    product.originalPrice > product.price;
+  const hasPromo =
+    typeof product.promoEndsAt === 'string' && product.promoEndsAt.length > 0;
+
+  const subtitle =
+    product.variants.length > 0
+      ? product.variants.slice(0, 2).join(', ') +
+        (product.variants.length > 2 ? '…' : '')
+      : product.sizes[0] || product.category;
+
+  return (
+    <article className="motion-card group flex flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-[0_4px_12px_rgba(41,39,35,0.07)] hover:shadow-[0_12px_28px_rgba(41,39,35,0.12)]">
+      <div className="relative aspect-[4/5] overflow-hidden bg-surface">
+        <button
+          type="button"
+          onClick={() => onOpenProduct(product)}
+          aria-label={`Lihat detail ${product.name}`}
+          className="block h-full w-full"
+        >
+          {product.img ? (
+            <img
+              src={product.img}
+              alt={product.name}
+              width={400}
+              height={500}
+              referrerPolicy="no-referrer"
+              loading="lazy"
+              className="h-full w-full object-cover object-[center_20%] transition-transform duration-500 ease-out group-hover:scale-105"
+              onError={(e) => {
+                e.currentTarget.style.opacity = '0';
+              }}
+            />
+          ) : (
+            <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center">
+              <span className="text-[10.5px] font-medium uppercase tracking-[0.16em] text-muted">
+                {product.category}
+              </span>
+              <span className="font-editorial text-[1.45rem] font-medium leading-[1.15] text-ink">
+                {product.name}
+              </span>
+            </div>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onToggleWishlist(product.id)}
+          aria-label={wishlisted ? 'Hapus dari wishlist' : 'Simpan ke wishlist'}
+          aria-pressed={wishlisted}
+          className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-card/90 text-ink shadow-sm transition-colors hover:bg-card"
+        >
+          <Heart
+            className="h-4 w-4"
+            strokeWidth={1.8}
+            fill={wishlisted ? 'currentColor' : 'none'}
+          />
+        </button>
+
+        {hasPromo && (
+          <FlashSaleBadge endsAt={product.promoEndsAt as string} />
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col gap-1 p-3">
+        <h3 className="text-base font-semibold leading-tight text-ink">
+          {product.name}
+        </h3>
+        <p className="text-xs leading-[1.4] text-muted">{subtitle}</p>
+
+        {hasDiscount ? (
+          <div className="mt-1.5 flex flex-col gap-0.5">
+            <span className="tabular-price text-base font-semibold text-[#A84540]">
+              {formatRp(product.price)}
+            </span>
+            <div className="flex items-center gap-2">
+              <span className="tabular-price text-xs text-muted line-through">
+                {formatRp(product.originalPrice as number)}
+              </span>
+              {typeof product.discountPercent === 'number' && (
+                <span className="rounded bg-[#A84540]/10 px-1.5 py-0.5 text-[10.5px] font-medium text-[#A84540]">
+                  -{product.discountPercent}%
+                </span>
+              )}
+            </div>
+          </div>
+        ) : (
+          <span className="tabular-price mt-1.5 text-base font-semibold text-ink">
+            {formatRp(product.price)}
+          </span>
+        )}
+
+        <button
+          type="button"
+          onClick={() => onQuickAdd(product)}
+          className="motion-button mt-2.5 w-full rounded-lg border border-ink bg-card px-3 py-2 text-sm text-ink transition-colors hover:bg-ink hover:text-on-ink"
+        >
+          Pesan
+        </button>
+      </div>
+    </article>
+  );
+}
+
 export function ProductCatalog({
+  products,
   activeCategory,
   onCategoryChange,
   searchQuery,
@@ -28,12 +192,42 @@ export function ProductCatalog({
   onQuickAdd,
 }: ProductCatalogProps) {
   const [sortMode, setSortMode] = useState<SortMode>('featured');
+  const [wishlist, setWishlist] = useState<Set<string>>(() => loadWishlist());
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(WISHLIST_KEY, JSON.stringify([...wishlist]));
+    } catch {
+      // ignore
+    }
+  }, [wishlist]);
+
+  const toggleWishlist = (id: string) => {
+    setWishlist((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const tabs = useMemo(() => {
+    const tops = products.filter((p) => p.category === 'Tops').length;
+    const outer = products.filter((p) => p.category === 'Outerwear').length;
+    const bottoms = products.filter((p) => p.category === 'Bottoms').length;
+    return [
+      { id: 'All' as const, label: 'Semua Produk' },
+      { id: 'Tops' as const, label: `Tops (${tops})` },
+      { id: 'Outerwear' as const, label: `Outerwear (${outer})` },
+      { id: 'Bottoms' as const, label: `Bottoms (${bottoms})` },
+    ];
+  }, [products]);
 
   const filteredProducts = useMemo(() => {
     let list =
       activeCategory === 'All'
-        ? [...PRODUCTS]
-        : PRODUCTS.filter((p) => p.category === activeCategory);
+        ? [...products]
+        : products.filter((p) => p.category === activeCategory);
 
     if (searchQuery.trim()) {
       const q = searchQuery.trim().toLowerCase();
@@ -52,18 +246,18 @@ export function ProductCatalog({
     else list.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
 
     return list;
-  }, [activeCategory, searchQuery, sortMode]);
+  }, [products, activeCategory, searchQuery, sortMode]);
 
   return (
-    <section id="shop" className="bg-[#F7F4EF]">
+    <section id="shop" className="bg-background">
       <div className="shell-container px-5 pb-20 pt-12 sm:px-8 lg:pb-28">
-        <div className="mb-10 flex flex-col justify-between gap-3.5 md:flex-row md:items-end">
-          <h2 className="font-editorial text-[2.375rem] font-semibold leading-[1.04] tracking-[-0.02em] text-[#49372F] sm:text-[3.125rem]">
-            KATALOG PRODUK
+        <div className="mb-8 flex flex-col justify-between gap-3.5 md:flex-row md:items-end">
+          <h2 className="font-editorial text-[2.375rem] font-semibold leading-[1.04] tracking-[-0.02em] text-ink sm:text-[3.125rem]">
+            Belanja
           </h2>
-          <p className="max-w-[38ch] text-[15px] leading-[1.55] text-[#49372F]/72">
-            12 koleksi resmi LOCAPOLA. Klik produk mana saja untuk melihat ukuran, warna, dan
-            detail lengkapnya.
+          <p className="max-w-[38ch] text-[15px] leading-[1.55] text-ink/72">
+            {products.length} koleksi resmi LOCAPOLA. Pilih produk untuk melihat
+            ukuran, warna, dan detail lengkapnya.
           </p>
         </div>
 
@@ -73,7 +267,7 @@ export function ProductCatalog({
             role="tablist"
             aria-label="Filter produk berdasarkan kategori"
           >
-            {FILTER_TABS.map((tab) => {
+            {tabs.map((tab) => {
               const active = activeCategory === tab.id;
               return (
                 <button
@@ -82,10 +276,10 @@ export function ProductCatalog({
                   role="tab"
                   aria-selected={active}
                   onClick={() => onCategoryChange(tab.id)}
-                  className={`whitespace-nowrap shrink-0 rounded-full border px-4 py-2 text-[13px] font-medium transition-all duration-200 ${
+                  className={`whitespace-nowrap shrink-0 rounded-full border px-4 py-2 text-[13px] transition-all duration-200 ${
                     active
-                      ? 'border-[#49372F] bg-[#49372F] text-white'
-                      : 'border-[#E2D9CE] bg-white text-[#49372F]/80 hover:border-[#49372F] hover:text-[#49372F]'
+                      ? 'border-ink bg-ink text-on-ink'
+                      : 'border-line bg-card text-ink/80 hover:border-ink hover:text-ink'
                   }`}
                 >
                   {tab.label}
@@ -105,7 +299,7 @@ export function ProductCatalog({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Cari nama produk..."
-              className="h-10 min-w-[12rem] flex-1 border border-[#E2D9CE] bg-white px-3.5 text-[13px] text-[#49372F] placeholder:text-[#7C7169] focus:border-[#49372F] focus:outline-none md:flex-initial"
+              className="field-control min-w-[12rem] w-full flex-1 md:w-auto md:flex-initial"
             />
             <label htmlFor="shopSortSelect" className="sr-only">
               Urutkan produk
@@ -114,7 +308,7 @@ export function ProductCatalog({
               id="shopSortSelect"
               value={sortMode}
               onChange={(e) => setSortMode(e.target.value as SortMode)}
-              className="h-10 cursor-pointer border border-[#E2D9CE] bg-white px-3.5 text-[13px] text-[#49372F] focus:border-[#49372F] focus:outline-none"
+              className="field-control w-full cursor-pointer sm:w-auto"
             >
               <option value="featured">Urutkan: Unggulan</option>
               <option value="price-asc">Harga: Terendah</option>
@@ -124,14 +318,15 @@ export function ProductCatalog({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+        <div className="motion-stagger grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 lg:gap-5">
           {filteredProducts.length === 0 ? (
-            <div className="col-span-full border border-[#E2D9CE] bg-white px-6 py-16 text-center">
-              <h3 className="font-editorial mb-2 text-[1.75rem] text-[#49372F]">
+            <div className="col-span-full border border-line bg-card px-6 py-16 text-center">
+              <h3 className="font-editorial mb-2 text-[1.75rem] text-ink">
                 Produk tidak ditemukan
               </h3>
-              <p className="mb-5 text-sm text-[#7C7169]">
-                Tidak ada produk yang cocok dengan kata kunci atau kategori yang dipilih.
+              <p className="mb-5 text-sm text-muted">
+                Tidak ada produk yang cocok dengan kata kunci atau kategori yang
+                dipilih.
               </p>
               <button
                 type="button"
@@ -139,122 +334,22 @@ export function ProductCatalog({
                   onSearchChange('');
                   onCategoryChange('All');
                 }}
-                className="rounded-full bg-[#49372F] px-7 py-3 text-[13px] font-medium text-white transition-colors hover:bg-[#252321]"
+                className="rounded-full bg-ink px-7 py-3 text-[13px] font-medium text-on-ink transition-colors hover:bg-ink-deep"
               >
                 Tampilkan Semua Produk
               </button>
             </div>
           ) : (
-            filteredProducts.map((p) => {
-              const variantSummary =
-                p.variants.length > 1
-                  ? `${p.variants.length} warna: ${p.variants.slice(0, 3).join(', ')}${
-                      p.variants.length > 3 ? '…' : ''
-                    }`
-                  : p.variants[0] || p.sizes[0];
-
-              return (
-                <article
-                  key={p.id}
-                  className="group flex flex-col overflow-hidden rounded-[1.25rem] border border-[#E2D9CE] bg-[#E8DED2] transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-[0_16px_32px_rgba(73,55,47,0.08)]"
-                >
-                  <div className="relative aspect-[3/4] overflow-hidden bg-[#E8DED2]">
-                    <button
-                      type="button"
-                      onClick={() => onOpenProduct(p)}
-                      aria-label={`Lihat detail ${p.name}`}
-                      className="block h-full w-full text-left"
-                    >
-                      {p.img ? (
-                        <>
-                          <img
-                            src={p.img}
-                            alt={p.name}
-                            referrerPolicy="no-referrer"
-                            loading="lazy"
-                            className="h-full w-full object-cover object-[center_20%] transition-transform duration-500 ease-out group-hover:scale-105"
-                            onError={(e) => {
-                              e.currentTarget.style.opacity = '0';
-                            }}
-                          />
-                          {p.imgBack && (
-                            <img
-                              src={p.imgBack}
-                              alt={`${p.name} tampilan lain`}
-                              referrerPolicy="no-referrer"
-                              loading="lazy"
-                              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[center_20%] opacity-0 transition-all duration-300 ease-out group-hover:scale-105 group-hover:opacity-100"
-                              onError={(e) => {
-                                e.currentTarget.style.opacity = '0';
-                              }}
-                            />
-                          )}
-                        </>
-                      ) : (
-                        <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#E8DED2] p-6 text-center">
-                          <span className="text-[10.5px] font-medium uppercase tracking-[0.16em] text-[#7C7169]">
-                            {p.category}
-                          </span>
-                          <span className="font-editorial text-[1.45rem] font-medium leading-[1.15] text-[#49372F]">
-                            {p.name}
-                          </span>
-                          <span className="text-[11.5px] text-[#7C7169]">Katalog Resmi 2027</span>
-                        </div>
-                      )}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => onOpenProduct(p)}
-                      className="absolute bottom-3.5 right-3.5 z-10 rounded-full border border-[#E2D9CE] bg-white/92 px-3.5 py-1.5 text-xs font-semibold text-[#49372F] backdrop-blur-sm transition-colors duration-200 hover:border-[#49372F] hover:bg-[#49372F] hover:text-white"
-                    >
-                      LIHAT DETAIL
-                    </button>
-                  </div>
-
-                  <div className="flex flex-1 flex-col gap-1.5 bg-white p-4.5">
-                    <span className="text-xs font-medium text-[#7C7169]">
-                      {p.category} • {p.sizes[0]}
-                    </span>
-                    <h3 className="text-base font-semibold tracking-[-0.01em] text-[#49372F]">
-                      <button
-                        type="button"
-                        onClick={() => onOpenProduct(p)}
-                        className="text-left hover:underline"
-                      >
-                        {p.name}
-                      </button>
-                    </h3>
-                    {p.variants.length > 0 && (
-                      <div className="mt-0.5 flex items-center gap-1.5" aria-label="Pilihan warna">
-                        {p.variants.map((v) => (
-                          <span
-                            key={v}
-                            title={v}
-                            className="h-3.5 w-3.5 shrink-0 rounded-full border border-[#252321]/25"
-                            style={{ backgroundColor: p.swatchColors[v] || '#E8DED2' }}
-                          />
-                        ))}
-                      </div>
-                    )}
-                    <p className="text-xs leading-[1.4] text-[#7C7169]">{variantSummary}</p>
-
-                    <div className="mt-auto flex items-center justify-between gap-2 pt-3.5">
-                      <span className="tabular-price text-[15px] font-semibold text-[#49372F]">
-                        {formatRp(p.price)}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => onQuickAdd(p)}
-                        className="whitespace-nowrap shrink-0 rounded-full bg-[#49372F] px-3.5 py-2 text-xs font-semibold text-white transition-colors duration-200 hover:bg-[#B98583]"
-                      >
-                        TAMBAH KE TAS
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              );
-            })
+            filteredProducts.map((p) => (
+              <ProductCard
+                key={p.id}
+                product={p}
+                onOpenProduct={onOpenProduct}
+                onQuickAdd={onQuickAdd}
+                wishlisted={wishlist.has(p.id)}
+                onToggleWishlist={toggleWishlist}
+              />
+            ))
           )}
         </div>
       </div>

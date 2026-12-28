@@ -1,127 +1,181 @@
-import { Lock, RotateCcw, ShoppingBag, Truck } from 'lucide-react';
-import { PRODUCTS, type Product } from '../data/catalog';
+﻿import { useEffect, useRef, useState } from 'react';
+import { Star } from 'lucide-react';
+import { supabase } from '../lib/supabase';
 
-interface CustomerInfoSectionProps {
-  onOpenProduct: (product: Product) => void;
+type CommentItem = {
+  id: string;
+  name: string;
+  message: string;
+  rating: number;
+  createdAt: string;
+};
+
+const COMMENTS_KEY = 'locapola_order_comments_v1';
+
+function loadComments(): CommentItem[] {
+  try {
+    const raw = window.localStorage.getItem(COMMENTS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as CommentItem[]) : [];
+  } catch {
+    return [];
+  }
 }
 
-const INFO_ITEMS = [
-  {
-    icon: ShoppingBag,
-    title: 'CARA PEMESANAN',
-    desc: 'Pilih produk, warna, dan ukuran yang tersedia, masukkan ke tas belanja, lalu lanjutkan ke halaman checkout.',
-  },
-  {
-    icon: Truck,
-    title: 'PENGIRIMAN',
-    desc: 'Detail ekspedisi, estimasi waktu pengiriman, dan ongkos kirim dikonfirmasi sesuai alamat tujuan saat checkout.',
-  },
-  {
-    icon: RotateCcw,
-    title: 'PENUKARAN & BANTUAN',
-    desc: 'Informasi kebijakan penukaran dan bantuan pelanggan tersedia melalui kanal resmi LOCAPOLA.',
-  },
-  {
-    icon: Lock,
-    title: 'UKURAN KATALOG',
-    desc: 'Setiap produk dilengkapi spesifikasi lingkar dada, pinggang, atau panjang dalam satuan sentimeter.',
-  },
-];
+export function CustomerInfoSection() {
+  const [comments, setComments] = useState<CommentItem[]>(() => loadComments());
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
 
-const STYLING_GUIDES = [
-  {
-    idx: '01',
-    quote:
-      '“Padukan Aster Blouse warna Mahogany atau Baby Pink dengan Ivy Pleats Pants untuk tampilan rapi sehari-hari.”',
-    name: 'Aster Blouse',
-    meta: 'Tersedia ukuran S-M & L-XL',
-    productId: 'aster-blouse',
-  },
-  {
-    idx: '02',
-    quote:
-      '“Kenakan Viola Top motif Plaid Brown atau Denim bersama Balloon Pants warna Ivory atau Beige.”',
-    name: 'Viola Top',
-    meta: 'Tersedia ukuran S/M & L/XL',
-    productId: 'viola-top',
-  },
-  {
-    idx: '03',
-    quote:
-      '“Lengkapi tampilan kasual dengan Polka Jacket potongan cropped di atas atasan netral pilihanmu.”',
-    name: 'Polka Jacket',
-    meta: 'One Size • Panjang 50 cm',
-    productId: 'polka-jacket',
-  },
-];
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(COMMENTS_KEY, JSON.stringify(comments));
+    } catch {
+      // ignore
+    }
+  }, [comments]);
 
-export function CustomerInfoSection({ onOpenProduct }: CustomerInfoSectionProps) {
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      if (!supabase) return;
+      const { data, error } = await supabase
+        .from('order_comments')
+        .select('id, customer_name, message, rating, created_at')
+        .eq('is_published', true)
+        .order('created_at', { ascending: false })
+        .limit(11);
+      if (cancelled || error || !data) return;
+      const mapped = data.map((row: Record<string, unknown>) => ({
+        id: String(row.id),
+        name: String(row.customer_name || 'Pelanggan'),
+        message: String(row.message || ''),
+        rating: Number(row.rating || 5),
+        createdAt: String(row.created_at || new Date().toISOString()),
+      }));
+      if (mapped.length > 0) setComments(mapped);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (comments.length <= 1) return;
+    const id = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % comments.length);
+    }, 5000);
+    return () => window.clearInterval(id);
+  }, [comments.length]);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const card = el.firstElementChild as HTMLElement | null;
+    if (!card) return;
+    const gap = 20;
+    const step = card.offsetWidth + gap;
+    el.scrollTo({ left: activeIndex * step, behavior: 'smooth' });
+  }, [activeIndex]);
+
   return (
     <>
-      <section id="info" className="border-t border-[#E2D9CE] bg-white">
+      <section id="info" className="border-t border-line bg-card">
         <div className="shell-container px-5 py-20 sm:px-8">
           <div className="mb-10">
-            <h2 className="font-editorial text-[2.375rem] font-semibold leading-[1.04] tracking-[-0.02em] text-[#49372F] sm:text-[3.125rem]">
+            <h2 className="font-editorial text-[2.375rem] font-semibold leading-[1.04] tracking-[-0.02em] text-ink sm:text-[3.125rem]">
               INFORMASI PELANGGAN.
             </h2>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {INFO_ITEMS.map(({ icon: Icon, title, desc }) => (
+            {[
+              {
+                title: 'CARA PEMESANAN',
+                desc: 'Pilih produk, warna, dan ukuran yang tersedia, masukkan ke tas belanja, lalu lanjutkan ke halaman checkout.',
+              },
+              {
+                title: 'PENGIRIMAN',
+                desc: 'Detail ekspedisi, estimasi waktu pengiriman, dan ongkos kirim dikonfirmasi sesuai alamat tujuan saat checkout.',
+              },
+              {
+                title: 'PENUKARAN & BANTUAN',
+                desc: 'Informasi kebijakan penukaran dan bantuan pelanggan tersedia melalui kanal resmi LOCAPOLA.',
+              },
+              {
+                title: 'UKURAN KATALOG',
+                desc: 'Setiap produk dilengkapi spesifikasi lingkar dada, pinggang, atau panjang dalam satuan sentimeter.',
+              },
+            ].map(({ title, desc }) => (
               <div
                 key={title}
-                className="flex flex-col gap-3.5 rounded-[1.25rem] border border-[#E2D9CE] bg-white p-6 transition-colors duration-200 hover:border-[#49372F] hover:bg-[#E8DED2]/45"
+                className="flex flex-col gap-3.5 rounded-[1.25rem] border border-line bg-card p-6 transition-colors duration-200 hover:border-ink hover:bg-surface/45"
               >
-                <span className="inline-flex text-[#49372F]" aria-hidden="true">
-                  <Icon className="h-5 w-5" strokeWidth={1.7} />
-                </span>
-                <h3 className="text-sm font-bold tracking-[0.04em] text-[#49372F]">{title}</h3>
-                <p className="text-sm leading-[1.55] text-[#252321]/70">{desc}</p>
+                <h3 className="text-sm font-bold tracking-[0.04em] text-ink">{title}</h3>
+                <p className="text-sm leading-[1.55] text-foreground/70">{desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="bg-[#E8DED2]">
+      <section className="bg-surface" id="order-comments">
         <div className="shell-container px-5 py-20 sm:px-8">
           <div className="mb-10 flex flex-col justify-between gap-3.5 md:flex-row md:items-end">
-            <h2 className="font-editorial text-[2.375rem] font-semibold leading-[1.04] tracking-[-0.02em] text-[#49372F] sm:text-[3.125rem]">
-              CARA PADU PADAN
-            </h2>
-            <span className="text-[13px] text-[#49372F]">
-              Padu padan sederhana menggunakan koleksi resmi katalog 2027.
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">CERITA KOMUNITAS</p>
+              <h2 className="font-editorial mt-3 text-[2.375rem] font-semibold leading-[1.04] tracking-[-0.02em] text-ink sm:text-[3.125rem]">
+                Dipakai Dengan Percaya Diri.
+              </h2>
+            </div>
+            <span className="max-w-[34ch] text-[13px] leading-6 text-muted">
+              Ulasan dari pelanggan yang sudah menyelesaikan pesanan.
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-            {STYLING_GUIDES.map((guide) => {
-              const target = PRODUCTS.find((p) => p.id === guide.productId);
-              return (
+          {comments.length === 0 ? (
+            <div className="rounded-[1.25rem] border border-line bg-card p-7 text-sm leading-6 text-muted">
+              Belum ada komentar. Jadi yang pertama setelah pesanan Anda sampai.
+            </div>
+          ) : (
+            <div
+              ref={scrollRef}
+              className="flex gap-5 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              style={{ scrollSnapType: 'x mandatory' }}
+            >
+              {comments.map((comment) => (
                 <article
-                  key={guide.idx}
-                  className="flex flex-col justify-between gap-6 rounded-[1.25rem] border border-[#E2D9CE] bg-white p-7"
+                  key={comment.id}
+                  className="flex w-[85%] shrink-0 flex-col rounded-[1.25rem] border border-line bg-card p-6 sm:w-[48%] lg:w-[32%]"
+                  style={{ scrollSnapAlign: 'start' }}
                 >
-                  <p className="text-[15px] leading-[1.6] text-[#252321]">{guide.quote}</p>
-                  <button
-                    type="button"
-                    onClick={() => target && onOpenProduct(target)}
-                    className="group flex items-center gap-3 text-left"
-                  >
-                    <div className="tabular-price grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#49372F] text-xs font-semibold text-white transition-colors group-hover:bg-[#B98583]">
-                      {guide.idx}
+                  <div className="flex items-center gap-1 text-[#A84540]" aria-label={`Rating ${comment.rating} dari 5`}>
+                    {[1, 2, 3, 4, 5].map((value) => (
+                      <Star key={value} className="h-4 w-4" fill={value <= comment.rating ? 'currentColor' : 'none'} />
+                    ))}
+                  </div>
+                  <p className="mt-4 flex-1 text-sm leading-7 text-foreground/80">“{comment.message}”</p>
+                  <div className="mt-5 flex items-center gap-3">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink text-sm font-semibold text-on-ink">
+                      {comment.name
+                        .split(' ')
+                        .filter(Boolean)
+                        .slice(0, 2)
+                        .map((part) => part[0]?.toUpperCase() || '')
+                        .join('') || 'P'}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-ink">{comment.name}</p>
+                      <p className="truncate text-xs text-muted">
+                        {new Date(comment.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
+                      </p>
                     </div>
-                    <div>
-                      <div className="text-sm font-semibold text-[#49372F] group-hover:underline">
-                        {guide.name}
-                      </div>
-                      <div className="text-xs text-[#7C7169]">{guide.meta}</div>
-                    </div>
-                  </button>
+                  </div>
                 </article>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
     </>

@@ -1,4 +1,4 @@
-export type CategoryFilter = 'All' | 'Tops' | 'Outerwear' | 'Sets' | 'Tunics' | 'Bottoms';
+export type CategoryFilter = 'All' | 'Tops' | 'Outerwear' | 'Bottoms';
 export type SortMode = 'featured' | 'price-asc' | 'price-desc' | 'newest';
 export type InfoModalKey = 'size' | 'shipping' | 'returns' | 'faq' | 'privacy' | 'terms' | 'support';
 
@@ -25,6 +25,9 @@ export interface Product {
   images: string[];
   img: string;
   imgBack: string;
+  originalPrice?: number;
+  discountPercent?: number;
+  promoEndsAt?: string;
   variants: string[];
   swatchColors: Record<string, string>;
   sizes: string[];
@@ -51,39 +54,78 @@ export interface CartItem {
 }
 
 export const BRAND_ASSETS = {
-  logo: 'https://lh3.googleusercontent.com/aida/ALJJyrDndXEdqvt9ugFryxh4yGCg7EqOsKqybO0B1Ec3kXcihI4f4uiu_eEt8wNyGQPKPxNFNXKYU1__NSEIIdk8RX-b2D5T3GugEvSN2Qen9BSm1Zboldgm-fEL2L-_EH6FPdLh8LD0c-IFEBBEgNeCk3MZRNCB8WOYwjmm3CwrmvwkCbjukp7KRWKSQUEe1oLK2DkO22TsRCsP1eZ6K7xXNY6NGKHr5cesLbSrx-duCP9RCYL1DM7OCCMW51NWZy_o10uxjgb5',
-  heroBase: 'https://lh3.googleusercontent.com/aida/ALJJyrCVD5q_TYacbOujA4rs3P7-Kgq2Zv8H707HTmRKHAQX9-ZGihwsmpyVES5GDMw_SPzsdzLqnIgcahGm1nDufz_82DJBpZHrMbtQiajZ4Y9wLV88H-kaxW3Zg5CoY0yL_51JH0sBLUoxHJLw88I_i_xLPBStWnlK80UZn4KSqxjLSeCw8qwao8i1Ur682bD3F8G3nyrWlBIiizuxgP_CrQV6CnH22y_4iq6_TAcB5Rct9c95S25EOOVQ3v9t6f0',
+  logo: '/images/locapola-mark.png',
+  heroBase: '/images/locapola-hero.jpg',
   heroCollage: [
     {
-      src: 'https://lh3.googleusercontent.com/aida/ALJJyrC4CmmYDxLU4yTCGrJcLnhJrcUoi1TEYc0K40m8Qxy0buvdzC2tuwXeastdbAp5jeCzqZzIdpjkENRS9WiBqdaIvvwwieIWTiw4HmAoUngC4pMgsyzRV1tVNmgP_nybyX8JCmH7p9EoYwacFsjf0K6W46XeEdTjSxP_54dHd8pYmB4_ivNB-mlCR_DBut-RAdyPN2uYKiGITt6rvwGTlTQqwInv7MqMTQOdA0tDfqJGwED4byyYilBtGnAZnBHEaEVawrw',
+      src: '/images/locapola-collage-petal.jpg',
       alt: 'Tampilan penuh busana LOCAPOLA',
     },
     {
-      src: 'https://lh3.googleusercontent.com/aida/ALJJyrDYuw4dgv4whwow2QYELiuZDSwe0tOzcqvMaKAVG1UlUgqRdtTJXyy5xxb8PTip03h00rUUeXGgrTQ68lRR0HKwYUpgiddruqnS7slurpz_d_PqbYNYPJ_wk4Kk_eeY3IfeS1EZC6OIKUuy7IXxxosrjJaAyv6Q-QRB60VWnTk1RfjJH0yWdD6qYRKDrUtQX6VyltWHCt6UA5uAjUNoNsVYaLeCkGMubSByIetdoThir6XWXmOfz74SNyLkrPOffWgBkw',
+      src: '/images/locapola-polka-alt.jpg',
       alt: 'Detail kancing pakaian LOCAPOLA',
     },
     {
-      src: 'https://lh3.googleusercontent.com/aida/ALJJyrDAiJX986YkW56yU09Fshyc_fk5o7lQZboDurGtaBamTyz3672yVNRTRCy-pe_1q36o2UnpTdJzi3omX1w5yl5gwd5LoJV2z_9ur3WwesKjmWQoHVTgbyoUdsIYP-oliuDB1uwBw6maam97TdQQAEbKOwHkLNrY1sre4uyqePxRnEPe6vqZnpwqeHhu-2tE3N2_cPCBgDoCiAe_CMp4-AYyYBR7JPg_Z3gXKlIcVfoUy75bsoJWjCND6SeBo3UxjY3Z',
+      src: '/images/locapola-aster-alt.jpg',
       alt: 'Gaya blus lipit LOCAPOLA',
     },
     {
-      src: 'https://lh3.googleusercontent.com/aida/ALJJyrD82_sCUuo2ZxT0BNJASwWP3wErnoczkpFkZSQJfnJoQDJA_VmC2h-dtVcqstgERWsah0dAtQbGVSjLAuHg3EQ04u4LF9J1iHDRbRKa-Qnt_2GBZR7O8PXmRfwSNp7SAtShuC5xh2-94c44KQesasJBchKuOEp4nkbgfagbMm4BBPE3Ms-YPaxchCnfG9abk5LmKDF8XV7HzRDamryUa36PsUD8A432-yzn2SGDsQm9v-jBNTwjxiNU5yQFTic',
+      src: '/images/locapola-viola.jpg',
       alt: 'LOCAPOLA Viola Top',
     },
   ],
-  campaign: 'https://lh3.googleusercontent.com/aida/ALJJyrCgxQNWF4IS2tvWh6qFmWPCSuaSgXvfPfYONPVilz1YFkIPHbLutxuokW0amYhQDNCAE152AMDtMN_7bmRUllwzufSHnYStaXyio2xLUbTQmSv4MV8OQkso0hUfVf9UJje88foQz-o9nkexEmF3D-Okaveq8H6LC47YIFyNtLFTJiAojIuImomn5w0dswvsopT7goGYsCWn7egYdDsc2jAVyCWI-4H4fejFq03ZvVILFxlBtV4pfWRnF7-umQ',
+  campaign: '/images/locapola-campaign.jpg',
 };
+
+export const WHATSAPP_CONTACT = {
+  href: 'https://wa.me/message/KQJBBWLPZZYAM1',
+  number: '+62 813-5219-094',
+  icon: '/icons/social/whatsapp.svg',
+} as const;
+
+export type SocialLinkId = 'shopee-my' | 'shopee-sg' | 'tiktok-shop' | 'whatsapp';
+
+export interface SocialLink {
+  id: SocialLinkId;
+  label: string;
+  href: string;
+  icon: string;
+  detail?: string;
+}
+
+export const SOCIAL_LINKS: SocialLink[] = [
+  {
+    id: 'shopee-my',
+    label: 'Shopee Malaysia',
+    href: 'https://shopee.com.my/locapolaa6.my',
+    icon: '/icons/social/shopee.svg',
+  },
+  {
+    id: 'shopee-sg',
+    label: 'Shopee Singapore',
+    href: 'https://shopee.sg/locapola4j.sg',
+    icon: '/icons/social/shopee.svg',
+  },
+  {
+    id: 'tiktok-shop',
+    label: 'TikTok Shop',
+    href: 'https://www.tiktok.com/@locapola.id?_t=8hcsoxo3tmz&_r=1',
+    icon: '/icons/social/tiktok.svg',
+  },
+  {
+    id: 'whatsapp',
+    label: 'WhatsApp',
+    href: WHATSAPP_CONTACT.href,
+    icon: WHATSAPP_CONTACT.icon,
+    detail: WHATSAPP_CONTACT.number,
+  },
+];
 
 export const PROMOTIONS = {
   bundle: {
     buy2Discount: 10000,
     buy3Discount: 20000,
   },
-  defectSale: [
-    { sticker: 'Pink Sticker', price: 50000 },
-    { sticker: 'Yellow Sticker', price: 80000 },
-    { sticker: 'Green Sticker', price: 100000 },
-  ],
   paymentGateway: {
     provider: 'Midtrans / Xendit',
     modeLabel: 'Mode Demo (Belum Terintegrasi Backend)',
@@ -95,131 +137,26 @@ export const CATEGORIES: CategoryItem[] = [
     id: 'Tops',
     num: '01',
     title: 'TOPS',
-    img: 'https://lh3.googleusercontent.com/aida/ALJJyrAObbKiPK4ShV_nScNBavgg4DleueRTQjPcYuvQdrZfpl3j10n89WyAQ6We9gsjSdJMQ9jEMaNOuMQx3eljKGVR3yoCxGe1GlBAKRkWOWGFthryj4xxq2TIX7Rpy_MF2_zf9hapf4kw-rxb5BRiBXun7H6-TANpsI7v9et29x5iSVxVFDTKG3H5FmCoXJg0W_fmN8ZeT9RX8sPzhgPTtTXzEozD54aDOdHgltbT-t1lZ18aGD2sjS2RMjSYe-sW',
+    img: '/images/locapola-category-tops.jpg',
     alt: 'Model Locapola kategori Tops',
   },
   {
     id: 'Outerwear',
     num: '02',
     title: 'OUTERWEAR',
-    img: 'https://lh3.googleusercontent.com/aida/ALJJyrDLqvpdjv89wsfQECGl0e_ybB5ILg-SglZ25Ygo0rAopC5NXO4INP69I8PACdb-yrAYByngFwwAlHOzxqfTitW8Z8NEaVHKj883aXR6_S1Kt9dOWazSIr-vVNDjsDfT27RpXcAP2myXhcIAetXf4dlKOrihlxq37zSV26SH-rqRHgzsJahx7-qMM2-po97ms86Iyn_Pfb9ehkcsYZp16jUiQJhLAAny6io3ARpIa4QZ6iZqqqazgF8BrdLXkLQsNZ8',
+    img: '/images/locapola-category-outerwear.jpg',
     alt: 'Model Locapola kategori Outerwear',
   },
   {
-    id: 'Sets',
-    num: '03',
-    title: 'SETS',
-    img: 'https://lh3.googleusercontent.com/aida/ALJJyrB0q1iAtn7w78gBfVjriUCZ6Jtuk51zWBFCJid85AOtNlXvpc6sd4EGzC9DJdyBDafxr-E_r89zBGakxX6dvNcMjOaEhaOpeb2DxQkU6_s9rTl2L5tbRdGozYnhWkoo_IXzt4lyjY25Z2ZaZCDj8d4A-uiGI0c-tDwVAvL5JTVZVYLbbO17RLZ_9h_8QimMovjZWkJo0-puzluAnVYTko8exbsMQ9aeOzXf6fVaSBVidaQduhRn9Ip1TOn4pA',
-    alt: 'Model Locapola kategori Sets',
-  },
-  {
-    id: 'Tunics',
-    num: '04',
-    title: 'TUNICS',
-    img: 'https://lh3.googleusercontent.com/aida/ALJJyrAObbKiPK4ShV_nScNBavgg4DleueRTQjPcYuvQdrZfpl3j10n89WyAQ6We9gsjSdJMQ9jEMaNOuMQx3eljKGVR3yoCxGe1GlBAKRkWOWGFthryj4xxq2TIX7Rpy_MF2_zf9hapf4kw-rxb5BRiBXun7H6-TANpsI7v9et29x5iSVxVFDTKG3H5FmCoXJg0W_fmN8ZeT9RX8sPzhgPTtTXzEozD54aDOdHgltbT-t1lZ18aGD2sjS2RMjSYe-sW',
-    alt: 'Model Locapola kategori Tunics',
-  },
-  {
     id: 'Bottoms',
-    num: '05',
+    num: '03',
     title: 'BOTTOMS',
-    img: 'https://lh3.googleusercontent.com/aida/ALJJyrCV7K92wih62eOAJDmlDKUXTrcXD6jt5_3bpSjZoPpnz7qPERzdWzw4R3_0xTnaOtCDLerqsHVFoJ1wM9nXI8s_AizO-zpKh1JZELDLH6u2X5PTgNRPHT1HvQUMQnwsT68V3N0tKg65gBokmrVXUXLRPKYsfqwCkSAZ0nchi12kmj2SW6QrOrAFjrwIcPv6bGsGYZwtW3w_p5-aywaNpg82lAP9_wQxq6uKXRi8XbuXAoKYze2Osplgsq6hpeAs',
+    img: '/images/locapola-category-bottoms.jpg',
     alt: 'Model Locapola kategori Bottoms',
   },
 ];
 
 export const PRODUCTS: Product[] = [
-  {
-    id: 'mariposa-oneset',
-    name: 'Mariposa Oneset',
-    category: 'Sets',
-    price: 395000,
-    featured: true,
-    newArrival: true,
-    images: [],
-    img: '',
-    imgBack: '',
-    variants: ['Olive', 'Nude', 'Black'],
-    swatchColors: { Olive: '#6E7353', Nude: '#DFCBB8', Black: '#1A1918' },
-    sizes: ['One Size'],
-    measurements: {
-      'One Size':
-        'Atasan: LD s/d 115 cm, P 55–85 cm, Lengan 51 cm, Lingkar Ketiak 50 cm · Celana: Pinggang 60–85 cm, P 95 cm, Pinggul 100 cm',
-    },
-    sizeTable: {
-      head: 'Bagian | Spesifikasi',
-      rows: [
-        'Atasan | LD s/d 115 cm · P 55–85 cm · Lengan 51 cm · Ketiak 50 cm',
-        'Celana | Pinggang 60–85 cm · Pinggul 100 cm · P 95 cm',
-      ],
-    },
-    deets: 'Set atasan & celana',
-    description:
-      'Setelan atasan dan celana dari katalog 2027 dalam pilihan warna Olive, Nude, dan Black.',
-  },
-  {
-    id: 'leody-oneset',
-    name: 'Leody Oneset',
-    category: 'Sets',
-    price: 399000,
-    featured: true,
-    newArrival: true,
-    images: [],
-    img: '',
-    imgBack: '',
-    variants: [],
-    swatchColors: {},
-    sizes: ['Bust 100 cm', 'Bust 110 cm'],
-    measurements: {
-      'Bust 100 cm':
-        'Atasan: LD 100 cm, P 55–85 cm, Lengan 51 cm, Ketiak 50 cm · Rok: Pinggang 60–85 cm, P 95 cm, Pinggul 100 cm',
-      'Bust 110 cm':
-        'Atasan: LD 110 cm, P 55–85 cm, Lengan 51 cm, Ketiak 50 cm · Rok: Pinggang 60–85 cm, P 95 cm, Pinggul 100 cm',
-    },
-    sizeTable: {
-      head: 'Bagian | Spesifikasi',
-      rows: [
-        'Atasan | LD 100 / 110 cm · P 55–85 cm · Lengan 51 cm · Ketiak 50 cm',
-        'Rok | Pinggang 60–85 cm · Pinggul 100 cm · P 95 cm',
-      ],
-    },
-    deets: 'Set atasan & rok',
-    description:
-      'Setelan atasan dan rok dengan dua pilihan lingkar dada (100 cm dan 110 cm).',
-  },
-  {
-    id: 'kenanga-tunik',
-    name: 'Kenanga Tunik',
-    category: 'Tunics',
-    price: 285000,
-    featured: true,
-    newArrival: true,
-    images: [],
-    img: '',
-    imgBack: '',
-    variants: ['Sage Green', 'Soft Pink', 'Rose Pink', 'Ivory'],
-    swatchColors: {
-      'Sage Green': '#9CAF9C',
-      'Soft Pink': '#EBC2C6',
-      'Rose Pink': '#C77E89',
-      Ivory: '#F7F2E7',
-    },
-    sizes: ['Bust 100 cm', 'Bust 110 cm'],
-    measurements: {
-      'Bust 100 cm': 'LD 100 cm · P 55–85 cm · Lengan 51 cm · Lingkar Ketiak 50 cm',
-      'Bust 110 cm': 'LD 110 cm · P 55–85 cm · Lengan 51 cm · Lingkar Ketiak 50 cm',
-    },
-    sizeTable: {
-      head: 'Pilihan | LD | Panjang | Lengan | Ketiak',
-      rows: [
-        'Bust 100 cm | 100 cm | 55–85 cm | 51 cm | 50 cm',
-        'Bust 110 cm | 110 cm | 55–85 cm | 51 cm | 50 cm',
-      ],
-    },
-    deets: 'Tunik lengan panjang',
-    description:
-      'Tunik katalog 2027 dengan dua pilihan lingkar dada dan empat warna pilihan.',
-  },
   {
     id: 'viola-top',
     name: 'Viola Top',
@@ -227,13 +164,9 @@ export const PRODUCTS: Product[] = [
     price: 179000,
     featured: true,
     newArrival: true,
-    images: [
-      'https://lh3.googleusercontent.com/aida/ALJJyrD82_sCUuo2ZxT0BNJASwWP3wErnoczkpFkZSQJfnJoQDJA_VmC2h-dtVcqstgERWsah0dAtQbGVSjLAuHg3EQ04u4LF9J1iHDRbRKa-Qnt_2GBZR7O8PXmRfwSNp7SAtShuC5xh2-94c44KQesasJBchKuOEp4nkbgfagbMm4BBPE3Ms-YPaxchCnfG9abk5LmKDF8XV7HzRDamryUa36PsUD8A432-yzn2SGDsQm9v-jBNTwjxiNU5yQFTic',
-      'https://lh3.googleusercontent.com/aida/ALJJyrCVD5q_TYacbOujA4rs3P7-Kgq2Zv8H707HTmRKHAQX9-ZGihwsmpyVES5GDMw_SPzsdzLqnIgcahGm1nDufz_82DJBpZHrMbtQiajZ4Y9wLV88H-kaxW3Zg5CoY0yL_51JH0sBLUoxHJLw88I_i_xLPBStWnlK80UZn4KSqxjLSeCw8qwao8i1Ur682bD3F8G3nyrWlBIiizuxgP_CrQV6CnH22y_4iq6_TAcB5Rct9c95S25EOOVQ3v9t6f0',
-    ],
-    img: 'https://lh3.googleusercontent.com/aida/ALJJyrD82_sCUuo2ZxT0BNJASwWP3wErnoczkpFkZSQJfnJoQDJA_VmC2h-dtVcqstgERWsah0dAtQbGVSjLAuHg3EQ04u4LF9J1iHDRbRKa-Qnt_2GBZR7O8PXmRfwSNp7SAtShuC5xh2-94c44KQesasJBchKuOEp4nkbgfagbMm4BBPE3Ms-YPaxchCnfG9abk5LmKDF8XV7HzRDamryUa36PsUD8A432-yzn2SGDsQm9v-jBNTwjxiNU5yQFTic',
-    imgBack:
-      'https://lh3.googleusercontent.com/aida/ALJJyrCVD5q_TYacbOujA4rs3P7-Kgq2Zv8H707HTmRKHAQX9-ZGihwsmpyVES5GDMw_SPzsdzLqnIgcahGm1nDufz_82DJBpZHrMbtQiajZ4Y9wLV88H-kaxW3Zg5CoY0yL_51JH0sBLUoxHJLw88I_i_xLPBStWnlK80UZn4KSqxjLSeCw8qwao8i1Ur682bD3F8G3nyrWlBIiizuxgP_CrQV6CnH22y_4iq6_TAcB5Rct9c95S25EOOVQ3v9t6f0',
+    images: ['/images/locapola-viola.jpg', '/images/locapola-viola-alt.jpg'],
+    img: '/images/locapola-viola.jpg',
+    imgBack: '/images/locapola-viola-alt.jpg',
     variants: ['Plaid Brown', 'Denim', 'Blue Stripe', 'Ivory'],
     swatchColors: {
       'Plaid Brown': '#7A6356',
@@ -262,12 +195,12 @@ export const PRODUCTS: Product[] = [
     featured: true,
     newArrival: false,
     images: [
-      'https://lh3.googleusercontent.com/aida/ALJJyrACkW539aqbYafW9caMNkzRS3ONJsT8jG5FuyV-yJj8ABN_M4xd1zocDLVMlLs2uhzqSOJtdJmSulP6gBE1jBTyR8A5s-rTNQ6YllzP3qwrpdq_KY9UJfkSqqaxjpniFg-OEphUd9ekKsEhMes9RZMgFI5I2R0uMhJXpyWEy7Ud7I_yiYg4bwEVRnECwheXpCfTQPrmVkZjHb33icCPzhQtGIaemGMjwKP-mNwORzeBUqzYmIeZ95dl-0SmW2Ag',
-      'https://lh3.googleusercontent.com/aida/ALJJyrDAiJX986YkW56yU09Fshyc_fk5o7lQZboDurGtaBamTyz3672yVNRTRCy-pe_1q36o2UnpTdJzi3omX1w5yl5gwd5LoJV2z_9ur3WwesKjmWQoHVTgbyoUdsIYP-oliuDB1uwBw6maam97TdQQAEbKOwHkLNrY1sre4uyqePxRnEPe6vqZnpwqeHhu-2tE3N2_cPCBgDoCiAe_CMp4-AYyYBR7JPg_Z3gXKlIcVfoUy75bsoJWjCND6SeBo3UxjY3Z',
+      '/images/locapola-aster.jpg',
+      '/images/locapola-aster-alt.jpg',
     ],
-    img: 'https://lh3.googleusercontent.com/aida/ALJJyrACkW539aqbYafW9caMNkzRS3ONJsT8jG5FuyV-yJj8ABN_M4xd1zocDLVMlLs2uhzqSOJtdJmSulP6gBE1jBTyR8A5s-rTNQ6YllzP3qwrpdq_KY9UJfkSqqaxjpniFg-OEphUd9ekKsEhMes9RZMgFI5I2R0uMhJXpyWEy7Ud7I_yiYg4bwEVRnECwheXpCfTQPrmVkZjHb33icCPzhQtGIaemGMjwKP-mNwORzeBUqzYmIeZ95dl-0SmW2Ag',
+    img: '/images/locapola-aster.jpg',
     imgBack:
-      'https://lh3.googleusercontent.com/aida/ALJJyrDAiJX986YkW56yU09Fshyc_fk5o7lQZboDurGtaBamTyz3672yVNRTRCy-pe_1q36o2UnpTdJzi3omX1w5yl5gwd5LoJV2z_9ur3WwesKjmWQoHVTgbyoUdsIYP-oliuDB1uwBw6maam97TdQQAEbKOwHkLNrY1sre4uyqePxRnEPe6vqZnpwqeHhu-2tE3N2_cPCBgDoCiAe_CMp4-AYyYBR7JPg_Z3gXKlIcVfoUy75bsoJWjCND6SeBo3UxjY3Z',
+      '/images/locapola-aster-alt.jpg',
     variants: ['Mahogany', 'Broken White', 'Baby Pink', 'Butter', 'Soft Blue'],
     swatchColors: {
       Mahogany: '#643B46',
@@ -297,12 +230,12 @@ export const PRODUCTS: Product[] = [
     featured: true,
     newArrival: true,
     images: [
-      'https://lh3.googleusercontent.com/aida/ALJJyrBSZKwnWZc-P5fHkefP6Pm4ExpCZDvvIKPINYWiTxz4QedmDEEslkGMD7qkUv8g5pnCgm_OXhqX4s_Q01P0wnMCt1_EbcjalOIU72cFpx3Fi4DMQRCq5VjhPeB2_5vuJ98GujhgemysHguFe_gkDJsHICVGxhdAq1VOhXBXRprDK2ZdLnavj-DyrqHBZqKmzutQPGX2pYH32IY_FN7KAu2ENiKHUa9wljjLYgjiOYkMW9xnaFf1bkxOcnzBo9jO',
-      'https://lh3.googleusercontent.com/aida/ALJJyrDYuw4dgv4whwow2QYELiuZDSwe0tOzcqvMaKAVG1UlUgqRdtTJXyy5xxb8PTip03h00rUUeXGgrTQ68lRR0HKwYUpgiddruqnS7slurpz_d_PqbYNYPJ_wk4Kk_eeY3IfeS1EZC6OIKUuy7IXxxosrjJaAyv6Q-QRB60VWnTk1RfjJH0yWdD6qYRKDrUtQX6VyltWHCt6UA5uAjUNoNsVYaLeCkGMubSByIetdoThir6XWXmOfz74SNyLkrPOffWgBkw',
+      '/images/locapola-polka.jpg',
+      '/images/locapola-polka-alt.jpg',
     ],
-    img: 'https://lh3.googleusercontent.com/aida/ALJJyrBSZKwnWZc-P5fHkefP6Pm4ExpCZDvvIKPINYWiTxz4QedmDEEslkGMD7qkUv8g5pnCgm_OXhqX4s_Q01P0wnMCt1_EbcjalOIU72cFpx3Fi4DMQRCq5VjhPeB2_5vuJ98GujhgemysHguFe_gkDJsHICVGxhdAq1VOhXBXRprDK2ZdLnavj-DyrqHBZqKmzutQPGX2pYH32IY_FN7KAu2ENiKHUa9wljjLYgjiOYkMW9xnaFf1bkxOcnzBo9jO',
+    img: '/images/locapola-polka.jpg',
     imgBack:
-      'https://lh3.googleusercontent.com/aida/ALJJyrDYuw4dgv4whwow2QYELiuZDSwe0tOzcqvMaKAVG1UlUgqRdtTJXyy5xxb8PTip03h00rUUeXGgrTQ68lRR0HKwYUpgiddruqnS7slurpz_d_PqbYNYPJ_wk4Kk_eeY3IfeS1EZC6OIKUuy7IXxxosrjJaAyv6Q-QRB60VWnTk1RfjJH0yWdD6qYRKDrUtQX6VyltWHCt6UA5uAjUNoNsVYaLeCkGMubSByIetdoThir6XWXmOfz74SNyLkrPOffWgBkw',
+      '/images/locapola-polka-alt.jpg',
     variants: [],
     swatchColors: {},
     sizes: ['One Size'],
@@ -323,13 +256,12 @@ export const PRODUCTS: Product[] = [
     featured: true,
     newArrival: true,
     images: [
-      'https://lh3.googleusercontent.com/aida/ALJJyrDg__P8yQK-fR8LGRggQPy2J95Ubuv6_CqrEY9_psVVPSOz6ZaerTKTZBFj2oKF9Lyzq2wr_7Mv8P7nKa_nJq0I7NIhLncbJo7kV0ZcZrIcEQ-25wQ4zEELDNpdRw39bm7A55bDyGVKSRVT-Rdm0OK3PJf15TDMz0KBMnUnETMs_yjsLJBNEUC5bP_yP7bN2535c8qvFyts7jB6jPK_PWMJn9yO3illXfYwsDMbrslsbKIBVFQUEhvg-iwXF30_',
-      'https://lh3.googleusercontent.com/aida/ALJJyrA_NaY77ALUyZjELYs_9mjRpym416Um4vKYOSyGItFcXAU2d-vfP4tdqKs2cNpdFeUTvagSlUOCLMcQW05ToF9cUV3jwZJFM2Ae85lXFHUigOCT5tbHqEo3tck0svE9fdTu0yhz-rfBSmBxABO-DJ427eULYsqm8OapvJgabGDTQCXw1ASd0ehGBX6KdTofdhrH2eKaGydTJ9rzec_ituiTpuyoIjFT_swG1Pl5iCkpBwtwg4k46sKzkNR_mVtVjmBr',
-      'https://lh3.googleusercontent.com/aida/ALJJyrC4CmmYDxLU4yTCGrJcLnhJrcUoi1TEYc0K40m8Qxy0buvdzC2tuwXeastdbAp5jeCzqZzIdpjkENRS9WiBqdaIvvwwieIWTiw4HmAoUngC4pMgsyzRV1tVNmgP_nybyX8JCmH7p9EoYwacFsjf0K6W46XeEdTjSxP_54dHd8pYmB4_ivNB-mlCR_DBut-RAdyPN2uYKiGITt6rvwGTlTQqwInv7MqMTQOdA0tDfqJGwED4byyYilBtGnAZnBHEaEVawrw',
+      '/images/locapola-petal-mahogany.jpg',
+      '/images/locapola-petal-oat.jpg',
+      '/images/locapola-petal-black.jpg',
     ],
-    img: 'https://lh3.googleusercontent.com/aida/ALJJyrDg__P8yQK-fR8LGRggQPy2J95Ubuv6_CqrEY9_psVVPSOz6ZaerTKTZBFj2oKF9Lyzq2wr_7Mv8P7nKa_nJq0I7NIhLncbJo7kV0ZcZrIcEQ-25wQ4zEELDNpdRw39bm7A55bDyGVKSRVT-Rdm0OK3PJf15TDMz0KBMnUnETMs_yjsLJBNEUC5bP_yP7bN2535c8qvFyts7jB6jPK_PWMJn9yO3illXfYwsDMbrslsbKIBVFQUEhvg-iwXF30_',
-    imgBack:
-      'https://lh3.googleusercontent.com/aida/ALJJyrA_NaY77ALUyZjELYs_9mjRpym416Um4vKYOSyGItFcXAU2d-vfP4tdqKs2cNpdFeUTvagSlUOCLMcQW05ToF9cUV3jwZJFM2Ae85lXFHUigOCT5tbHqEo3tck0svE9fdTu0yhz-rfBSmBxABO-DJ427eULYsqm8OapvJgabGDTQCXw1ASd0ehGBX6KdTofdhrH2eKaGydTJ9rzec_ituiTpuyoIjFT_swG1Pl5iCkpBwtwg4k46sKzkNR_mVtVjmBr',
+    img: '/images/locapola-petal-mahogany.jpg',
+    imgBack: '/images/locapola-petal-oat.jpg',
     variants: ['Mahogany', 'Black', 'Oat'],
     swatchColors: { Mahogany: '#643B46', Black: '#1A1918', Oat: '#E3D9C8' },
     sizes: ['One Size'],
@@ -350,9 +282,9 @@ export const PRODUCTS: Product[] = [
     featured: true,
     newArrival: true,
     images: [
-      'https://lh3.googleusercontent.com/aida/ALJJyrCWJyI5N0zRHCgqrE1Hs_aYIJ4R8U9jnqgOWZ1BSvo7fXUhLxXNNAdtgTo-66kLpQ1q1_i5XGbE29CIxs8AXcwMtMp9O6YqMyAIwbD6wNiZrFJiv0baG5yOKBedR_Vj0kwIFATAJlKgzLb-xgK6T3p-Crf78IFtr8y8WING9C_aBs6j6iMSOnx1ZjyuphFZfpsuxsDynstK77SiK40MA2bP8jbWksnNPLTMR4-ne0wUlhcwx77GmHUw1HzQOmf36A',
+      '/images/locapola-ivy-pants.jpg',
     ],
-    img: 'https://lh3.googleusercontent.com/aida/ALJJyrCWJyI5N0zRHCgqrE1Hs_aYIJ4R8U9jnqgOWZ1BSvo7fXUhLxXNNAdtgTo-66kLpQ1q1_i5XGbE29CIxs8AXcwMtMp9O6YqMyAIwbD6wNiZrFJiv0baG5yOKBedR_Vj0kwIFATAJlKgzLb-xgK6T3p-Crf78IFtr8y8WING9C_aBs6j6iMSOnx1ZjyuphFZfpsuxsDynstK77SiK40MA2bP8jbWksnNPLTMR4-ne0wUlhcwx77GmHUw1HzQOmf36A',
+    img: '/images/locapola-ivy-pants.jpg',
     imgBack: '',
     variants: ['Ivory', 'Beige', 'Mahogany', 'Black'],
     swatchColors: {
@@ -377,112 +309,6 @@ export const PRODUCTS: Product[] = [
     description:
       'Celana lipit depan dengan pilihan ukuran S/M dan L/XL.',
   },
-  {
-    id: 'poppy-smock-top',
-    name: 'Poppy Smock Top',
-    category: 'Tops',
-    price: 175000,
-    featured: false,
-    newArrival: true,
-    images: [],
-    img: '',
-    imgBack: '',
-    variants: [],
-    swatchColors: {},
-    sizes: ['One Size'],
-    measurements: { 'One Size': 'LD melar hingga 120 cm · Panjang 58 cm' },
-    sizeTable: {
-      head: 'Ukuran | Bust | Length',
-      rows: ['One Size | melar s/d 120 cm | 58 cm'],
-    },
-    deets: 'One Size · Smock elastis',
-    description:
-      'Atasan smock ukuran One Size dengan lingkar dada melar hingga 120 cm dan panjang 58 cm.',
-  },
-  {
-    id: 'camelia-blouse',
-    name: 'Camelia Blouse',
-    category: 'Tops',
-    price: 250000,
-    featured: false,
-    newArrival: true,
-    images: [],
-    img: '',
-    imgBack: '',
-    variants: ['Espresso', 'Porcelain', 'Dusty Pink'],
-    swatchColors: {
-      Espresso: '#49372F',
-      Porcelain: '#F4F1EA',
-      'Dusty Pink': '#D6A9AD',
-    },
-    sizes: ['One Size'],
-    measurements: { 'One Size': 'LD 120 cm · Panjang 60 cm' },
-    sizeTable: {
-      head: 'Ukuran | Bust | Length',
-      rows: ['One Size | 120 cm | 60 cm'],
-    },
-    deets: 'One Size · LD 120 cm',
-    description:
-      'Blus ukuran One Size dengan pilihan warna Espresso, Porcelain, dan Dusty Pink.',
-  },
-  {
-    id: 'balloon-pants',
-    name: 'Balloon Pants',
-    category: 'Bottoms',
-    price: 199000,
-    featured: false,
-    newArrival: true,
-    images: [],
-    img: '',
-    imgBack: '',
-    variants: ['Ivory', 'Mahogany', 'Black', 'Beige'],
-    swatchColors: {
-      Ivory: '#F7F2E7',
-      Mahogany: '#643B46',
-      Black: '#1A1918',
-      Beige: '#DFD2C0',
-    },
-    sizes: ['All Size (Fits up to XL)'],
-    measurements: {
-      'All Size (Fits up to XL)': 'Pinggang 66–100 cm · Panjang 100 cm',
-    },
-    sizeTable: {
-      head: 'Ukuran | Waist | Length',
-      rows: ['All Size (fit to XL) | 66–100 cm | 100 cm'],
-    },
-    deets: 'All Size (fits up to XL)',
-    description:
-      'Celana All Size (muat hingga XL) dalam pilihan warna Ivory, Mahogany, Black, dan Beige.',
-  },
-  {
-    id: 'dahlia-oneset',
-    name: 'Dahlia Oneset',
-    category: 'Sets',
-    price: 295000,
-    featured: false,
-    newArrival: true,
-    images: [],
-    img: '',
-    imgBack: '',
-    variants: ['Cream', 'Dark Brown', 'Brown'],
-    swatchColors: {
-      Cream: '#EFE7D8',
-      'Dark Brown': '#3E2A23',
-      Brown: '#7A5643',
-    },
-    sizes: ['S/M', 'L/XL'],
-    measurements: {
-      'S/M': 'LD 100 cm · Panjang 60 cm',
-      'L/XL': 'LD 110 cm · Panjang 63 cm',
-    },
-    sizeTable: {
-      head: 'Size | Bust | Length',
-      rows: ['S/M | 100 cm | 60 cm', 'L/XL | 110 cm | 63 cm'],
-    },
-    deets: 'Tersedia S/M & L/XL',
-    description:
-      'Setelan dalam pilihan warna Cream, Dark Brown, dan Brown dengan ukuran S/M dan L/XL.',
-  },
 ];
 
 export const LOOKBOOK_ITEMS: LookbookItem[] = [
@@ -492,28 +318,23 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
     productId: 'viola-top',
   },
   {
-    src: BRAND_ASSETS.heroCollage[0].src,
-    cap: 'Gaya 02 — Petal Blouse warna Black',
-    productId: 'petal-blouse',
-  },
-  {
     src: BRAND_ASSETS.heroCollage[1].src,
-    cap: 'Gaya 03 — Detail Polka Jacket',
+    cap: 'Gaya 02 — Detail Polka Jacket',
     productId: 'polka-jacket',
   },
   {
-    src: 'https://lh3.googleusercontent.com/aida/ALJJyrCWJyI5N0zRHCgqrE1Hs_aYIJ4R8U9jnqgOWZ1BSvo7fXUhLxXNNAdtgTo-66kLpQ1q1_i5XGbE29CIxs8AXcwMtMp9O6YqMyAIwbD6wNiZrFJiv0baG5yOKBedR_Vj0kwIFATAJlKgzLb-xgK6T3p-Crf78IFtr8y8WING9C_aBs6j6iMSOnx1ZjyuphFZfpsuxsDynstK77SiK40MA2bP8jbWksnNPLTMR4-ne0wUlhcwx77GmHUw1HzQOmf36A',
-    cap: 'Gaya 04 — Ivy Pleats Pants',
+    src: '/images/locapola-ivy-pants.jpg',
+    cap: 'Gaya 03 — Ivy Pleats Pants',
     productId: 'ivy-pleats-pants',
   },
   {
-    src: 'https://lh3.googleusercontent.com/aida/ALJJyrACkW539aqbYafW9caMNkzRS3ONJsT8jG5FuyV-yJj8ABN_M4xd1zocDLVMlLs2uhzqSOJtdJmSulP6gBE1jBTyR8A5s-rTNQ6YllzP3qwrpdq_KY9UJfkSqqaxjpniFg-OEphUd9ekKsEhMes9RZMgFI5I2R0uMhJXpyWEy7Ud7I_yiYg4bwEVRnECwheXpCfTQPrmVkZjHb33icCPzhQtGIaemGMjwKP-mNwORzeBUqzYmIeZ95dl-0SmW2Ag',
-    cap: 'Gaya 05 — Aster Blouse warna Mahogany',
+    src: '/images/locapola-aster.jpg',
+    cap: 'Gaya 04 — Aster Blouse warna Mahogany',
     productId: 'aster-blouse',
   },
   {
-    src: 'https://lh3.googleusercontent.com/aida/ALJJyrDg__P8yQK-fR8LGRggQPy2J95Ubuv6_CqrEY9_psVVPSOz6ZaerTKTZBFj2oKF9Lyzq2wr_7Mv8P7nKa_nJq0I7NIhLncbJo7kV0ZcZrIcEQ-25wQ4zEELDNpdRw39bm7A55bDyGVKSRVT-Rdm0OK3PJf15TDMz0KBMnUnETMs_yjsLJBNEUC5bP_yP7bN2535c8qvFyts7jB6jPK_PWMJn9yO3illXfYwsDMbrslsbKIBVFQUEhvg-iwXF30_',
-    cap: 'Gaya 06 — Petal Blouse warna Mahogany',
+    src: '/images/locapola-petal-mahogany.jpg',
+    cap: 'Gaya 05 — Petal Blouse warna Mahogany',
     productId: 'petal-blouse',
   },
 ];
@@ -524,7 +345,8 @@ export const INFO_CONTENT: Record<InfoModalKey, { title: string; paragraphs: str
     paragraphs: [
       'Aster Blouse: S-M (LD 102 cm · P 58 cm) · L-XL (LD 110 cm · P 60 cm)',
       'Viola Top: S/M (LD 100 cm · P 60 cm) · L/XL (LD 110 cm · P 60 cm)',
-      'Petal Blouse & Polka Jacket: One Size (LD 100 cm · P 60 cm / 50 cm)',
+      'Petal Blouse: One Size (LD 100 cm · P 60 cm)',
+      'Polka Jacket: One Size (LD 100 cm · P 50 cm)',
       'Ivy Pleats Pants: S/M (Pinggang 66–72 cm · P 100 cm) · L/XL (Pinggang 70–85 cm · P 100 cm)',
       'Toleransi pengukuran manual 1–2 cm. Detail lengkap tersedia pada jendela detail masing-masing produk.',
     ],
@@ -544,9 +366,8 @@ export const INFO_CONTENT: Record<InfoModalKey, { title: string; paragraphs: str
   faq: {
     title: 'Pertanyaan yang Sering Diajukan',
     paragraphs: [
-      'Bagaimana cara menggunakan promo bundle? Promo otomatis diterapkan di tas belanja: beli 2 produk potongan Rp10.000, beli 3 produk atau lebih potongan Rp20.000.',
-      'Apakah Defect Sale berlaku otomatis di keranjang? Tidak. Item Defect Sale (Pink Sticker Rp50.000, Yellow Sticker Rp80.000, Green Sticker Rp100.000) berlaku khusus untuk produk bertanda stiker tersebut.',
-      'Bagaimana status pembayaran di website ini? Checkout menampilkan ringkasan pesanan dan simulasi integrasi payment gateway (Midtrans / Xendit) dalam mode demo.',
+      'Bagaimana cara memesan? Pilih produk, warna, dan ukuran yang diinginkan, masukkan ke tas belanja, lalu lanjutkan ke halaman checkout.',
+      'Bagaimana status pembayaran di website ini? Checkout menampilkan ringkasan pesanan dalam mode demo. Payment gateway belum terhubung.',
     ],
   },
   privacy: {
@@ -570,21 +391,17 @@ export const INFO_CONTENT: Record<InfoModalKey, { title: string; paragraphs: str
 };
 
 export const FILTER_TABS: { id: CategoryFilter; label: string }[] = [
-  { id: 'All', label: 'SEMUA (12)' },
+  { id: 'All', label: 'SEMUA (5)' },
   { id: 'Tops', label: 'TOPS' },
   { id: 'Outerwear', label: 'OUTERWEAR' },
-  { id: 'Sets', label: 'SETS' },
-  { id: 'Tunics', label: 'TUNICS' },
   { id: 'Bottoms', label: 'BOTTOMS' },
 ];
 
 export const NAV_ITEMS = [
   { id: 'home', idx: '01', label: 'Beranda' },
-  { id: 'shop', idx: '02', label: 'Belanja' },
+  { id: 'about', idx: '02', label: 'Tentang' },
   { id: 'collection', idx: '03', label: 'Koleksi' },
-  { id: 'promo', idx: '04', label: 'Promo' },
-  { id: 'about', idx: '05', label: 'Tentang' },
-  { id: 'contact', idx: '06', label: 'Kontak' },
+  { id: 'contact', idx: '04', label: 'Kontak' },
 ] as const;
 
 export function formatRp(n: number): string {
@@ -598,15 +415,24 @@ export function formatIdr(n: number): string {
 export function calculateCartTotals(cart: CartItem[]) {
   const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-  let discount = 0;
-  let discountLabel = '';
-  if (totalQty >= 3) {
-    discount = PROMOTIONS.bundle.buy3Discount;
-    discountLabel = 'Diskon Bundle (Buy 3+)';
-  } else if (totalQty === 2) {
-    discount = PROMOTIONS.bundle.buy2Discount;
-    discountLabel = 'Diskon Bundle (Buy 2)';
-  }
-  const total = Math.max(0, subtotal - discount);
-  return { totalQty, subtotal, discount, discountLabel, total };
+  const discount =
+    totalQty >= 3
+      ? PROMOTIONS.bundle.buy3Discount
+      : totalQty === 2
+        ? PROMOTIONS.bundle.buy2Discount
+        : 0;
+  const discountLabel =
+    totalQty >= 3
+      ? 'Diskon Bundle (Buy 3+)'
+      : totalQty === 2
+        ? 'Diskon Bundle (Buy 2)'
+        : '';
+
+  return {
+    totalQty,
+    subtotal,
+    discount,
+    discountLabel,
+    total: Math.max(0, subtotal - discount),
+  };
 }

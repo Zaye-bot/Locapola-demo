@@ -1,42 +1,58 @@
+import { useEffect, useRef } from 'react';
 import { BRAND_ASSETS } from '../data/catalog';
 
 export function Hero() {
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+    const onScroll = () => {
+      if (!imgRef.current) return;
+      const y = Math.min(window.scrollY, 400);
+      imgRef.current.style.transform = `translate3d(0, ${y * 0.12}px, 0) scale(1.04)`;
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   return (
-    <section id="home" className="relative overflow-x-hidden bg-[#F7F5F0]">
+    <section id="home" className="relative overflow-x-hidden bg-background">
       <div className="grid w-full grid-cols-1 lg:min-h-[calc(100vh-7rem)] lg:grid-cols-[52%_48%]">
-        <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#E8DED2] lg:aspect-auto lg:min-h-full">
+        <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface lg:aspect-auto lg:min-h-full">
+          <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-background/40 via-transparent to-transparent" />
           <img
             src={BRAND_ASSETS.heroBase}
             alt="Editorial busana wanita kontemporer LOCAPOLA"
             referrerPolicy="no-referrer"
             decoding="async"
-            className="block h-full w-full object-cover object-[center_15%]"
+            ref={imgRef}
+            className="block h-full w-full object-cover object-[center_15%] transition-transform duration-0"
             onError={(e) => {
               e.currentTarget.style.opacity = '0';
             }}
           />
         </div>
 
-        <div className="flex flex-col items-center justify-between gap-6 bg-[#F7F5F0] px-6 py-9 text-center sm:px-10 sm:py-10 lg:gap-5 lg:px-12 lg:py-8">
+        <div className="flex flex-col items-center justify-between gap-6 bg-background px-6 py-9 text-center sm:px-10 sm:py-10 lg:gap-5 lg:px-12 lg:py-8">
           <img
             src={BRAND_ASSETS.logo}
             alt="Monogram LOCAPOLA"
             referrerPolicy="no-referrer"
-            className="mx-auto block h-8 w-8 object-contain"
+            className="brand-mark mx-auto block h-8 w-8 object-contain"
             onError={(e) => {
               e.currentTarget.style.display = 'none';
             }}
           />
 
           <h1
-            className="font-editorial mx-auto max-w-[14ch] text-[2.25rem] font-medium uppercase leading-[0.96] tracking-[0.02em] text-[#252321] sm:text-[2.75rem] xl:text-[3.1rem]"
+            className="font-editorial mx-auto max-w-[14ch] text-[2.25rem] font-medium uppercase leading-[0.96] tracking-[0.02em] text-foreground sm:text-[2.75rem] xl:text-[3.1rem]"
             style={{ textWrap: 'balance' }}
           >
-            SENI
+            LET
             <br />
-            BERPAKAIAN
+            EVERYDAY
             <br />
-            SEHARI-HARI
+            BLOOM
           </h1>
 
           <div
@@ -44,7 +60,7 @@ export function Hero() {
             aria-label="Cuplikan koleksi editorial LOCAPOLA"
           >
             {BRAND_ASSETS.heroCollage.map((tile, idx) => (
-              <div key={idx} className="aspect-square overflow-hidden bg-[#E8DED2]">
+              <div key={idx} className="aspect-square overflow-hidden bg-surface">
                 <img
                   src={tile.src}
                   alt={tile.alt}
@@ -58,13 +74,7 @@ export function Hero() {
             ))}
           </div>
 
-          <p className="mx-auto max-w-[42ch] text-[13px] leading-[1.6] text-[#49372F]">
-            Potongan yang dipilih dengan cermat untuk menghadirkan kenyamanan dan karakter dalam
-            gaya sehari-hari. Temukan siluet yang fleksibel, detail yang rapi, dan padu padan yang
-            mudah dipakai kapan saja.
-          </p>
-
-          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#49372F]/85">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/85">
             LOCAPOLA — KOLEKSI SEHARI-HARI
           </div>
         </div>

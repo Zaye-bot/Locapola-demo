@@ -1,5 +1,8 @@
+﻿import { useRef } from 'react';
 import { Minus, Plus, X } from 'lucide-react';
 import { calculateCartTotals, formatRp, type CartItem } from '../data/catalog';
+import { useExitPresence } from '../hooks/useExitPresence';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 
 interface CartDrawerProps {
   open: boolean;
@@ -20,22 +23,26 @@ export function CartDrawer({
   onContinueShopping,
   onCheckout,
 }: CartDrawerProps) {
-  if (!open) return null;
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const mounted = useExitPresence(open);
+  useDialogFocus(open && mounted, drawerRef, onClose);
+  if (!mounted) return null;
 
   const { totalQty, subtotal, discount, discountLabel, total } = calculateCartTotals(items);
-
-  let promoHint = 'Promo Bundle: Beli 2 diskon Rp10.000 · Beli 3 diskon Rp20.000.';
-  if (totalQty === 1) {
-    promoHint = 'Tambah 1 produk lagi untuk mendapatkan diskon bundle Rp10.000.';
-  } else if (totalQty === 2) {
-    promoHint = 'Diskon Rp10.000 diterapkan. Tambah 1 produk lagi untuk diskon Rp20.000.';
-  } else if (totalQty >= 3) {
-    promoHint = 'Diskon maksimal bundle Rp20.000 telah diterapkan.';
-  }
+  const promoHint =
+    totalQty === 1
+      ? 'Tambah 1 produk lagi untuk mendapatkan diskon bundle Rp10.000.'
+      : totalQty === 2
+        ? 'Diskon Rp10.000 diterapkan. Tambah 1 produk lagi untuk diskon Rp20.000.'
+        : totalQty >= 3
+          ? 'Diskon maksimal bundle Rp20.000 telah diterapkan.'
+          : 'Promo bundle: beli 2 diskon Rp10.000 · beli 3 diskon Rp20.000.';
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#252321]/40 backdrop-blur-sm"
+      aria-hidden={!open}
+      inert={!open}
+      className={`motion-backdrop fixed inset-0 z-50 flex justify-end bg-graphite/40 backdrop-blur-sm ${open ? '' : 'motion-exit pointer-events-none'}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="cartTitle"
@@ -43,16 +50,16 @@ export function CartDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex h-full w-full max-w-[28rem] flex-col bg-[#F7F4EF] text-[#252321] shadow-[-20px_0_50px_rgba(37,35,33,0.18)]">
-        <div className="flex items-center justify-between border-b border-[#E2D9CE] px-6 py-5">
-          <h2 id="cartTitle" className="font-editorial text-[1.375rem] font-semibold text-[#49372F]">
+      <div ref={drawerRef} tabIndex={-1} className={`motion-drawer glass flex h-full w-full max-w-[28rem] flex-col text-foreground shadow-[-20px_0_50px_rgba(41,39,35,0.18)] ${open ? '' : 'motion-exit'}`}>
+        <div className="flex items-center justify-between border-b border-line px-6 py-5">
+          <h2 id="cartTitle" className="font-editorial text-[1.375rem] font-semibold text-ink">
             Tas Belanja
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup tas belanja"
-            className="grid h-9 w-9 place-items-center rounded-full bg-[#E8DED2] text-[#49372F] transition-colors hover:bg-[#DDD1C3]"
+            className="grid h-9 w-9 place-items-center rounded-full bg-surface text-ink transition-colors hover:bg-surface-2"
           >
             <X className="h-4 w-4" strokeWidth={2} />
           </button>
@@ -60,12 +67,12 @@ export function CartDrawer({
 
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 py-5">
           {items.length === 0 ? (
-            <div className="m-auto flex flex-col items-center gap-3.5 px-4 py-8 text-center text-[#7C7169]">
+            <div className="m-auto flex flex-col items-center gap-3.5 px-4 py-8 text-center text-muted">
               <p className="text-sm">Tas belanja kamu masih kosong.</p>
               <button
                 type="button"
                 onClick={onContinueShopping}
-                className="rounded-full bg-[#49372F] px-7 py-3 text-[13px] font-medium text-white transition-colors hover:bg-[#252321]"
+                className="button-primary"
               >
                 Lanjut Belanja
               </button>
@@ -74,40 +81,40 @@ export function CartDrawer({
             items.map((item, idx) => (
               <div
                 key={`${item.id}-${item.variant}-${item.size}`}
-                className="flex gap-3.5 border-b border-[#E2D9CE] pb-4"
+                className="motion-cart-item flex gap-3.5 border-b border-line pb-4"
               >
                 {item.img ? (
                   <img
                     src={item.img}
                     alt={item.name}
                     referrerPolicy="no-referrer"
-                    className="h-24 w-[4.75rem] shrink-0 rounded-xl bg-[#E8DED2] object-cover object-[center_20%]"
+                    className="h-24 w-[4.75rem] shrink-0 rounded-xl bg-surface object-cover object-[center_20%]"
                     onError={(e) => {
                       e.currentTarget.style.opacity = '0';
                     }}
                   />
                 ) : (
-                  <div className="font-editorial grid h-24 w-[4.75rem] shrink-0 place-items-center rounded-xl bg-[#E8DED2] text-lg font-medium text-[#49372F]">
+                  <div className="font-editorial grid h-24 w-[4.75rem] shrink-0 place-items-center rounded-xl bg-surface text-lg font-medium text-ink">
                     {item.name.slice(0, 2).toUpperCase()}
                   </div>
                 )}
 
                 <div className="flex flex-1 flex-col gap-1">
-                  <div className="text-[15px] font-semibold text-[#49372F]">{item.name}</div>
-                  <div className="text-xs text-[#7C7169]">
-                    {item.variant ? `${item.variant} • ` : ''}
-                    {item.size} • <span className="tabular-price">{formatRp(item.price)}</span>
+                  <div className="text-[15px] font-semibold text-ink">{item.name}</div>
+                  <div className="text-xs text-muted">
+                    {item.variant ? `${item.variant} · ` : ''}
+                    {item.size} · <span className="tabular-price">{formatRp(item.price)}</span>
                   </div>
-                  <div className="tabular-price text-xs font-medium text-[#49372F]">
+                  <div className="tabular-price text-xs font-medium text-ink">
                     Subtotal: {formatRp(item.price * item.qty)}
                   </div>
                   <div className="mt-auto flex items-center justify-between pt-2">
-                    <div className="inline-flex items-center rounded-full border border-[#E2D9CE] bg-white">
+                    <div className="inline-flex items-center rounded-full border border-line bg-card">
                       <button
                         type="button"
                         onClick={() => onUpdateQty(idx, -1)}
                         aria-label="Kurangi jumlah"
-                        className="grid h-7 w-7 place-items-center text-[#49372F] hover:opacity-70"
+                        className="grid h-7 w-7 place-items-center text-ink hover:opacity-70"
                       >
                         <Minus className="h-3.5 w-3.5" />
                       </button>
@@ -118,7 +125,7 @@ export function CartDrawer({
                         type="button"
                         onClick={() => onUpdateQty(idx, 1)}
                         aria-label="Tambah jumlah"
-                        className="grid h-7 w-7 place-items-center text-[#49372F] hover:opacity-70"
+                        className="grid h-7 w-7 place-items-center text-ink hover:opacity-70"
                       >
                         <Plus className="h-3.5 w-3.5" />
                       </button>
@@ -126,7 +133,7 @@ export function CartDrawer({
                     <button
                       type="button"
                       onClick={() => onRemoveItem(idx)}
-                      className="text-xs text-[#7C7169] underline hover:text-[#49372F]"
+                      className="text-xs text-muted underline hover:text-ink"
                     >
                       Hapus
                     </button>
@@ -137,33 +144,29 @@ export function CartDrawer({
           )}
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-[#E2D9CE] bg-[#E8DED2] px-6 py-5">
-          <div className="flex justify-between text-[13.5px] font-medium text-[#49372F]">
+        <div className="flex flex-col gap-3 border-t border-line bg-surface px-6 py-5">
+          <div className="flex justify-between text-[13.5px] font-medium text-ink">
             <span>Subtotal</span>
             <span className="tabular-price">{formatRp(subtotal)}</span>
           </div>
           {discount > 0 && (
-            <div className="flex justify-between text-[13.5px] font-medium text-[#9D6A68]">
+            <div className="flex justify-between text-[13.5px] font-medium text-accent">
               <span>{discountLabel}</span>
               <span className="tabular-price">-{formatRp(discount)}</span>
             </div>
           )}
-          <div className="flex justify-between text-base font-semibold text-[#49372F]">
+          <div className="flex justify-between text-base font-semibold text-ink">
             <span>Total Estimasi</span>
             <span className="tabular-price">{formatRp(total)}</span>
           </div>
-          <p className="text-xs leading-[1.45] text-[#7C7169]">{promoHint}</p>
+          <p className="text-xs leading-[1.45] text-muted">{promoHint}</p>
           <button
             type="button"
             onClick={onCheckout}
-            className="w-full rounded-full bg-[#49372F] px-7 py-3.5 text-[13px] font-medium text-white transition-colors hover:bg-[#252321]"
+            className="button-primary w-full"
           >
             Lanjut ke Checkout
           </button>
-          <p className="text-xs leading-[1.45] text-[#7C7169]">
-            Harga final dan ketersediaan stok akan divalidasi ulang oleh sistem backend saat
-            integrasi aktif.
-          </p>
         </div>
       </div>
     </div>

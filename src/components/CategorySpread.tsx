@@ -31,10 +31,10 @@ export function CategorySpread({ onSelectCategory }: CategorySpreadProps) {
   const current = CATEGORIES[displayIdx];
 
   return (
-    <section id="collection" className="bg-[#F7F4EF]">
+    <section id="collection" className="bg-background">
       <div className="shell-container px-5 py-14 sm:px-8 sm:py-20 lg:py-28">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:gap-16">
-          <div className="relative flex min-h-[26rem] items-end justify-center overflow-hidden bg-[#F7F4EF] sm:min-h-[34rem] lg:min-h-[41rem]">
+          <div className="relative flex min-h-[26rem] items-end justify-center overflow-hidden bg-background sm:min-h-[34rem] lg:min-h-[41rem]">
             <img
               src={current.img}
               alt={current.alt}
@@ -49,10 +49,10 @@ export function CategorySpread({ onSelectCategory }: CategorySpreadProps) {
           </div>
 
           <div className="flex flex-col justify-center py-2">
-            <p className="mb-7 text-[11.5px] font-semibold uppercase tracking-[0.22em] text-[#49372F]/60 lg:mb-9">
+            <p className="mb-7 text-[11.5px] font-semibold uppercase tracking-[0.22em] text-ink/60 lg:mb-9">
               BELANJA PER KATEGORI
             </p>
-            <div className="flex flex-col border-t border-[#49372F]/15" role="list">
+            <div className="flex flex-col border-t border-ink/15" role="list">
               {CATEGORIES.map((cat, idx) => {
                 const isActive = idx === activeIdx;
                 return (
@@ -64,25 +64,25 @@ export function CategorySpread({ onSelectCategory }: CategorySpreadProps) {
                     onMouseEnter={() => setActiveIdx(idx)}
                     onFocus={() => setActiveIdx(idx)}
                     onClick={() => onSelectCategory(cat.id)}
-                    className={`group flex w-full items-baseline justify-between gap-5 border-b border-[#49372F]/15 py-5 text-left transition-colors duration-200 lg:py-6 ${
+                    className={`group flex w-full min-w-0 items-baseline justify-between gap-2 border-b border-ink/15 py-5 text-left transition-colors duration-200 sm:gap-5 lg:py-6 ${
                       isActive ? 'cat-active' : ''
                     }`}
                   >
-                    <span className="flex items-baseline gap-4">
+                    <span className="flex min-w-0 items-baseline gap-2 sm:gap-4">
                       <span
                         className={`tabular-price text-xs font-medium tracking-[0.14em] transition-colors ${
                           isActive
-                            ? 'text-[#49372F]'
-                            : 'text-[#49372F]/50 group-hover:text-[#49372F]'
+                            ? 'text-ink'
+                            : 'text-ink/50 group-hover:text-ink'
                         }`}
                       >
                         {cat.num}
                       </span>
                       <span
-                        className={`cat-underline font-editorial text-[1.85rem] font-medium leading-[1.08] tracking-[0.04em] transition-all duration-300 sm:text-[2.35rem] ${
+                        className={`cat-underline font-editorial text-[clamp(1.35rem,7vw,1.85rem)] font-medium leading-[1.08] tracking-[0.04em] transition-all duration-300 sm:text-[2.35rem] ${
                           isActive
-                            ? 'translate-x-1 text-[#49372F]'
-                            : 'text-[#49372F]/75 group-hover:translate-x-1 group-hover:text-[#49372F]'
+                            ? 'translate-x-1 text-ink'
+                            : 'text-ink/75 group-hover:translate-x-1 group-hover:text-ink'
                         }`}
                       >
                         {cat.title}
@@ -91,8 +91,8 @@ export function CategorySpread({ onSelectCategory }: CategorySpreadProps) {
                     <ArrowRight
                       className={`h-4 w-4 shrink-0 transition-all duration-300 ${
                         isActive
-                          ? 'translate-x-1 text-[#49372F]'
-                          : 'text-[#49372F]/40 group-hover:translate-x-1 group-hover:text-[#49372F]'
+                          ? 'translate-x-1 text-ink'
+                          : 'text-ink/40 group-hover:translate-x-1 group-hover:text-ink'
                       }`}
                       strokeWidth={1.7}
                     />
