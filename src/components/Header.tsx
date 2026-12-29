@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { BRAND_ASSETS, NAV_ITEMS } from '../data/catalog';
 import { sectionHref } from '../lib/routes';
+import type { AuthUser } from '../lib/auth';
+import { AccountAvatar } from './AccountAvatar';
 import { HeaderUtilityIcon } from './HeaderUtilityIcon';
 
 interface HeaderProps {
   bagCount: number;
   activeSection: string;
+  authUser?: AuthUser | null;
   onNavigate: (id: string) => void;
   onSearchClick: () => void;
   onOpenBag: () => void;
@@ -15,12 +18,14 @@ interface HeaderProps {
 export function Header({
   bagCount,
   activeSection,
+  authUser = null,
   onNavigate,
   onSearchClick,
   onOpenBag,
   onOpenMenu,
 }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
+  const accountLabel = authUser?.name || authUser?.email || 'akun';
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -49,16 +54,20 @@ export function Header({
         >
           <img
             src={BRAND_ASSETS.logo}
-            alt="Logo LOCAPOLA"
+            alt=""
+            aria-hidden="true"
             referrerPolicy="no-referrer"
             className="brand-mark h-7 w-7 shrink-0 object-contain sm:h-8 sm:w-8"
             onError={(e) => {
               e.currentTarget.style.display = 'none';
             }}
           />
-          <span className="header-wordmark brand-wordmark whitespace-nowrap text-lg sm:text-[1.375rem]">
-            LOCAPOLA
-          </span>
+          <img
+            src={BRAND_ASSETS.wordmark}
+            alt="LOCAPOLA"
+            referrerPolicy="no-referrer"
+            className="header-wordmark h-6 w-auto shrink-0 object-contain sm:h-7"
+          />
         </a>
 
         <nav className="hidden lg:flex" aria-label="Navigasi utama">
@@ -89,14 +98,25 @@ export function Header({
         </nav>
 
         <div className="header-utilities flex shrink-0 items-center gap-3 sm:gap-5 lg:gap-6">
-          <a
-            href="/login"
-            aria-label="Masuk atau daftar"
-            className="header-utility"
-          >
-            <HeaderUtilityIcon name="user" />
-            <span className="header-utility-label hidden whitespace-nowrap sm:inline">Masuk</span>
-          </a>
+          {authUser ? (
+            <a
+              href="/account"
+              aria-label={`Akun ${accountLabel}`}
+              title={accountLabel}
+              className="header-utility"
+            >
+              <AccountAvatar user={authUser} />
+            </a>
+          ) : (
+            <a
+              href="/login"
+              aria-label="Masuk atau daftar"
+              className="header-utility"
+            >
+              <HeaderUtilityIcon name="user" />
+              <span className="header-utility-label hidden whitespace-nowrap sm:inline">Masuk</span>
+            </a>
+          )}
           <button
             type="button"
             onClick={onOpenMenu}

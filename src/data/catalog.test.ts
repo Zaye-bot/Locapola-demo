@@ -256,6 +256,7 @@ test('all local catalog and editorial image references exist', () => {
   }
   for (const imagePath of [
     BRAND_ASSETS.logo,
+    BRAND_ASSETS.wordmark,
     BRAND_ASSETS.heroBase,
     BRAND_ASSETS.campaign,
     ...BRAND_ASSETS.heroCollage.map((image) => image.src),

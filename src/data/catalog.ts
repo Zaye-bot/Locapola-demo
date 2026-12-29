@@ -65,6 +65,7 @@ export interface CartItem {
 
 export const BRAND_ASSETS = {
   logo: '/images/locapola-mark.png',
+  wordmark: '/images/locapola-logo.svg',
   heroBase: '/images/locapola-hero.jpg',
   heroCollage: [
     {

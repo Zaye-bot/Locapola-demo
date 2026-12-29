@@ -516,6 +516,7 @@ export default function PublicStorefront() {
       <Header
         bagCount={totalBagCount}
         activeSection={activeSection}
+        authUser={authUser}
         onNavigate={handleNavigate}
         onSearchClick={handleSearchClick}
         onOpenBag={handleOpenBag}
