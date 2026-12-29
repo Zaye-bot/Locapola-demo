@@ -1,5 +1,6 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BRAND_ASSETS, NAV_ITEMS } from '../data/catalog';
+import { sectionHref } from '../lib/routes';
 import { HeaderUtilityIcon } from './HeaderUtilityIcon';
 
 interface HeaderProps {
@@ -38,9 +39,12 @@ export function Header({
       }`}
     >
       <div className="shell-container flex items-center justify-between gap-2 px-3 py-3.5 sm:gap-4 sm:px-8 sm:py-4">
-        <button
-          type="button"
-          onClick={() => onNavigate('home')}
+        <a
+          href="/"
+          onClick={(event) => {
+            event.preventDefault();
+            onNavigate('home');
+          }}
           className="flex shrink-0 items-center gap-1.5 text-ink transition-transform duration-200 hover:scale-[1.02] sm:gap-2.5"
         >
           <img
@@ -55,7 +59,7 @@ export function Header({
           <span className="header-wordmark brand-wordmark whitespace-nowrap text-lg sm:text-[1.375rem]">
             LOCAPOLA
           </span>
-        </button>
+        </a>
 
         <nav className="hidden lg:flex" aria-label="Navigasi utama">
           <ul className="flex items-center gap-8 text-sm font-medium">
@@ -63,9 +67,12 @@ export function Header({
               const isActive = activeSection === item.id;
               return (
                 <li key={item.id}>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(item.id)}
+                  <a
+                    href={sectionHref(item.id)}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      onNavigate(item.id);
+                    }}
                     aria-current={isActive ? 'page' : undefined}
                     className={`whitespace-nowrap shrink-0 transition-all duration-200 hover:-translate-y-0.5 hover:opacity-100 ${
                       isActive
@@ -74,7 +81,7 @@ export function Header({
                     }`}
                   >
                     {item.label}
-                  </button>
+                  </a>
                 </li>
               );
             })}
@@ -82,15 +89,14 @@ export function Header({
         </nav>
 
         <div className="header-utilities flex shrink-0 items-center gap-3 sm:gap-5 lg:gap-6">
-          <button
-            type="button"
-            onClick={() => { window.location.href = '/login'; }}
+          <a
+            href="/login"
             aria-label="Masuk atau daftar"
             className="header-utility"
           >
             <HeaderUtilityIcon name="user" />
             <span className="header-utility-label hidden whitespace-nowrap sm:inline">Masuk</span>
-          </button>
+          </a>
           <button
             type="button"
             onClick={onOpenMenu}

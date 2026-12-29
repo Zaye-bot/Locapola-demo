@@ -1,0 +1,17 @@
+{
+  "products": [
+    "aster-blouse",
+    "balloon-pants",
+    "camelia-blouse",
+    "dahlia-oneset",
+    "ivy-pleats-pants",
+    "kenanga-tunik",
+    "leody-oneset",
+    "mariposa-oneset",
+    "petal-blouse",
+    "polka-jacket",
+    "poppy-smock-top",
+    "viola-top"
+  ],
+  "categories": ["tops", "outerwear", "bottoms"]
+}

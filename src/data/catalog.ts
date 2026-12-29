@@ -1,3 +1,5 @@
+import type { ProductAvailability } from '../lib/inventory';
+
 export type CategoryFilter = 'All' | 'Tops' | 'Outerwear' | 'Bottoms';
 export type SortMode = 'featured' | 'price-asc' | 'price-desc' | 'newest';
 export type InfoModalKey = 'size' | 'shipping' | 'returns' | 'faq' | 'privacy' | 'terms' | 'support';
@@ -37,6 +39,12 @@ export interface Product {
   sizeTable: ProductSizeTable;
   deets: string;
   description: string;
+  /** Live inventory is unknown for the local fallback catalog. */
+  availability?: ProductAvailability;
+  /** Preserve owner-provided image alt text when it is available. */
+  imageAlts?: Record<string, string>;
+  /** Do not emit a single Offer when variant prices need separate offers. */
+  hasPriceOverrides?: boolean;
 }
 
 export interface LookbookItem {

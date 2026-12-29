@@ -23,6 +23,9 @@ export function Hero() {
           <img
             src={BRAND_ASSETS.heroBase}
             alt="Editorial busana wanita kontemporer LOCAPOLA"
+            width={1350}
+            height={1688}
+            fetchPriority="high"
             referrerPolicy="no-referrer"
             decoding="async"
             ref={imgRef}
@@ -37,6 +40,8 @@ export function Hero() {
           <img
             src={BRAND_ASSETS.logo}
             alt="Monogram LOCAPOLA"
+            width={48}
+            height={48}
             referrerPolicy="no-referrer"
             className="brand-mark mx-auto block h-12 w-12 object-contain"
             onError={(e) => {
@@ -64,6 +69,10 @@ export function Hero() {
                 <img
                   src={tile.src}
                   alt={tile.alt}
+                  width={960}
+                  height={1280}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="block h-full w-full object-cover object-[center_12%] transition-transform duration-500 hover:scale-105"
                   onError={(e) => {

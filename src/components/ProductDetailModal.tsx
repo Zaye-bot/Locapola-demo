@@ -224,9 +224,11 @@ export function ProductDetailModal({
               <img
                 key={`${activeProduct.id}:${selectedVariant}:${viewMode}:${activeImg}`}
                 src={activeImg}
-                alt={selectedVariant ? `${activeProduct.name} - ${selectedVariant}` : activeProduct.name}
+                alt={activeProduct.imageAlts?.[activeImg] || (selectedVariant ? `${activeProduct.name} - ${selectedVariant}` : activeProduct.name)}
                 style={{ viewTransitionName: `product-image-${activeProduct.id}` }}
                 referrerPolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
                 className="block h-full w-full rounded-2xl object-cover object-[center_15%]"
                 onError={() => setFailedImage(activeImg)}
               />

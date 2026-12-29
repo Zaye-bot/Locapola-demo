@@ -1,4 +1,4 @@
-﻿import type { LookbookItem } from '../data/catalog';
+import type { LookbookItem } from '../data/catalog';
 
 interface LookbookSectionProps {
   items: LookbookItem[];
@@ -39,6 +39,10 @@ export function LookbookSection({ items, onOpenLightbox }: LookbookSectionProps)
               <img
                 src={item.src}
                 alt={item.cap}
+                width={960}
+                height={1280}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="h-full w-full object-cover object-[center_20%] transition-transform duration-500 ease-out group-hover:scale-105"
                 onError={(e) => {

@@ -4,10 +4,12 @@ import {
   FILTER_TABS,
   NAV_ITEMS,
   PRODUCTS,
+  SOCIAL_LINKS,
   formatRp,
   type CategoryFilter,
   type Product,
 } from '../data/catalog';
+import { categoryPath, productPath, sectionHref } from '../lib/routes';
 
 interface NavMenuOverlayProps {
   open: boolean;
@@ -15,7 +17,6 @@ interface NavMenuOverlayProps {
   onNavigate: (id: string) => void;
   onSelectCategory: (cat: CategoryFilter) => void;
   onOpenProduct: (product: Product) => void;
-  onSocialClick?: (channel: string) => void;
   products?: Product[];
 }
 
@@ -25,7 +26,6 @@ export function NavMenuOverlay({
   onNavigate,
   onSelectCategory,
   onOpenProduct,
-  onSocialClick,
   products = PRODUCTS,
 }: NavMenuOverlayProps) {
   if (!open) return null;
@@ -66,9 +66,10 @@ export function NavMenuOverlay({
           <ul className="flex flex-col gap-0.5">
             {NAV_ITEMS.map((item) => (
               <li key={item.id}>
-                <button
-                  type="button"
-                  onClick={() => {
+                <a
+                  href={sectionHref(item.id)}
+                  onClick={(event) => {
+                    event.preventDefault();
                     onClose();
                     onNavigate(item.id);
                   }}
@@ -84,7 +85,7 @@ export function NavMenuOverlay({
                     className="ml-auto h-5 w-5 -translate-x-2 text-pumice opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100"
                     strokeWidth={1.8}
                   />
-                </button>
+                </a>
               </li>
             ))}
           </ul>
@@ -96,17 +97,18 @@ export function NavMenuOverlay({
               </div>
               <div className="flex flex-wrap gap-2">
                 {FILTER_TABS.map((tab) => (
-                  <button
+                  <a
                     key={tab.id}
-                    type="button"
-                    onClick={() => {
+                    href={tab.id === 'All' ? sectionHref('shop') : categoryPath(tab.id)}
+                    onClick={(event) => {
+                      event.preventDefault();
                       onClose();
                       onSelectCategory(tab.id);
                     }}
                     className="rounded-full border border-chalk/20 bg-chalk/6 px-3.5 py-1.5 text-xs font-medium text-chalk/88 transition-colors hover:border-chalk hover:bg-pumice hover:text-graphite"
                   >
                     {tab.id === 'All' ? 'Semua Produk' : tab.id}
-                  </button>
+                  </a>
                 ))}
               </div>
             </div>
@@ -116,9 +118,10 @@ export function NavMenuOverlay({
                 <div className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-chalk/58">
                   Produk Unggulan
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
+                <a
+                  href={productPath(featured.id)}
+                  onClick={(event) => {
+                    event.preventDefault();
                     onClose();
                     onOpenProduct(featured);
                   }}
@@ -126,8 +129,10 @@ export function NavMenuOverlay({
                 >
                   <img
                     src={featured.img}
-                    alt={featured.name}
+                    alt={featured.imageAlts?.[featured.img] || featured.name}
                     referrerPolicy="no-referrer"
+                    loading="lazy"
+                    decoding="async"
                     className="h-[5.25rem] w-[4.25rem] shrink-0 rounded-xl object-cover object-[center_18%]"
                     onError={(e) => {
                       e.currentTarget.style.opacity = '0';
@@ -144,34 +149,24 @@ export function NavMenuOverlay({
                       {formatRp(featured.price)} • Lihat Detail →
                     </div>
                   </div>
-                </button>
+                </a>
               </div>
             )}
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-chalk/10 pt-3 text-xs text-chalk/62">
               <span>Pakaian Wanita Kontemporer</span>
-              <div className="flex gap-4">
-                <button
-                  type="button"
-                  onClick={() => onSocialClick?.('')}
-                  className="font-medium text-chalk/82 hover:text-chalk hover:underline"
-                >
-                  Instagram
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onSocialClick?.('')}
-                  className="font-medium text-chalk/82 hover:text-chalk hover:underline"
-                >
-                  TikTok
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onSocialClick?.('')}
-                  className="font-medium text-chalk/82 hover:text-chalk hover:underline"
-                >
-                  WhatsApp
-                </button>
+              <div className="flex flex-wrap gap-4">
+                {SOCIAL_LINKS.map((link) => (
+                  <a
+                    key={link.id}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-chalk/82 hover:text-chalk hover:underline"
+                  >
+                    {link.label}
+                  </a>
+                ))}
               </div>
             </div>
           </div>

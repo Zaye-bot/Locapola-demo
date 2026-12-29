@@ -2,17 +2,19 @@ import { useState, type FormEvent } from 'react';
 import { ArrowUpRight, Instagram, MessageCircle, Music2, ShoppingBag, ShoppingCart } from 'lucide-react';
 import {
   BRAND_ASSETS,
+  CATEGORIES,
+  WHATSAPP_CONTACT,
   type CategoryFilter,
   type InfoModalKey,
   type Product,
 } from '../data/catalog';
+import { categoryPath, sectionHref } from '../lib/routes';
 
 interface FooterProps {
   products: Product[];
   onNavigate: (id: string) => void;
   onSelectCategory: (cat: CategoryFilter) => void;
   onOpenInfo: (key: InfoModalKey) => void;
-  onSocialClick?: (channel: string) => void;
   onToast: (msg: string) => void;
 }
 
@@ -21,7 +23,6 @@ export function Footer({
   onNavigate,
   onSelectCategory,
   onOpenInfo,
-  onSocialClick,
   onToast,
 }: FooterProps) {
   const [email, setEmail] = useState('');
@@ -90,9 +91,12 @@ export function Footer({
           </div>
 
           <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => onNavigate('shop')}
+            <a
+              href={sectionHref('shop')}
+              onClick={(event) => {
+                event.preventDefault();
+                onNavigate('shop');
+              }}
               className="group inline-flex items-center gap-3 rounded-full bg-chalk py-1.5 pl-6 pr-1.5 text-[13px] font-medium tracking-[0.02em] text-graphite transition-all duration-200 hover:scale-[1.02] hover:bg-pumice"
             >
               <span>KEMBALI KE KATALOG</span>
@@ -102,14 +106,15 @@ export function Footer({
                   strokeWidth={2}
                 />
               </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onSocialClick?.('')}
+            </a>
+            <a
+              href={WHATSAPP_CONTACT.href}
+              target="_blank"
+              rel="noopener noreferrer"
               className="rounded-full border border-chalk/28 px-7 py-3 text-[13px] font-medium tracking-[0.02em] text-chalk transition-colors hover:border-chalk/65"
             >
               WHATSAPP
-            </button>
+            </a>
           </div>
         </div>
 
@@ -138,21 +143,24 @@ export function Footer({
             </h3>
             <ul className="flex flex-col gap-3 text-sm">
               {[
-                { id: 'All' as const, label: `Semua Produk (${products.length})` },
-                { id: 'Tops' as const, label: 'Tops' },
-                { id: 'Outerwear' as const, label: 'Outerwear' },
-                { id: 'Sets' as const, label: 'Sets' },
-                { id: 'Tunics' as const, label: 'Tunics' },
-                { id: 'Bottoms' as const, label: 'Bottoms' },
+                { id: 'All' as const, label: `Semua Produk (${products.length})`, href: sectionHref('shop') },
+                ...CATEGORIES.map((category) => ({
+                  id: category.id,
+                  label: category.title,
+                  href: categoryPath(category.id),
+                })),
               ].map((link) => (
                 <li key={link.id}>
-                  <button
-                    type="button"
-                    onClick={() => onSelectCategory(link.id as any)}
+                  <a
+                    href={link.href}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      onSelectCategory(link.id);
+                    }}
                     className="text-chalk/68 transition-all duration-200 hover:translate-x-1 hover:text-chalk"
                   >
                     {link.label}
-                  </button>
+                  </a>
                 </li>
               ))}
             </ul>
@@ -298,7 +306,7 @@ export function Footer({
                 KONTAK
               </h3>
               <a
-                href="https://wa.me/6281200000000"
+                href={WHATSAPP_CONTACT.href}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2.5 text-sm font-semibold text-chalk transition-colors hover:text-chalk"

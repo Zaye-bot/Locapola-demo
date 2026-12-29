@@ -3,12 +3,34 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import { generateSeoFiles } from './scripts/seo-files.mjs';
+
+const rootDir = import.meta.dirname;
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'locapola-seo-files',
+        configureServer(server) {
+          server.middlewares.use((req, res, next) => {
+            const pathname = (req.url || '').split('?', 1)[0];
+            const fileName = pathname === '/robots.txt' ? 'robots.txt' : pathname === '/sitemap.xml' ? 'sitemap.xml' : null;
+            if (!fileName) return next();
+            res.statusCode = 200;
+            res.setHeader('Content-Type', fileName === 'sitemap.xml' ? 'application/xml; charset=utf-8' : 'text/plain; charset=utf-8');
+            res.end(generateSeoFiles()[fileName]);
+          });
+        },
+        generateBundle() {
+          const files = generateSeoFiles();
+          for (const [fileName, source] of Object.entries(files)) {
+            this.emitFile({ type: 'asset', fileName, source });
+          }
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
@@ -19,8 +41,8 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(rootDir, 'dist');
+          const srcAssets = path.resolve(rootDir, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
@@ -36,7 +58,7 @@ export default defineConfig(() => {
     resolve: {
       dedupe: ['react', 'react-dom'],
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(rootDir, '.'),
       },
     },
     server: {
