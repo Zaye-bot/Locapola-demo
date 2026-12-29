@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { CATEGORIES, type CategoryFilter } from '../data/catalog';
+import { categoryPath } from '../lib/routes';
 
 interface CategorySpreadProps {
   onSelectCategory: (cat: Exclude<CategoryFilter, 'All'>) => void;
@@ -38,6 +39,10 @@ export function CategorySpread({ onSelectCategory }: CategorySpreadProps) {
             <img
               src={current.img}
               alt={current.alt}
+              width={960}
+              height={1280}
+              loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
               className={`block h-[26rem] w-auto max-w-full object-contain object-bottom transition-all duration-300 ease-out sm:h-[34rem] lg:h-[41rem] ${
                 isSwitching ? 'scale-[0.985] opacity-30' : 'scale-100 opacity-100'
@@ -56,14 +61,17 @@ export function CategorySpread({ onSelectCategory }: CategorySpreadProps) {
               {CATEGORIES.map((cat, idx) => {
                 const isActive = idx === activeIdx;
                 return (
-                  <button
+                  <a
                     key={cat.id}
-                    type="button"
+                    href={categoryPath(cat.id)}
                     role="listitem"
                     aria-label={`Lihat kategori ${cat.title}`}
                     onMouseEnter={() => setActiveIdx(idx)}
                     onFocus={() => setActiveIdx(idx)}
-                    onClick={() => onSelectCategory(cat.id)}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      onSelectCategory(cat.id);
+                    }}
                     className={`group flex w-full min-w-0 items-baseline justify-between gap-2 border-b border-ink/15 py-5 text-left transition-colors duration-200 sm:gap-5 lg:py-6 ${
                       isActive ? 'cat-active' : ''
                     }`}
@@ -96,7 +104,7 @@ export function CategorySpread({ onSelectCategory }: CategorySpreadProps) {
                       }`}
                       strokeWidth={1.7}
                     />
-                  </button>
+                  </a>
                 );
               })}
             </div>

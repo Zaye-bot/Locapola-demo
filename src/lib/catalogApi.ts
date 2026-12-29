@@ -1,5 +1,6 @@
 import { supabase, isSupabaseConfigured } from './supabase';
 import { mapVariantImagesByVariantId } from './productImages';
+import { getProductAvailability, type InventoryRow } from './inventory';
 import type {
   CategoryItem,
   InfoModalKey,
@@ -20,6 +21,7 @@ type VariantRow = {
   size_name: string;
   sort_order: number;
   is_active: boolean;
+  price_override_idr: number | null;
 };
 
 type ImageRow = {
@@ -60,6 +62,8 @@ type ContentBlockRow = {
 export interface CatalogData {
   products: Product[];
   infoContent: Record<InfoModalKey, { title: string; paragraphs: string[] }>;
+  /** True only when the public inventory query completed successfully. */
+  inventoryVerified: boolean;
 }
 
 const CATEGORY_LABEL: Record<string, Product['category']> = {
@@ -90,13 +94,22 @@ function uniqOrdered(values: string[]): string[] {
   return out;
 }
 
-function mapProduct(row: ProductRow): Product {
+function mapProduct(
+  row: ProductRow,
+  inventoryRows: ReadonlyArray<InventoryRow>,
+  inventoryVerified: boolean,
+): Product {
   const variants = [...(row.product_variants ?? [])]
     .filter((v) => v.is_active)
     .sort((a, b) => a.sort_order - b.sort_order);
   const images = [...(row.product_images ?? [])]
     .filter((img) => Boolean(img.storage_key?.trim()))
     .sort((a, b) => a.sort_order - b.sort_order);
+  const imageAlts: Record<string, string> = {};
+  for (const image of images) {
+    const alt = image.alt_text?.trim();
+    if (alt) imageAlts[image.storage_key] = alt;
+  }
   const spec = row.measurement_spec ?? {};
   const colorNames = uniqOrdered(
     variants
@@ -136,6 +149,11 @@ function mapProduct(row: ProductRow): Product {
     sizeTable: spec.size_table ?? { head: '', rows: [] },
     deets: spec.deets ?? row.short_description ?? '',
     description: row.description ?? '',
+    availability: inventoryVerified
+      ? getProductAvailability(variants, inventoryRows)
+      : 'unknown',
+    imageAlts,
+    hasPriceOverrides: variants.some((variant) => variant.price_override_idr != null),
   };
 }
 
@@ -174,11 +192,11 @@ export async function fetchCatalogData(): Promise<CatalogData> {
     );
   }
 
-  const [productsRes, contentRes] = await Promise.all([
+  const [productsRes, contentRes, inventoryRes] = await Promise.all([
     supabase
       .from('products')
       .select(
-        'slug,name,description,short_description,base_price_idr,status,is_featured,is_new,measurement_spec,category:categories(slug,name),product_variants(id,color_name,size_name,sort_order,is_active),product_images(variant_id,storage_key,alt_text,sort_order,is_primary)'
+        'slug,name,description,short_description,base_price_idr,status,is_featured,is_new,measurement_spec,category:categories(slug,name),product_variants(id,color_name,size_name,sort_order,is_active,price_override_idr),product_images(variant_id,storage_key,alt_text,sort_order,is_primary)'
       )
       .eq('status', 'published'),
     supabase
@@ -186,13 +204,28 @@ export async function fetchCatalogData(): Promise<CatalogData> {
       .select('key,title,body,is_published')
       .like('key', 'info.%')
       .eq('is_published', true),
+    supabase
+      .from('inventory')
+      .select('variant_id,quantity_on_hand,quantity_reserved'),
   ]);
 
   if (productsRes.error) throw productsRes.error;
   if (contentRes.error) throw contentRes.error;
 
+  // Inventory is optional for rendering. If RLS or a network error prevents
+  // reading it, keep the catalog usable but never invent an availability value.
+  const inventoryVerified = !inventoryRes.error;
+  if (inventoryRes.error) {
+    console.warn('Inventory tidak dapat dibaca; availability akan ditandai unknown.', inventoryRes.error);
+  }
+  const inventoryRows = ((inventoryRes.data ?? []) as InventoryRow[]).map((row) => ({
+    variant_id: String(row.variant_id),
+    quantity_on_hand: Number(row.quantity_on_hand) || 0,
+    quantity_reserved: Number(row.quantity_reserved) || 0,
+  }));
+
   const products = ((productsRes.data ?? []) as unknown as ProductRow[])
-    .map(mapProduct)
+    .map((row) => mapProduct(row, inventoryRows, inventoryVerified))
     .sort((a, b) => {
       if (a.featured !== b.featured) return a.featured ? -1 : 1;
       if (a.newArrival !== b.newArrival) return a.newArrival ? -1 : 1;
@@ -202,6 +235,7 @@ export async function fetchCatalogData(): Promise<CatalogData> {
   return {
     products,
     infoContent: mapInfoContent((contentRes.data ?? []) as ContentBlockRow[]),
+    inventoryVerified,
   };
 }
 

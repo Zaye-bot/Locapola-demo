@@ -1,4 +1,4 @@
-﻿import { Heart } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import { useEffect, useMemo, useState, type RefObject } from 'react';
 import {
   formatRp,
@@ -6,6 +6,7 @@ import {
   type Product,
   type SortMode,
 } from '../data/catalog';
+import { categoryPath, productPath, sectionHref } from '../lib/routes';
 
 interface ProductCatalogProps {
   products: Product[];
@@ -90,20 +91,24 @@ function ProductCard({
   return (
     <article className="motion-card group flex flex-col overflow-hidden border border-line bg-card">
       <div className="relative aspect-[4/5] overflow-hidden bg-surface">
-        <button
-          type="button"
-          onClick={() => onOpenProduct(product)}
+        <a
+          href={productPath(product.id)}
+          onClick={(event) => {
+            event.preventDefault();
+            onOpenProduct(product);
+          }}
           aria-label={`Lihat detail ${product.name}`}
           className="block h-full w-full"
         >
           {product.img ? (
             <img
               src={product.img}
-              alt={product.name}
+              alt={product.imageAlts?.[product.img] || product.name}
               width={400}
               height={500}
               referrerPolicy="no-referrer"
               loading="lazy"
+              decoding="async"
               className="h-full w-full object-cover object-[center_20%] transition-transform duration-500 ease-out group-hover:scale-105"
               onError={(e) => {
                 e.currentTarget.style.opacity = '0';
@@ -119,7 +124,7 @@ function ProductCard({
               </span>
             </div>
           )}
-        </button>
+        </a>
 
         <button
           type="button"
@@ -142,7 +147,16 @@ function ProductCard({
 
       <div className="flex flex-1 flex-col gap-1 p-3">
         <h3 className="text-base font-semibold leading-tight text-ink">
-          {product.name}
+          <a
+            href={productPath(product.id)}
+            onClick={(event) => {
+              event.preventDefault();
+              onOpenProduct(product);
+            }}
+            className="transition-colors hover:text-plum"
+          >
+            {product.name}
+          </a>
         </h3>
         <p className="text-xs leading-[1.4] text-muted">{subtitle}</p>
 
@@ -269,12 +283,15 @@ export function ProductCatalog({
             {tabs.map((tab) => {
               const active = activeCategory === tab.id;
               return (
-                <button
+                <a
                   key={tab.id}
-                  type="button"
+                  href={tab.id === 'All' ? sectionHref('shop') : categoryPath(tab.id)}
                   role="tab"
                   aria-selected={active}
-                  onClick={() => onCategoryChange(tab.id)}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    onCategoryChange(tab.id);
+                  }}
                   className={`whitespace-nowrap shrink-0 rounded-none border px-4 py-2 text-[13px] transition-all duration-200 ${
                     active
                       ? 'border-ink bg-ink text-on-ink'
@@ -282,7 +299,7 @@ export function ProductCatalog({
                   }`}
                 >
                   {tab.label}
-                </button>
+                </a>
               );
             })}
           </div>

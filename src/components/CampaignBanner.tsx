@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { BRAND_ASSETS } from '../data/catalog';
+import { sectionHref } from '../lib/routes';
 
 interface CampaignBannerProps {
   onExplore: () => void;
@@ -12,6 +13,10 @@ export function CampaignBanner({ onExplore }: CampaignBannerProps) {
         <img
           src={BRAND_ASSETS.campaign}
           alt="Editorial gaya kasual LOCAPOLA"
+          width={1714}
+          height={2285}
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           className="absolute inset-0 h-full w-full object-cover object-[center_25%]"
           onError={(e) => {
@@ -27,14 +32,17 @@ export function CampaignBanner({ onExplore }: CampaignBannerProps) {
             Jelajahi siluet, warna, dan ukuran yang tersedia di katalog.
           </p>
           <div>
-            <button
-              type="button"
-              onClick={onExplore}
+            <a
+              href={sectionHref('shop')}
+              onClick={(event) => {
+                event.preventDefault();
+                onExplore();
+              }}
               className="group inline-flex items-center gap-2 rounded-none border border-chalk/60 px-5 py-2.5 text-[13px] font-medium text-chalk transition-colors hover:bg-chalk hover:text-graphite"
             >
               <span>Lihat koleksi</span>
               <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={1.5} />
-            </button>
+            </a>
           </div>
         </div>
       </div>

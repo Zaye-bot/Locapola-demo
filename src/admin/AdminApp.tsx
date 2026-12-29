@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { AdminShell } from './components/AdminShell';
 import { Card } from './components/ui';
 import { getAuthService, isLiveAuthEnabled } from './lib/auth';
+import { getAdminDataService } from './lib/service';
+import { shouldShowDemoDataBanner } from './lib/dataMode';
 import { supabase } from '../lib/supabase';
 import { hasPermission } from './lib/permissions';
 import {
@@ -141,7 +143,7 @@ export default function AdminApp() {
     <AdminShell
       user={user}
       activePage={page}
-      isDemo={session.mode === 'DEMO'}
+      isDemo={shouldShowDemoDataBanner(page, session.mode, getAdminDataService().mode)}
       onNavigate={navigate}
       onSignOut={handleSignOut}
     >

@@ -5,9 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>LOCAPOLA — Contemporary Women's Fashion</title>
     <meta name="description" content="Contemporary women's blouses, tops, and outerwear designed for everyday dressing." />
+    <meta name="robots" content="index,follow" />
     <meta name="theme-color" content="#F2F0EA" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co; font-src 'self' https://fonts.gstatic.com; frame-ancestors 'none';" />
     <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+    <link rel="icon" href="/images/locapola-mark.png" />
     <script>
       document.documentElement.dataset.theme = 'light';
       try { localStorage.setItem('locapola_theme', 'light'); } catch {}
@@ -19,6 +21,28 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+    <script>
+      // Set indexing controls before the client bundle loads. Public product and
+      // category routes are refined with their verified slug after data loads.
+      (function () {
+        var path = window.location.pathname.replace(/\/+$/, '') || '/';
+        var isPrivate = path === '/login' || path === '/admin' || path.indexOf('/admin/') === 0 || path === '/cart' || path === '/checkout' || path === '/account';
+        var isPublicRoute = path === '/' || /^\/(produk|product|products|kategori|category|categories)\/[^/]+$/.test(path);
+        var params = new URLSearchParams(window.location.search);
+        var isStateUrl = params.get('openCart') === '1' || params.has('product');
+        if (isPrivate || isStateUrl || !isPublicRoute) {
+          var robots = document.querySelector('meta[name="robots"]');
+          if (!robots) {
+            robots = document.createElement('meta');
+            robots.setAttribute('name', 'robots');
+            document.head.appendChild(robots);
+          }
+          robots.setAttribute('content', 'noindex,nofollow');
+          var canonical = document.querySelector('link[rel="canonical"]');
+          if (canonical) canonical.remove();
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

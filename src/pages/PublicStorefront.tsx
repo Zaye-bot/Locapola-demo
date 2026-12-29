@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   INFO_CONTENT,
   LOOKBOOK_ITEMS,
@@ -24,6 +24,18 @@ import { InfoModal, Lightbox, Toast } from '../components/UtilityOverlays';
 import { runViewTransition } from '../lib/viewTransitions';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { getCurrentUser, onAuthUserChange, type AuthUser } from '../lib/auth';
+import { SeoManager } from '../components/SeoManager';
+import { ProductPage } from './ProductPage';
+import { CategoryPage } from './CategoryPage';
+import { NotFoundPage } from './NotFoundPage';
+import {
+  PUBLIC_NAVIGATION_EVENT,
+  categoryPath,
+  normalizePathname,
+  parsePublicRoute,
+  productPath,
+  sectionHref,
+} from '../lib/routes';
 
 const CART_KEY = 'locapola_cart_v1';
 const SECTION_IDS = ['home', 'collection', 'about', 'contact'];
@@ -40,6 +52,8 @@ function loadCart(): CartItem[] {
 }
 
 export default function PublicStorefront() {
+  const [pathname, setPathname] = useState(() => normalizePathname(window.location.pathname));
+  const route = useMemo(() => parsePublicRoute(pathname), [pathname]);
   const [products, setProducts] = useState<Product[]>([]);
   const [infoContent, setInfoContent] = useState(INFO_CONTENT);
   const [lookbookItems, setLookbookItems] = useState(LOOKBOOK_ITEMS);
@@ -71,6 +85,53 @@ export default function PublicStorefront() {
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     toastTimerRef.current = window.setTimeout(() => setToastMsg(null), 2400);
   }, []);
+
+  const navigatePublic = useCallback((path: string, replace = false) => {
+    const nextPath = path.startsWith('/') ? path : `/${path}`;
+    if (replace) window.history.replaceState({}, '', nextPath);
+    else window.history.pushState({}, '', nextPath);
+    window.dispatchEvent(new Event(PUBLIC_NAVIGATION_EVENT));
+  }, []);
+
+  useEffect(() => {
+    const syncPathname = () => setPathname(normalizePathname(window.location.pathname));
+    window.addEventListener('popstate', syncPathname);
+    window.addEventListener(PUBLIC_NAVIGATION_EVENT, syncPathname);
+    return () => {
+      window.removeEventListener('popstate', syncPathname);
+      window.removeEventListener(PUBLIC_NAVIGATION_EVENT, syncPathname);
+    };
+  }, []);
+
+  // Consolidate the legacy modal/state URLs instead of indexing duplicates.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const productParam = params.get('product');
+    if (productParam) {
+      navigatePublic(productPath(productParam), true);
+      return;
+    }
+    if (params.get('openCart') === '1') {
+      navigatePublic('/cart', true);
+      setCartOpen(true);
+    }
+  }, [navigatePublic]);
+
+  useEffect(() => {
+    if ('canonicalPath' in route && route.canonicalPath !== pathname) {
+      navigatePublic(route.canonicalPath, true);
+    }
+  }, [navigatePublic, pathname, route]);
+
+  useEffect(() => {
+    if (route.kind === 'private' && route.page === 'cart') setCartOpen(true);
+    if (route.kind === 'private' && route.page === 'checkout') setCheckoutOpen(true);
+    if (route.kind !== 'private') {
+      setCartOpen(false);
+      setCheckoutOpen(false);
+    }
+    if (route.kind !== 'home') setSelectedProduct(null);
+  }, [route]);
 
   useEffect(() => {
     void getCurrentUser().then(setAuthUser);
@@ -153,19 +214,6 @@ export default function PublicStorefront() {
   }, [cart]);
 
   useEffect(() => {
-    if (catalogStatus === 'loading') return;
-    const params = new URLSearchParams(window.location.search);
-    const productParam = params.get('product');
-    if (productParam) {
-      const found = products.find((p) => p.id === productParam);
-      if (found) setSelectedProduct(found);
-    }
-    if (params.get('openCart') === '1') {
-      window.setTimeout(() => setCartOpen(true), 250);
-    }
-  }, [catalogStatus, products]);
-
-  useEffect(() => {
     const anyOverlayOpen =
       menuOpen ||
       cartOpen ||
@@ -201,9 +249,13 @@ export default function PublicStorefront() {
         if (lightboxIdx !== null) setLightboxIdx(null);
         else if (infoKey !== null) setInfoKey(null);
         else if (selectedProduct !== null) setSelectedProduct(null);
-        else if (checkoutOpen) setCheckoutOpen(false);
-        else if (cartOpen) setCartOpen(false);
-        else if (menuOpen) setMenuOpen(false);
+        else if (checkoutOpen) {
+          setCheckoutOpen(false);
+          if (route.kind === 'private' && route.page === 'checkout') navigatePublic('/cart');
+        } else if (cartOpen) {
+          setCartOpen(false);
+          if (route.kind === 'private' && route.page === 'cart') navigatePublic(sectionHref('shop'));
+        } else if (menuOpen) setMenuOpen(false);
       } else if (lightboxIdx !== null && e.key === 'ArrowLeft') {
         setLightboxIdx((idx) =>
           idx === null ? null : (idx - 1 + lookbookItems.length) % lookbookItems.length
@@ -214,27 +266,80 @@ export default function PublicStorefront() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lightboxIdx, infoKey, selectedProduct, checkoutOpen, cartOpen, menuOpen, lookbookItems.length]);
+  }, [lightboxIdx, infoKey, selectedProduct, checkoutOpen, cartOpen, menuOpen, lookbookItems.length, navigatePublic, route]);
 
   const scrollToSection = useCallback((id: string) => {
+    if (id === 'home') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     const el = document.getElementById(id);
     if (!el) return;
     const top = el.getBoundingClientRect().top + window.scrollY - 64;
     window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
   }, []);
 
+  const handleNavigate = useCallback(
+    (id: string) => {
+      if (route.kind === 'home') {
+        scrollToSection(id);
+        return;
+      }
+      navigatePublic(sectionHref(id));
+      if (id === 'home') window.scrollTo({ top: 0, behavior: 'smooth' });
+      else window.setTimeout(() => scrollToSection(id), 160);
+    },
+    [navigatePublic, route.kind, scrollToSection]
+  );
+
   const handleSelectCategoryAndScroll = useCallback(
     (cat: CategoryFilter) => {
-      setActiveCategory(cat);
-      scrollToSection('shop');
+      if (cat !== 'All') {
+        navigatePublic(categoryPath(cat));
+        return;
+      }
+      if (route.kind === 'home') {
+        setActiveCategory('All');
+        scrollToSection('shop');
+      } else {
+        navigatePublic(sectionHref('shop'));
+      }
     },
-    [scrollToSection]
+    [navigatePublic, route.kind, scrollToSection]
+  );
+
+  const handleOpenProduct = useCallback(
+    (product: Product) => {
+      if (route.kind === 'home') runViewTransition(() => setSelectedProduct(product));
+      else navigatePublic(productPath(product.id));
+    },
+    [navigatePublic, route.kind]
   );
 
   const handleSearchClick = useCallback(() => {
-    scrollToSection('shop');
-    window.setTimeout(() => searchInputRef.current?.focus(), 420);
-  }, [scrollToSection]);
+    if (route.kind === 'home') {
+      scrollToSection('shop');
+      window.setTimeout(() => searchInputRef.current?.focus(), 420);
+      return;
+    }
+    navigatePublic(sectionHref('shop'));
+    window.setTimeout(() => {
+      scrollToSection('shop');
+      searchInputRef.current?.focus();
+    }, 180);
+  }, [navigatePublic, route.kind, scrollToSection]);
+
+  const handleOpenBag = useCallback(() => navigatePublic('/cart'), [navigatePublic]);
+
+  const closeCart = useCallback(() => {
+    setCartOpen(false);
+    if (route.kind === 'private' && route.page === 'cart') navigatePublic(sectionHref('shop'));
+  }, [navigatePublic, route]);
+
+  const closeCheckout = useCallback(() => {
+    setCheckoutOpen(false);
+    if (route.kind === 'private' && route.page === 'checkout') navigatePublic('/cart');
+  }, [navigatePublic, route]);
 
   const handleAddToCart = useCallback(
     (product: Product, size?: string, qty = 1, variant?: string) => {
@@ -316,60 +421,72 @@ export default function PublicStorefront() {
       }
     }
     setCartOpen(false);
-    setCheckoutOpen(true);
-  }, [cart.length, showToast]);
+    navigatePublic('/checkout');
+  }, [cart.length, navigatePublic, showToast]);
 
   const totalBagCount = cart.reduce((sum, item) => sum + item.qty, 0);
 
-  return (
-    <div className="motion-page-enter min-h-screen bg-background text-foreground">
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-xl focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-on-ink"
-      >
-        Skip to content
-      </a>
+  const loadingCatalog = (
+    <section id="shop" className="bg-background">
+      <div className="shell-container px-5 pb-20 pt-12 sm:px-8 lg:pb-28">
+        <p className="text-sm text-muted">Memuat katalog dari Supabase…</p>
+      </div>
+    </section>
+  );
 
-      <Header
-        bagCount={totalBagCount}
-        activeSection={activeSection}
-        onNavigate={scrollToSection}
-        onSearchClick={handleSearchClick}
-        onOpenBag={() => setCartOpen(true)}
-        onOpenMenu={() => setMenuOpen(true)}
-      />
-      <NavMenuOverlay
-        open={menuOpen}
-        products={products}
-        onClose={() => setMenuOpen(false)}
-        onNavigate={scrollToSection}
-        onSelectCategory={handleSelectCategoryAndScroll}
-        onOpenProduct={(product) => runViewTransition(() => setSelectedProduct(product))}
-      />
+  const renderMain = () => {
+    if (route.kind === 'not-found') return <NotFoundPage />;
 
-      <main id="main">
+    if (route.kind === 'product') {
+      if (catalogStatus === 'loading') return loadingCatalog;
+      const product = products.find((item) => item.id === route.slug);
+      if (!product) return <NotFoundPage />;
+      return (
+        <ProductPage
+          product={product}
+          onAddToCart={handleAddToCart}
+          onOpenSizeGuide={() => setInfoKey('size')}
+          onNavigate={navigatePublic}
+        />
+      );
+    }
+
+    if (route.kind === 'category') {
+      if (catalogStatus === 'loading') return loadingCatalog;
+      return (
+        <CategoryPage
+          category={route.category}
+          products={products}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          searchInputRef={searchInputRef}
+          onCategoryChange={handleSelectCategoryAndScroll}
+          onOpenProduct={handleOpenProduct}
+          onQuickAdd={(product) => handleAddToCart(product)}
+          onNavigate={navigatePublic}
+        />
+      );
+    }
+
+    // Cart and checkout keep the storefront behind their private overlays.
+    return (
+      <>
         <Hero />
-
         <AboutSection />
-
-        <CampaignBanner onExplore={() => scrollToSection('shop')} />
+        <CampaignBanner onExplore={() => handleNavigate('shop')} />
 
         <div id="collection" className="scroll-mt-20" />
         {catalogStatus === 'loading' ? (
-          <section id="shop" className="bg-background">
-            <div className="shell-container px-5 pb-20 pt-12 sm:px-8 lg:pb-28">
-              <p className="text-sm text-muted">Memuat katalog dari Supabase…</p>
-            </div>
-          </section>
+          loadingCatalog
         ) : (
           <ProductCatalog
             products={products}
             activeCategory={activeCategory}
-            onCategoryChange={setActiveCategory}
+            onCategoryChange={handleSelectCategoryAndScroll}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
             searchInputRef={searchInputRef}
-            onOpenProduct={(product) => runViewTransition(() => setSelectedProduct(product))}
+            onOpenProduct={handleOpenProduct}
             onQuickAdd={(product) => handleAddToCart(product)}
           />
         )}
@@ -381,14 +498,44 @@ export default function PublicStorefront() {
             </p>
           </div>
         ) : null}
-
         <CustomerInfoSection infoContent={infoContent} />
+      </>
+    );
+  };
 
-      </main>
+  return (
+    <div className="motion-page-enter min-h-screen bg-background text-foreground">
+      <SeoManager route={route} products={products} catalogStatus={catalogStatus} />
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-xl focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-on-ink"
+      >
+        Skip to content
+      </a>
+
+      <Header
+        bagCount={totalBagCount}
+        activeSection={activeSection}
+        authUser={authUser}
+        onNavigate={handleNavigate}
+        onSearchClick={handleSearchClick}
+        onOpenBag={handleOpenBag}
+        onOpenMenu={() => setMenuOpen(true)}
+      />
+      <NavMenuOverlay
+        open={menuOpen}
+        products={products}
+        onClose={() => setMenuOpen(false)}
+        onNavigate={handleNavigate}
+        onSelectCategory={handleSelectCategoryAndScroll}
+        onOpenProduct={handleOpenProduct}
+      />
+
+      <main id="main">{renderMain()}</main>
 
       <Footer
         products={products}
-        onNavigate={scrollToSection}
+        onNavigate={handleNavigate}
         onSelectCategory={handleSelectCategoryAndScroll}
         onOpenInfo={setInfoKey}
         onToast={showToast}
@@ -397,12 +544,12 @@ export default function PublicStorefront() {
       <CartDrawer
         open={cartOpen}
         items={cart}
-        onClose={() => setCartOpen(false)}
+        onClose={closeCart}
         onUpdateQty={handleUpdateQty}
         onRemoveItem={handleRemoveItem}
         onContinueShopping={() => {
           setCartOpen(false);
-          scrollToSection('shop');
+          navigatePublic(sectionHref('shop'));
         }}
         onCheckout={handleCheckout}
       />
@@ -417,7 +564,7 @@ export default function PublicStorefront() {
       <CheckoutModal
         open={checkoutOpen}
         items={cart}
-        onClose={() => setCheckoutOpen(false)}
+        onClose={closeCheckout}
         onCompleteOrder={() => setCart([])}
       />
 
