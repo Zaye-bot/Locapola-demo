@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { useParallax } from '../hooks/useParallax';
 import { ArrowUpRight, Instagram, MessageCircle, Music2, ShoppingBag, ShoppingCart } from 'lucide-react';
 import {
   BRAND_ASSETS,
@@ -27,6 +28,7 @@ export function Footer({
 }: FooterProps) {
   const [email, setEmail] = useState('');
   const [msg, setMsg] = useState('');
+  const bgRef = useParallax<HTMLDivElement>(0.2, 100);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -49,13 +51,13 @@ export function Footer({
       style={{ pointerEvents: 'auto' }}
     >
       <div
+        ref={bgRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 opacity-30"
+        className="pointer-events-none absolute -inset-y-12 inset-x-0 z-0 opacity-30 will-change-transform"
         style={{
           backgroundImage: "url('/images/locapola-campaign.jpg')",
           backgroundSize: 'cover',
           backgroundPosition: 'center',
-          backgroundAttachment: 'fixed',
         }}
       />
       <div className="shell-container relative z-10 px-5 pb-10 pt-20 sm:px-8 lg:pt-24">

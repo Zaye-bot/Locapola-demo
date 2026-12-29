@@ -1,16 +1,20 @@
 import { ArrowRight } from 'lucide-react';
 import { BRAND_ASSETS } from '../data/catalog';
 import { sectionHref } from '../lib/routes';
+import { useParallax } from '../hooks/useParallax';
 
 interface CampaignBannerProps {
   onExplore: () => void;
 }
 
 export function CampaignBanner({ onExplore }: CampaignBannerProps) {
+  const imgRef = useParallax<HTMLImageElement>(0.18, 60);
+
   return (
     <section className="bg-background px-5 py-16 sm:px-8">
       <div className="shell-container relative flex min-h-[28rem] items-end overflow-hidden rounded-none bg-graphite p-8 text-chalk md:min-h-[36rem] md:p-16">
         <img
+          ref={imgRef}
           src={BRAND_ASSETS.campaign}
           alt="Editorial gaya kasual LOCAPOLA"
           width={1714}
@@ -18,7 +22,7 @@ export function CampaignBanner({ onExplore }: CampaignBannerProps) {
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          className="absolute inset-0 h-full w-full object-cover object-[center_25%]"
+          className="absolute inset-0 h-full w-full object-cover object-[center_25%] will-change-transform"
           onError={(e) => {
             e.currentTarget.style.display = 'none';
           }}
