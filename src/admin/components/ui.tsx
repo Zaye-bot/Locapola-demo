@@ -95,11 +95,11 @@ export function StatCard({
 }) {
   return (
     <Card className="motion-card">
-      <p className="text-xs font-medium uppercase tracking-wider text-muted">{label}</p>
-      <p className="tabular-price mt-3 font-editorial text-3xl font-semibold text-foreground">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">{label}</p>
+      <p className="tabular-price mt-2 font-editorial text-2xl font-semibold tracking-tight text-foreground">
         {typeof value === 'number' ? <AnimatedNumber value={value} format={formatValue} /> : value}
       </p>
-      {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
+      {hint && <p className="mt-2 text-xs leading-relaxed text-muted">{hint}</p>}
     </Card>
   );
 }
