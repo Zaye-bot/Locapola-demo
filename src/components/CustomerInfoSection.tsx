@@ -1,6 +1,9 @@
-﻿import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Star } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import type { InfoModalKey } from '../data/catalog';
+
+type InfoContent = Record<InfoModalKey, { title: string; paragraphs: string[] }>;
 
 type CommentItem = {
   id: string;
@@ -23,7 +26,34 @@ function loadComments(): CommentItem[] {
   }
 }
 
-export function CustomerInfoSection() {
+const INFORMATION_CARDS: Array<{
+  key: InfoModalKey;
+  title: string;
+  fallback: string;
+}> = [
+  {
+    key: 'faq',
+    title: 'CARA PEMESANAN',
+    fallback: 'Pilih produk, warna, dan ukuran yang tersedia, masukkan ke tas belanja, lalu lanjutkan ke halaman checkout.',
+  },
+  {
+    key: 'shipping',
+    title: 'PENGIRIMAN',
+    fallback: 'Detail ekspedisi, estimasi waktu pengiriman, dan ongkos kirim dikonfirmasi sesuai alamat tujuan saat checkout.',
+  },
+  {
+    key: 'returns',
+    title: 'PENUKARAN & BANTUAN',
+    fallback: 'Informasi kebijakan penukaran dan bantuan pelanggan tersedia melalui kanal resmi LOCAPOLA.',
+  },
+  {
+    key: 'size',
+    title: 'UKURAN KATALOG',
+    fallback: 'Setiap produk dilengkapi spesifikasi lingkar dada, pinggang, atau panjang dalam satuan sentimeter.',
+  },
+];
+
+export function CustomerInfoSection({ infoContent }: { infoContent?: InfoContent }) {
   const [comments, setComments] = useState<CommentItem[]>(() => loadComments());
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -90,32 +120,19 @@ export function CustomerInfoSection() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                title: 'CARA PEMESANAN',
-                desc: 'Pilih produk, warna, dan ukuran yang tersedia, masukkan ke tas belanja, lalu lanjutkan ke halaman checkout.',
-              },
-              {
-                title: 'PENGIRIMAN',
-                desc: 'Detail ekspedisi, estimasi waktu pengiriman, dan ongkos kirim dikonfirmasi sesuai alamat tujuan saat checkout.',
-              },
-              {
-                title: 'PENUKARAN & BANTUAN',
-                desc: 'Informasi kebijakan penukaran dan bantuan pelanggan tersedia melalui kanal resmi LOCAPOLA.',
-              },
-              {
-                title: 'UKURAN KATALOG',
-                desc: 'Setiap produk dilengkapi spesifikasi lingkar dada, pinggang, atau panjang dalam satuan sentimeter.',
-              },
-            ].map(({ title, desc }) => (
-              <div
-                key={title}
-                className="flex flex-col gap-3.5 rounded-[1.25rem] border border-line bg-card p-6 transition-colors duration-200 hover:border-ink hover:bg-surface/45"
-              >
-                <h3 className="text-sm font-bold tracking-[0.04em] text-ink">{title}</h3>
-                <p className="text-sm leading-[1.55] text-foreground/70">{desc}</p>
-              </div>
-            ))}
+            {INFORMATION_CARDS.map(({ key, title, fallback }) => {
+              const content = infoContent?.[key];
+              const desc = content?.paragraphs.length ? content.paragraphs.join(' ') : fallback;
+              return (
+                <div
+                  key={key}
+                  className="flex flex-col gap-3.5 rounded-[1.25rem] border border-line bg-card p-6 transition-colors duration-200 hover:border-ink hover:bg-surface/45"
+                >
+                  <h3 className="text-sm font-bold tracking-[0.04em] text-ink">{title}</h3>
+                  <p className="line-clamp-4 text-sm leading-[1.55] text-foreground/70" title={desc}>{desc}</p>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>

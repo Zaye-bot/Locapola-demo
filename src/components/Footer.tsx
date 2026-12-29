@@ -4,9 +4,11 @@ import {
   BRAND_ASSETS,
   type CategoryFilter,
   type InfoModalKey,
+  type Product,
 } from '../data/catalog';
 
 interface FooterProps {
+  products: Product[];
   onNavigate: (id: string) => void;
   onSelectCategory: (cat: CategoryFilter) => void;
   onOpenInfo: (key: InfoModalKey) => void;
@@ -15,6 +17,7 @@ interface FooterProps {
 }
 
 export function Footer({
+  products,
   onNavigate,
   onSelectCategory,
   onOpenInfo,
@@ -135,7 +138,7 @@ export function Footer({
             </h3>
             <ul className="flex flex-col gap-3 text-sm">
               {[
-                { id: 'All' as const, label: 'Semua Produk (12)' },
+                { id: 'All' as const, label: `Semua Produk (${products.length})` },
                 { id: 'Tops' as const, label: 'Tops' },
                 { id: 'Outerwear' as const, label: 'Outerwear' },
                 { id: 'Sets' as const, label: 'Sets' },

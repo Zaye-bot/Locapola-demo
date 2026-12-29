@@ -107,10 +107,10 @@ function mapProduct(row: ProductRow): Product {
   const firstMappedColor = colorNames.find((color) => variantImages[color]);
   const primaryVariantImage = firstMappedColor ? variantImages[firstMappedColor] : undefined;
   const primary =
+    images.find((img) => img.is_primary) ??
     (primaryVariantImage
       ? images.find((img) => img.storage_key === primaryVariantImage)
       : undefined) ??
-    images.find((img) => img.is_primary) ??
     images[0];
   // A generic secondary image is not a reliable back view when colors are present.
   const secondary =

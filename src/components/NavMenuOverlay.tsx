@@ -4,6 +4,7 @@ import {
   FILTER_TABS,
   NAV_ITEMS,
   PRODUCTS,
+  formatRp,
   type CategoryFilter,
   type Product,
 } from '../data/catalog';
@@ -25,9 +26,10 @@ export function NavMenuOverlay({
   onSelectCategory,
   onOpenProduct,
   onSocialClick,
+  products = PRODUCTS,
 }: NavMenuOverlayProps) {
   if (!open) return null;
-  const featured = PRODUCTS.find((p) => p.id === 'aster-blouse');
+  const featured = products.find((p) => p.id === 'aster-blouse');
 
   return (
     <div
@@ -133,13 +135,13 @@ export function NavMenuOverlay({
                   />
                   <div>
                     <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-pumice">
-                      Katalog Resmi • 5 Warna
+                      Katalog Resmi{featured.variants.length > 0 ? ` • ${featured.variants.length} warna` : ''}
                     </div>
                     <div className="font-editorial mt-0.5 text-xl font-semibold text-chalk">
                       {featured.name}
                     </div>
                     <div className="tabular-price mt-0.5 text-[13px] text-chalk/72">
-                      Rp150.000 • Lihat Detail →
+                      {formatRp(featured.price)} • Lihat Detail →
                     </div>
                   </div>
                 </button>

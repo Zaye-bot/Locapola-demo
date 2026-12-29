@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   INFO_CONTENT,
   LOOKBOOK_ITEMS,
@@ -382,11 +382,12 @@ export default function PublicStorefront() {
           </div>
         ) : null}
 
-        <CustomerInfoSection />
+        <CustomerInfoSection infoContent={infoContent} />
 
       </main>
 
       <Footer
+        products={products}
         onNavigate={scrollToSection}
         onSelectCategory={handleSelectCategoryAndScroll}
         onOpenInfo={setInfoKey}

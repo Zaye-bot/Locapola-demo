@@ -1,4 +1,10 @@
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
+import {
+  validateProductCreateInput,
+  type SiteProductCreateInput,
+} from './siteValidation';
+
+export type { SiteProductCreateInput } from './siteValidation';
 
 const BUCKET = 'catalog-images';
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
@@ -24,6 +30,7 @@ export interface SiteProduct {
   slug: string;
   name: string;
   description: string;
+  detail: string;
   price: number;
   status: 'published' | 'draft' | 'archived';
   categoryId: string | null;
@@ -49,6 +56,7 @@ export interface SiteContentBlock {
 export interface SiteProductUpdate {
   name: string;
   description: string;
+  detail: string;
   price: number;
   categoryId: string | null;
   status: 'published' | 'draft';
@@ -95,6 +103,7 @@ type ProductRow = {
   slug: string;
   name: string;
   description: string | null;
+  measurement_spec: { deets?: string } | null;
   base_price_idr: number;
   status: string;
   category_id: string | null;
@@ -117,6 +126,7 @@ function mapProduct(row: ProductRow): SiteProduct {
     slug: row.slug,
     name: row.name,
     description: row.description ?? '',
+    detail: row.measurement_spec?.deets ?? '',
     price: Number(row.base_price_idr),
     status: row.status === 'published' ? 'published' : row.status === 'archived' ? 'archived' : 'draft',
     categoryId: row.category_id,
@@ -138,6 +148,7 @@ export async function listSiteCategories(): Promise<SiteCategory[]> {
   const { data, error } = await client()
     .from('categories')
     .select('id, name, slug')
+    .eq('is_active', true)
     .order('sort_order', { ascending: true });
   if (error) throw friendlyError(error, 'Gagal memuat kategori.');
   return (data ?? []) as SiteCategory[];
@@ -147,31 +158,67 @@ export async function listSiteProducts(): Promise<SiteProduct[]> {
   const { data, error } = await client()
     .from('products')
     .select(
-      'id,slug,name,description,base_price_idr,status,category_id,category:categories(id,name),product_images(id,variant_id,storage_key,is_primary,sort_order),product_variants(id,color_name,size_name,sort_order,is_active)'
+      'id,slug,name,description,measurement_spec,base_price_idr,status,category_id,category:categories(id,name),product_images(id,variant_id,storage_key,is_primary,sort_order),product_variants(id,color_name,size_name,sort_order,is_active)'
     )
     .order('name', { ascending: true });
   if (error) throw friendlyError(error, 'Gagal memuat katalog.');
   return ((data ?? []) as unknown as ProductRow[]).map(mapProduct);
 }
 
+export async function createSiteProduct(input: SiteProductCreateInput): Promise<string> {
+  const normalized = validateProductCreateInput(input);
+  const { data, error } = await client().rpc('create_store_product', {
+    p_slug: normalized.slug,
+    p_name: normalized.name,
+    p_description: normalized.description,
+    p_base_price_idr: normalized.price,
+    p_category_id: normalized.categoryId,
+    p_measurement_spec: normalized.measurementSpec,
+    p_variants: normalized.variants.map((variant) => ({
+      color_name: variant.colorName,
+      size_name: variant.sizeName,
+    })),
+  });
+  if (error) throw friendlyError(error, 'Gagal membuat draft produk.');
+
+  const productId = (data as { product_id?: unknown } | null)?.product_id;
+  if (typeof productId !== 'string' || !productId) {
+    throw new Error('Database tidak mengembalikan ID produk baru.');
+  }
+  return productId;
+}
+
 export async function updateSiteProduct(id: string, input: SiteProductUpdate): Promise<void> {
   const name = input.name.trim();
   const description = input.description.trim();
+  const detail = input.detail.trim();
   if (!name || name.length > 120) throw new Error('Nama produk wajib diisi (maksimal 120 karakter).');
-  if (description.length > 1000) throw new Error('Deskripsi maksimal 1000 karakter.');
-  if (!Number.isInteger(input.price) || input.price < 0) throw new Error('Harga harus berupa angka bulat dan tidak boleh minus.');
+  if (description.length > 1000 || detail.length > 1000) {
+    throw new Error('Deskripsi dan detail ukuran maksimal 1000 karakter.');
+  }
+  if (!Number.isInteger(input.price) || input.price < 0) {
+    throw new Error('Harga harus berupa angka bulat dan tidak boleh minus.');
+  }
   if (!['published', 'draft'].includes(input.status)) throw new Error('Status produk tidak valid.');
-  const { error } = await client()
-    .from('products')
-    .update({
-      name,
-      description,
-      base_price_idr: input.price,
-      category_id: input.categoryId,
-      status: input.status,
-    })
-    .eq('id', id);
+
+  // This RPC updates the details and, when requested, publishes in one
+  // transaction. A failed readiness check therefore cannot leave a partial
+  // published product behind.
+  const { error } = await client().rpc('update_store_product', {
+    p_product_id: id,
+    p_name: name,
+    p_description: description,
+    p_base_price_idr: input.price,
+    p_category_id: input.categoryId,
+    p_detail: detail,
+    p_status: input.status,
+  });
   if (error) throw friendlyError(error, 'Gagal menyimpan produk.');
+}
+
+export async function publishSiteProduct(id: string): Promise<void> {
+  const { error } = await client().rpc('publish_store_product', { p_product_id: id });
+  if (error) throw friendlyError(error, 'Produk belum siap diterbitkan.');
 }
 
 export async function listProductImages(productId: string): Promise<SiteImage[]> {
@@ -276,7 +323,15 @@ export async function listSiteContent(): Promise<SiteContentBlock[]> {
   }));
 }
 
-export async function updateSiteContent(key: string, title: string, body: string): Promise<void> {
+export async function updateSiteContent(
+  key: string,
+  title: string,
+  body: string,
+  isPublished?: boolean
+): Promise<void> {
+  if (!CONTENT_SECTION_LABELS[key]) {
+    throw new Error('Pilih salah satu bagian informasi yang sudah tersedia.');
+  }
   const cleanTitle = title.trim();
   const cleanBody = body.trim();
   if (!cleanTitle || cleanTitle.length > 120) throw new Error('Judul wajib diisi (maksimal 120 karakter).');
@@ -285,7 +340,12 @@ export async function updateSiteContent(key: string, title: string, body: string
   const { data: userData } = await db.auth.getUser();
   const { error } = await db
     .from('content_blocks')
-    .update({ title: cleanTitle, body: cleanBody, updated_by: userData.user?.id ?? null })
+    .update({
+      title: cleanTitle,
+      body: cleanBody,
+      updated_by: userData.user?.id ?? null,
+      ...(typeof isPublished === 'boolean' ? { is_published: isPublished } : {}),
+    })
     .eq('key', key);
   if (error) throw friendlyError(error, 'Gagal menyimpan teks website.');
 }

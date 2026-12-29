@@ -97,7 +97,7 @@ export function ProductDetailModal({
                   <div className="flex flex-col gap-2.5" role="radiogroup" aria-label="Pilihan warna">
                     {activeProduct.variants.map((variant) => {
                       const active = variant === selectedVariant;
-                      const hex = activeProduct.swatchColors[variant] || '#D5D0C7';
+                      const hex = activeProduct.swatchColors[variant];
                       return (
                         <button
                           key={variant}
@@ -113,9 +113,9 @@ export function ProductDetailModal({
                         >
                           <span
                             className={`h-8 w-8 shrink-0 rounded-full border-[1.5px] border-foreground transition-transform duration-200 ${
-                              active ? 'scale-105 ring-2 ring-plum ring-offset-2' : ''
-                            }`}
-                            style={{ backgroundColor: hex }}
+                              hex ? '' : 'bg-surface'
+                            } ${active ? 'scale-105 ring-2 ring-plum ring-offset-2' : ''}`}
+                            style={hex ? { backgroundColor: hex } : undefined}
                           />
                           <span
                             className={`text-[15px] ${
