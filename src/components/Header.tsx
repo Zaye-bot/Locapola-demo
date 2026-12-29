@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BRAND_ASSETS, NAV_ITEMS } from '../data/catalog';
 import { sectionHref } from '../lib/routes';
 import type { AuthUser } from '../lib/auth';
@@ -9,6 +9,7 @@ interface HeaderProps {
   bagCount: number;
   activeSection: string;
   authUser?: AuthUser | null;
+  onSignOut?: () => void;
   onNavigate: (id: string) => void;
   onSearchClick: () => void;
   onOpenBag: () => void;
@@ -19,13 +20,27 @@ export function Header({
   bagCount,
   activeSection,
   authUser = null,
+  onSignOut,
   onNavigate,
   onSearchClick,
   onOpenBag,
   onOpenMenu,
 }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement | null>(null);
   const accountLabel = authUser?.name || authUser?.email || 'akun';
+
+  useEffect(() => {
+    if (!accountMenuOpen) return;
+    const onClick = (e: MouseEvent) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) {
+        setAccountMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onClick);
+    return () => document.removeEventListener('mousedown', onClick);
+  }, [accountMenuOpen]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -99,14 +114,32 @@ export function Header({
 
         <div className="header-utilities flex shrink-0 items-center gap-3 sm:gap-5 lg:gap-6">
           {authUser ? (
-            <a
-              href="/account"
-              aria-label={`Akun ${accountLabel}`}
-              title={accountLabel}
-              className="header-utility"
-            >
-              <AccountAvatar user={authUser} />
-            </a>
+            <div ref={accountMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setAccountMenuOpen((v) => !v)}
+                aria-label={`Akun ${accountLabel}`}
+                title={accountLabel}
+                className="header-utility"
+              >
+                <AccountAvatar user={authUser} />
+              </button>
+              {accountMenuOpen && (
+                <div className="absolute right-0 top-full mt-2 w-44 rounded-xl border border-line bg-card py-1 shadow-lg z-50">
+                  <p className="px-3 py-2 text-xs text-muted truncate">{accountLabel}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAccountMenuOpen(false);
+                      onSignOut?.();
+                    }}
+                    className="w-full px-3 py-2 text-left text-sm text-ink hover:bg-surface"
+                  >
+                    Keluar
+                  </button>
+                </div>
+              )}
+            </div>
           ) : (
             <a
               href="/login"

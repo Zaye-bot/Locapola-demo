@@ -23,7 +23,7 @@ import { NavMenuOverlay } from '../components/NavMenuOverlay';
 import { InfoModal, Lightbox, Toast } from '../components/UtilityOverlays';
 import { runViewTransition } from '../lib/viewTransitions';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
-import { getCurrentUser, onAuthUserChange, type AuthUser } from '../lib/auth';
+import { getCurrentUser, onAuthUserChange, signOut, type AuthUser } from '../lib/auth';
 import { SeoManager } from '../components/SeoManager';
 import { ProductPage } from './ProductPage';
 import { CategoryPage } from './CategoryPage';
@@ -517,6 +517,11 @@ export default function PublicStorefront() {
         bagCount={totalBagCount}
         activeSection={activeSection}
         authUser={authUser}
+        onSignOut={async () => {
+          await signOut();
+          setAuthUser(null);
+          showToast('Kamu sudah keluar.');
+        }}
         onNavigate={handleNavigate}
         onSearchClick={handleSearchClick}
         onOpenBag={handleOpenBag}
