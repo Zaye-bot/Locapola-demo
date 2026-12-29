@@ -22,7 +22,8 @@ import { CheckoutModal } from '../components/CheckoutModal';
 import { NavMenuOverlay } from '../components/NavMenuOverlay';
 import { InfoModal, Lightbox, Toast } from '../components/UtilityOverlays';
 import { runViewTransition } from '../lib/viewTransitions';
-import { getCurrentUser, onAuthUserChange, signInWithGoogle, type AuthUser } from '../lib/auth';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { getCurrentUser, onAuthUserChange, type AuthUser } from '../lib/auth';
 
 const CART_KEY = 'locapola_cart_v1';
 const SECTION_IDS = ['home', 'collection', 'about', 'contact'];
@@ -247,10 +248,8 @@ export default function PublicStorefront() {
         } catch {
           // ignore
         }
-        void signInWithGoogle().then((result) => {
-          if (result.error) showToast(result.error);
-          else showToast('Lanjutkan login Google untuk menambah ke tas.');
-        });
+        showToast('Silakan masuk dulu untuk menambah ke tas.');
+        window.location.href = '/login';
         return;
       }
       const chosenSize = size || product.sizes[0] || 'One Size';
@@ -303,10 +302,18 @@ export default function PublicStorefront() {
     setCart((prev) => prev.filter((_, i) => i !== index));
   }, []);
 
-  const handleCheckout = useCallback(() => {
+  const handleCheckout = useCallback(async () => {
     if (cart.length === 0) {
       showToast('Tas belanja kamu masih kosong.');
       return;
+    }
+    if (isSupabaseConfigured && supabase) {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session) {
+        showToast('Silakan masuk dulu untuk melanjutkan pesanan.');
+        window.location.href = '/login';
+        return;
+      }
     }
     setCartOpen(false);
     setCheckoutOpen(true);

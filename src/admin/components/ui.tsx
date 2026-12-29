@@ -48,10 +48,12 @@ export function PageHeader({
   title,
   subtitle,
   actions,
+  live = false,
 }: {
   title: string;
   subtitle?: string;
   actions?: ReactNode;
+  live?: boolean;
 }) {
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
@@ -59,6 +61,11 @@ export function PageHeader({
         <div className="flex items-center gap-2.5">
           <h1 className="font-editorial text-3xl font-semibold tracking-tight text-foreground">{title}</h1>
           <DemoTBadge />
+          {live && (
+            <span className="inline-flex items-center rounded-full border border-[#C3D8C7] bg-[#E5EFE6] px-2.5 py-0.5 text-[11px] font-semibold text-[#2F5B3A]">
+              Langsung di website
+            </span>
+          )}
         </div>
         {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
       </div>
@@ -238,6 +245,6 @@ export function Modal({
   );
 }
 
-export function LoadingState() {
-  return <p className="py-8 text-center text-sm text-muted">Memuat data DEMO…</p>;
+export function LoadingState({ label }: { label?: string } = {}) {
+  return <p className="py-8 text-center text-sm text-muted">{label ?? 'Memuat data DEMO…'}</p>;
 }

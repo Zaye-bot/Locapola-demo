@@ -1,4 +1,4 @@
-type HeaderUtilityIconName = 'bag' | 'menu' | 'moon' | 'search' | 'sun';
+type HeaderUtilityIconName = 'bag' | 'menu' | 'moon' | 'search' | 'sun' | 'user';
 
 export function HeaderUtilityIcon({ name }: { name: HeaderUtilityIconName }) {
   return (
@@ -32,6 +32,12 @@ export function HeaderUtilityIcon({ name }: { name: HeaderUtilityIconName }) {
         <>
           <circle cx="12" cy="12" r="3.7" />
           <path d="M12 2.8v1.7m0 15v1.7M4.7 4.7l1.2 1.2m10.2 10.2 1.2 1.2M2.8 12h1.7m15 0h1.7M4.7 19.3l1.2-1.2M18.1 5.9l1.2-1.2" />
+        </>
+      )}
+      {name === 'user' && (
+        <>
+          <circle cx="12" cy="8" r="3.2" />
+          <path d="M5.5 19a6.5 6.5 0 0 1 13 0" />
         </>
       )}
     </svg>

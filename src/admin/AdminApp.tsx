@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { AdminShell } from './components/AdminShell';
 import { Card } from './components/ui';
-import { getAuthService } from './lib/auth';
+import { getAuthService, isLiveAuthEnabled } from './lib/auth';
+import { supabase } from '../lib/supabase';
 import { hasPermission } from './lib/permissions';
 import {
   ADMIN_LOGIN_PATH,
@@ -15,6 +16,7 @@ import {
 import type { AdminSession, PermissionSet } from './types/admin';
 import { LoginPage } from './pages/LoginPage';
 import { OverviewPage } from './pages/OverviewPage';
+import { CatalogPage } from './pages/CatalogPage';
 import { ProductsPage } from './pages/ProductsPage';
 import { StockPage } from './pages/StockPage';
 import { OrdersPage } from './pages/OrdersPage';
@@ -29,6 +31,7 @@ import { SettingsPage } from './pages/SettingsPage';
 
 const PAGE_PERMISSIONS: Record<AdminPageKey, keyof PermissionSet> = {
   dashboard: 'canViewDashboard',
+  catalog: 'canManageProducts',
   products: 'canManageProducts',
   stock: 'canManageStock',
   orders: 'canManageOrders',
@@ -59,6 +62,14 @@ export default function AdminApp() {
     return () => {
       active = false;
     };
+  }, [auth]);
+
+  useEffect(() => {
+    if (!isLiveAuthEnabled() || !supabase) return;
+    const { data } = supabase.auth.onAuthStateChange(() => {
+      auth.getSession().then((found) => setSession(found));
+    });
+    return () => data.subscription.unsubscribe();
   }, [auth]);
 
   useEffect(() => {
@@ -117,7 +128,8 @@ export default function AdminApp() {
       case 'returns': return <ReturnsPage actor={user} />;
       case 'customers': return <CustomersPage />;
       case 'shipping': return <ShippingPage actor={user} />;
-      case 'content': return <ContentPage actor={user} />;
+      case 'catalog': return <CatalogPage />;
+      case 'content': return <ContentPage />;
       case 'promotions': return <PromotionsPage />;
       case 'admins': return <AdminUsersPage actor={user} />;
       case 'audit': return <AuditLogPage />;

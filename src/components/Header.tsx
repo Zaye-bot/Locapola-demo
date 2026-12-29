@@ -84,6 +84,15 @@ export function Header({
         <div className="header-utilities flex shrink-0 items-center gap-3 sm:gap-5 lg:gap-6">
           <button
             type="button"
+            onClick={() => { window.location.href = '/login'; }}
+            aria-label="Masuk atau daftar"
+            className="header-utility"
+          >
+            <HeaderUtilityIcon name="user" />
+            <span className="header-utility-label hidden whitespace-nowrap sm:inline">Masuk</span>
+          </button>
+          <button
+            type="button"
             onClick={onOpenMenu}
             aria-label="Buka menu navigasi"
             className="header-utility"

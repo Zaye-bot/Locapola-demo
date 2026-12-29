@@ -42,7 +42,11 @@ export function ProductDetailModal({
   const activeProduct = product ?? lastProduct;
   if (!mounted || !activeProduct) return null;
 
-  const activeImg = viewMode === 'back' && activeProduct.imgBack ? activeProduct.imgBack : activeProduct.img;
+  const variantImg = activeProduct.variantImages?.[selectedVariant];
+  const activeImg =
+    viewMode === 'back' && activeProduct.imgBack
+      ? activeProduct.imgBack
+      : variantImg || activeProduct.img;
   const activeMeasurement = activeProduct.measurements[selectedSize];
   const closeFitAssistant = () => {
     setFitAssistantOpen(false);
@@ -106,7 +110,10 @@ export function ProductDetailModal({
                           type="button"
                           role="radio"
                           aria-checked={active}
-                          onClick={() => setSelectedVariant(variant)}
+                          onClick={() => {
+                            setSelectedVariant(variant);
+                            setViewMode('front');
+                          }}
                           className="inline-flex items-center gap-3 self-start text-left"
                         >
                           <span
@@ -228,6 +235,7 @@ export function ProductDetailModal({
           <div className="relative aspect-[3/4] min-w-0 overflow-hidden bg-card p-5 pt-0 sm:aspect-auto sm:h-full sm:min-h-[29rem] sm:p-5 sm:pl-2">
             {activeImg ? (
               <img
+                key={activeImg}
                 src={activeImg}
                 alt={activeProduct.name}
                 style={{ viewTransitionName: `product-image-${activeProduct.id}` }}

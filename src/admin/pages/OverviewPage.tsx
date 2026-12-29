@@ -12,15 +12,22 @@ export function OverviewPage() {
     <div>
       <PageHeader
         title="Overview"
-        subtitle="Ringkasan operasional berdasarkan data tiruan DEMO. Tidak ada sinkronisasi dengan transaksi nyata."
+        subtitle="Ringkasan singkat toko Anda. Angka di bawah ini adalah data contoh (DEMO) untuk latihan; belum tersambung ke transaksi nyata."
       />
+      <Card className="mb-6 border-dashed bg-surface/40">
+        <p className="text-xs leading-relaxed text-muted">
+          <strong className="text-ink">Cara pakai:</strong> lihat angka di atas untuk gambaran cepat. Untuk mengubah foto atau katalog website, buka menu{' '}
+          <span className="font-medium text-ink">Gambar & Katalog Website</span>. Untuk mengubah teks website, buka{' '}
+          <span className="font-medium text-ink">Teks Website</span>.
+        </p>
+      </Card>
       {loading && <LoadingState />}
       {error && <p className="text-sm text-[#8A3535]">{error}</p>}
       {data && (
         <div className="space-y-6">
           <div className="motion-stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard label="Total Omzet (DEMO)" value={data.totalRevenue} formatValue={formatIDR} hint="Hanya order berstatus dibayar / refund" />
-            <StatCard label="Total Pesanan" value={data.orderCount} hint="Order tiruan dalam sesi" />
+            <StatCard label="Total Omzet (contoh)" value={data.totalRevenue} formatValue={formatIDR} hint="Hanya order berstatus dibayar / refund" />
+            <StatCard label="Total Pesanan" value={data.orderCount} hint="Order contoh dalam sesi ini" />
             <StatCard label="Perlu Tindakan" value={data.pendingOrders} hint="Menunggu pembayaran / dibayar" />
             <StatCard label="Varian Stok Rendah" value={data.lowStockVariantCount} hint="Stok ≤ ambang batas pengaturan" />
           </div>
