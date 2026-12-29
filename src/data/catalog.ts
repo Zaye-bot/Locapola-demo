@@ -26,6 +26,7 @@ export interface Product {
   img: string;
   imgBack: string;
   variantImages?: Record<string, string>;
+  variantBackImages?: Record<string, string>;
   originalPrice?: number;
   discountPercent?: number;
   promoEndsAt?: string;
@@ -71,7 +72,7 @@ export const BRAND_ASSETS = {
       alt: 'Gaya blus lipit LOCAPOLA',
     },
     {
-      src: '/images/locapola-viola.jpg',
+      src: '/images/violatopdenim.png',
       alt: 'LOCAPOLA Viola Top',
     },
   ],
@@ -166,16 +167,13 @@ export const PRODUCTS: Product[] = [
     featured: true,
     newArrival: true,
     images: [
-      '/images/locapola-viola.jpg',
       '/images/violatopdenim.png',
       '/images/violatopbluestripe.png',
       '/images/violatopivory.png',
-      '/images/locapola-viola-alt.jpg',
     ],
-    img: '/images/locapola-viola.jpg',
-    imgBack: '/images/locapola-viola-alt.jpg',
+    img: '/images/violatopdenim.png',
+    imgBack: '',
     variantImages: {
-      'Plaid Brown': '/images/locapola-viola.jpg',
       Denim: '/images/violatopdenim.png',
       'Blue Stripe': '/images/violatopbluestripe.png',
       Ivory: '/images/violatopivory.png',
@@ -213,12 +211,9 @@ export const PRODUCTS: Product[] = [
       '/images/asterblousebabypink.png',
       '/images/asterblousebutter.png',
       '/images/asterblousesoftblue.png',
-      '/images/locapola-aster.jpg',
-      '/images/locapola-aster-alt.jpg',
     ],
     img: '/images/asterblousemahogany.png',
-    imgBack:
-      '/images/locapola-aster-alt.jpg',
+    imgBack: '',
     variantImages: {
       Mahogany: '/images/asterblousemahogany.png',
       'Broken White': '/images/asterblousebrokenwhite.png',
@@ -259,12 +254,9 @@ export const PRODUCTS: Product[] = [
       '/images/polkawhiteblack.png',
       '/images/polkaoat.png',
       '/images/polkahazelnut.png',
-      '/images/locapola-polka.jpg',
-      '/images/locapola-polka-alt.jpg',
     ],
     img: '/images/polkadarkchoco.png',
-    imgBack:
-      '/images/locapola-polka-alt.jpg',
+    imgBack: '',
     variantImages: {
       'dark choco': '/images/polkadarkchoco.png',
       'white-black': '/images/polkawhiteblack.png',
@@ -299,11 +291,9 @@ export const PRODUCTS: Product[] = [
       '/images/locapola-petal-mahogany.jpg',
       '/images/petaloat.png',
       '/images/petalblack.png',
-      '/images/locapola-petal-1.jpg',
-      '/images/locapola-petal-2.jpg',
     ],
     img: '/images/locapola-petal-mahogany.jpg',
-    imgBack: '/images/petaloat.png',
+    imgBack: '',
     variantImages: {
       Mahogany: '/images/locapola-petal-mahogany.jpg',
       Oat: '/images/petaloat.png',
@@ -331,7 +321,7 @@ export const PRODUCTS: Product[] = [
     images: [
       '/images/ivyivory.png',
       '/images/ivybeige.png',
-      '/images/locapola-ivy-1.jpg',
+      '/images/variants/ivy-mahogany.jpg',
       '/images/ivyblack.png',
     ],
     img: '/images/ivyivory.png',
@@ -339,7 +329,7 @@ export const PRODUCTS: Product[] = [
     variantImages: {
       Ivory: '/images/ivyivory.png',
       Beige: '/images/ivybeige.png',
-      Mahogany: '/images/locapola-ivy-1.jpg',
+      Mahogany: '/images/variants/ivy-mahogany.jpg',
       Black: '/images/ivyblack.png',
     },
     variants: ['Ivory', 'Beige', 'Mahogany', 'Black'],
@@ -372,9 +362,18 @@ export const PRODUCTS: Product[] = [
     price: 395000,
     featured: true,
     newArrival: true,
-    images: ['/images/mariposaoneset.png'],
-    img: '/images/mariposaoneset.png',
+    images: [
+      '/images/variants/mariposa-olive.jpg',
+      '/images/variants/mariposa-nude.jpg',
+      '/images/variants/mariposa-black.jpg',
+    ],
+    img: '/images/variants/mariposa-olive.jpg',
     imgBack: '',
+    variantImages: {
+      olive: '/images/variants/mariposa-olive.jpg',
+      nude: '/images/variants/mariposa-nude.jpg',
+      black: '/images/variants/mariposa-black.jpg',
+    },
     variants: ['olive', 'nude', 'black'],
     swatchColors: { olive: '#7A7A5A', nude: '#D4C4B0', black: '#1A1918' },
     sizes: ['S/M', 'L/XL'],
@@ -469,9 +468,18 @@ export const PRODUCTS: Product[] = [
     price: 250000,
     featured: true,
     newArrival: true,
-    images: [],
-    img: '',
+    images: [
+      '/images/variants/camelia-espresso.jpg',
+      '/images/variants/camelia-porcelain.jpg',
+      '/images/variants/camelia-dusty-pink.jpg',
+    ],
+    img: '/images/variants/camelia-espresso.jpg',
     imgBack: '',
+    variantImages: {
+      Espresso: '/images/variants/camelia-espresso.jpg',
+      Porcelain: '/images/variants/camelia-porcelain.jpg',
+      'Dusty Pink': '/images/variants/camelia-dusty-pink.jpg',
+    },
     variants: ['Espresso', 'Porcelain', 'Dusty Pink'],
     swatchColors: { Espresso: '#3B2A1E', Porcelain: '#F7F4EE', 'Dusty Pink': '#EBC2C6' },
     sizes: ['One Size'],
@@ -491,9 +499,20 @@ export const PRODUCTS: Product[] = [
     price: 199000,
     featured: true,
     newArrival: true,
-    images: ['/images/balloonpants.png'],
-    img: '/images/balloonpants.png',
+    images: [
+      '/images/variants/balloon-ivory.jpg',
+      '/images/variants/balloon-mahogany.jpg',
+      '/images/variants/balloon-black.jpg',
+      '/images/variants/balloon-beige.jpg',
+    ],
+    img: '/images/variants/balloon-ivory.jpg',
     imgBack: '',
+    variantImages: {
+      ivory: '/images/variants/balloon-ivory.jpg',
+      mahogany: '/images/variants/balloon-mahogany.jpg',
+      black: '/images/variants/balloon-black.jpg',
+      beige: '/images/variants/balloon-beige.jpg',
+    },
     variants: ['ivory', 'mahogany', 'black', 'beige'],
     swatchColors: { ivory: '#F7F2E7', mahogany: '#643B46', black: '#1A1918', beige: '#DFD2C0' },
     sizes: ['All Size'],
@@ -513,9 +532,20 @@ export const PRODUCTS: Product[] = [
     price: 295000,
     featured: true,
     newArrival: true,
-    images: ['/images/dahliaoneset.png'],
-    img: '/images/dahliaoneset.png',
+    images: [
+      '/images/variants/dahlia-oat.jpg',
+      '/images/variants/dahlia-cream.jpg',
+      '/images/variants/dahlia-dark-brown.jpg',
+      '/images/variants/dahlia-brown.jpg',
+    ],
+    img: '/images/variants/dahlia-oat.jpg',
     imgBack: '',
+    variantImages: {
+      oat: '/images/variants/dahlia-oat.jpg',
+      cream: '/images/variants/dahlia-cream.jpg',
+      'dark brown': '/images/variants/dahlia-dark-brown.jpg',
+      brown: '/images/variants/dahlia-brown.jpg',
+    },
     variants: ['oat', 'cream', 'dark brown', 'brown'],
     swatchColors: { oat: '#E3D9C8', cream: '#F7F4EE', 'dark brown': '#3B2A1E', brown: '#7A6356' },
     sizes: ['S/M', 'L/XL'],

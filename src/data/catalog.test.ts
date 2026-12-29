@@ -1,18 +1,27 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 import {
+  BRAND_ASSETS,
+  LOOKBOOK_ITEMS,
   PRODUCTS,
   SOCIAL_LINKS,
   WHATSAPP_CONTACT,
   calculateCartTotals,
   type CartItem,
 } from './catalog';
+import {
+  canShowProductDetailBack,
+  getProductDetailImage,
+  mapVariantImagesByVariantId,
+} from '../lib/productImages';
 
 const item: CartItem = {
   id: 'viola-top',
   name: 'Viola Top',
   price: 179000,
-  img: '/images/locapola-viola.jpg',
+  img: '/images/violatopdenim.png',
   size: 'S/M',
   variant: 'Plaid Brown',
   qty: 1,
@@ -77,4 +86,131 @@ test('social links point to the LOCAPOLA storefront and contact destinations', (
   assert.equal(links.whatsapp?.detail, WHATSAPP_CONTACT.number);
   assert.equal(WHATSAPP_CONTACT.number, '+62 813-5219-094');
   assert.ok(SOCIAL_LINKS.every((link) => link.icon.startsWith('/icons/social/')));
+});
+
+test('detail images follow explicit color mappings without guessing', () => {
+  const ivy = PRODUCTS.find((product) => product.id === 'ivy-pleats-pants');
+  assert.ok(ivy);
+
+  assert.deepEqual(ivy.variantImages, {
+    Ivory: '/images/ivyivory.png',
+    Beige: '/images/ivybeige.png',
+    Mahogany: '/images/variants/ivy-mahogany.jpg',
+    Black: '/images/ivyblack.png',
+  });
+  assert.equal(getProductDetailImage(ivy, 'Ivory'), '/images/ivyivory.png');
+  assert.equal(getProductDetailImage(ivy, 'Beige'), '/images/ivybeige.png');
+  assert.equal(getProductDetailImage(ivy, 'Mahogany'), '/images/variants/ivy-mahogany.jpg');
+  assert.equal(getProductDetailImage(ivy, 'Black'), '/images/ivyblack.png');
+  assert.equal(getProductDetailImage(ivy, 'Unknown'), '');
+  assert.equal(getProductDetailImage(ivy, 'Black', 'back'), '');
+
+  const leody = PRODUCTS.find((product) => product.id === 'leody-oneset');
+  assert.ok(leody);
+  assert.equal(getProductDetailImage(leody, 'sage green'), '');
+
+  const viola = PRODUCTS.find((product) => product.id === 'viola-top');
+  assert.ok(viola);
+  assert.equal(getProductDetailImage(viola, 'Plaid Brown'), '');
+});
+
+test('catalog mapper uses variant relations and never filename or index fallback', () => {
+  const variants = [
+    { id: 'variant-ivory', color_name: 'Ivory' },
+    { id: 'variant-black', color_name: 'Black' },
+  ];
+  const images = [
+    { variant_id: null, storage_key: '/images/ivyivory.png' },
+    { variant_id: 'variant-black', storage_key: '/images/ivyblack.png' },
+    { variant_id: 'variant-ivory', storage_key: '/images/ivyivory.png' },
+    { variant_id: 'unknown-variant', storage_key: '/images/not-a-color.png' },
+  ];
+
+  assert.deepEqual(mapVariantImagesByVariantId(variants, images, ['Ivory', 'Black']), {
+    Black: '/images/ivyblack.png',
+    Ivory: '/images/ivyivory.png',
+  });
+  assert.deepEqual(mapVariantImagesByVariantId(variants, images, ['Ivory']), {
+    Ivory: '/images/ivyivory.png',
+  });
+  assert.deepEqual(
+    mapVariantImagesByVariantId(
+      [{ id: 'default', color_name: 'Default' }],
+      [{ variant_id: 'default', storage_key: '/images/generic.png' }],
+      []
+    ),
+    {}
+  );
+});
+
+test('color-specific detail photos do not reuse generic back photos', () => {
+  const aster = PRODUCTS.find((product) => product.id === 'aster-blouse');
+  assert.ok(aster);
+
+  assert.equal(aster.imgBack, '');
+  assert.equal(canShowProductDetailBack(aster, ''), false);
+  assert.equal(getProductDetailImage(aster, '', 'back'), '');
+  assert.equal(canShowProductDetailBack(aster, 'Mahogany'), false);
+  assert.equal(getProductDetailImage(aster, 'Mahogany', 'back'), '');
+
+  const petal = PRODUCTS.find((product) => product.id === 'petal-blouse');
+  assert.ok(petal);
+  assert.equal(petal.imgBack, '');
+  assert.equal(getProductDetailImage(petal, 'Oat', 'back'), '');
+});
+
+test('every mapped color has a distinct existing local photo', () => {
+  for (const product of PRODUCTS) {
+    const mappings = product.variantImages ?? {};
+    const images = Object.values(mappings);
+    assert.equal(
+      new Set(images).size,
+      images.length,
+      `${product.id} must not reuse one photo for multiple colors`
+    );
+
+    for (const [color, imagePath] of Object.entries(mappings)) {
+      assert.ok(product.variants.includes(color), `${product.id} maps an unknown color: ${color}`);
+      assert.ok(imagePath.startsWith('/images/'), `${product.id} has a non-local photo: ${imagePath}`);
+      const filePath = path.join(
+        process.cwd(),
+        'public',
+        decodeURIComponent(imagePath).replace(/^\/+/, '')
+      );
+      assert.ok(fs.existsSync(filePath), `${product.id} is missing ${imagePath}`);
+    }
+  }
+});
+
+test('all local catalog and editorial image references exist', () => {
+  const imagePaths = new Set<string>();
+  for (const product of PRODUCTS) {
+    for (const imagePath of [
+      product.img,
+      product.imgBack,
+      ...product.images,
+      ...Object.values(product.variantImages ?? {}),
+      ...Object.values(product.variantBackImages ?? {}),
+    ]) {
+      if (imagePath) imagePaths.add(imagePath);
+    }
+  }
+  for (const imagePath of [
+    BRAND_ASSETS.logo,
+    BRAND_ASSETS.heroBase,
+    BRAND_ASSETS.campaign,
+    ...BRAND_ASSETS.heroCollage.map((image) => image.src),
+    ...LOOKBOOK_ITEMS.map((image) => image.src),
+  ]) {
+    imagePaths.add(imagePath);
+  }
+
+  for (const imagePath of imagePaths) {
+    const filePath = path.join(
+      process.cwd(),
+      'public',
+      decodeURIComponent(imagePath).replace(/^\/+/, '')
+    );
+    assert.ok(fs.existsSync(filePath), `Missing local image: ${imagePath}`);
+  }
 });

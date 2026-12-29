@@ -30,6 +30,12 @@ const STATUS_LABELS: Record<SiteProduct['status'], string> = {
   archived: 'Diarsipkan',
 };
 
+function imageVariantLabel(product: SiteProduct, image: SiteImage): string {
+  if (!image.variant_id) return 'Foto umum produk';
+  const variant = product.variants.find((item) => item.id === image.variant_id);
+  return variant ? `${variant.colorName} · ${variant.sizeName}` : 'Varian tidak ditemukan';
+}
+
 export function CatalogPage() {
   const { data, loading, error, reload } = useAsyncData(async () => ({
     products: await listSiteProducts(),
@@ -166,6 +172,7 @@ function ProductEditModal({
   );
   const [description, setDescription] = useState(product.description);
   const [images, setImages] = useState<SiteImage[]>(product.images);
+  const [uploadVariantId, setUploadVariantId] = useState('');
   const [feedback, setFeedback] = useState<{ error?: string; success?: string }>({});
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -201,7 +208,7 @@ function ProductEditModal({
       const selected = Array.from(files);
       let latest = images;
       for (const file of selected) {
-        latest = await uploadProductImage(product.id, file);
+        latest = await uploadProductImage(product.id, file, uploadVariantId || null);
       }
       setImages(latest);
       setFeedback({ success: `${selected.length} foto diunggah dan sudah tampil di website.` });
@@ -316,6 +323,7 @@ function ProductEditModal({
                   />
                 </div>
                 <div className="space-y-1.5 p-2">
+                  <p className="text-[11px] text-muted">{imageVariantLabel(product, image)}</p>
                   {image.is_primary ? (
                     <Badge tone="positive">Foto utama</Badge>
                   ) : (
@@ -340,6 +348,25 @@ function ProductEditModal({
               </li>
             ))}
           </ul>
+          <div className="mt-3">
+            <Field label="Kaitkan foto dengan varian (opsional)">
+              <select
+                value={uploadVariantId}
+                onChange={(event) => setUploadVariantId(event.target.value)}
+                className={inputClass}
+              >
+                <option value="">Foto umum produk</option>
+                {product.variants.map((variant) => (
+                  <option key={variant.id} value={variant.id}>
+                    {variant.colorName} · {variant.sizeName}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <p className="mt-1 text-[11px] text-muted">
+              Pilih warna dan ukuran agar foto tampil saat varian tersebut dipilih di website.
+            </p>
+          </div>
           <div className="mt-3">
             <Field label="Tambah foto">
               <input

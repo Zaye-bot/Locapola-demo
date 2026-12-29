@@ -1,6 +1,10 @@
-﻿import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Minus, Plus, X } from 'lucide-react';
 import { formatIdr, type Product } from '../data/catalog';
+import {
+  canShowProductDetailBack,
+  getProductDetailImage,
+} from '../lib/productImages';
 import { useExitPresence } from '../hooks/useExitPresence';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 import { FitAssistant } from './FitAssistant';
@@ -24,6 +28,7 @@ export function ProductDetailModal({
   const [selectedSize, setSelectedSize] = useState('');
   const [qty, setQty] = useState(1);
   const [viewMode, setViewMode] = useState<'front' | 'back'>('front');
+  const [failedImage, setFailedImage] = useState<string | null>(null);
   const [fitAssistantOpen, setFitAssistantOpen] = useState(false);
   const fitTriggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -36,17 +41,16 @@ export function ProductDetailModal({
     setSelectedSize(product.sizes[0] || 'One Size');
     setQty(1);
     setViewMode('front');
+    setFailedImage(null);
     setFitAssistantOpen(false);
   }, [product]);
 
   const activeProduct = product ?? lastProduct;
   if (!mounted || !activeProduct) return null;
 
-  const variantImg = activeProduct.variantImages?.[selectedVariant];
-  const activeImg =
-    viewMode === 'back' && activeProduct.imgBack
-      ? activeProduct.imgBack
-      : variantImg || activeProduct.img;
+  const activeImg = getProductDetailImage(activeProduct, selectedVariant, viewMode);
+  const showBackControl = canShowProductDetailBack(activeProduct, selectedVariant);
+  const imageFailed = Boolean(activeImg) && failedImage === activeImg;
   const activeMeasurement = activeProduct.measurements[selectedSize];
   const closeFitAssistant = () => {
     setFitAssistantOpen(false);
@@ -113,6 +117,7 @@ export function ProductDetailModal({
                           onClick={() => {
                             setSelectedVariant(variant);
                             setViewMode('front');
+                            setFailedImage(null);
                           }}
                           className="inline-flex items-center gap-3 self-start text-left"
                         >
@@ -233,31 +238,38 @@ export function ProductDetailModal({
           </div>
 
           <div className="relative aspect-[3/4] min-w-0 overflow-hidden bg-card p-5 pt-0 sm:aspect-auto sm:h-full sm:min-h-[29rem] sm:p-5 sm:pl-2">
-            {activeImg ? (
+            {activeImg && !imageFailed ? (
               <img
-                key={activeImg}
+                key={`${activeProduct.id}:${selectedVariant}:${viewMode}:${activeImg}`}
                 src={activeImg}
-                alt={activeProduct.name}
+                alt={selectedVariant ? `${activeProduct.name} - ${selectedVariant}` : activeProduct.name}
                 style={{ viewTransitionName: `product-image-${activeProduct.id}` }}
                 referrerPolicy="no-referrer"
                 className="block h-full w-full rounded-2xl object-cover object-[center_15%]"
-                onError={(e) => {
-                  e.currentTarget.style.opacity = '0';
-                }}
+                onError={() => setFailedImage(activeImg)}
               />
             ) : (
-              <div className="flex h-full min-h-[20rem] w-full flex-col items-center justify-center gap-2 rounded-2xl bg-surface p-8 text-center">
+              <div
+                role="status"
+                className="flex h-full min-h-[20rem] w-full flex-col items-center justify-center gap-2 rounded-2xl bg-surface p-8 text-center"
+              >
                 <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted">
                   {activeProduct.category}
                 </span>
                 <span className="font-editorial text-3xl font-medium text-ink">
                   {activeProduct.name}
                 </span>
-                <span className="text-xs text-muted">Katalog Resmi 2027</span>
+                <span className="text-xs text-muted">
+                  {imageFailed
+                    ? 'Foto produk gagal dimuat.'
+                    : selectedVariant
+                      ? `Foto warna ${selectedVariant} belum tersedia.`
+                      : 'Katalog Resmi 2027'}
+                </span>
               </div>
             )}
 
-            {activeProduct.imgBack && (
+            {showBackControl && (
               <div className="absolute bottom-7 left-1/2 flex -translate-x-1/2 gap-1.5 rounded-full border border-line bg-card/92 p-1 backdrop-blur-sm">
                 <button
                   type="button"

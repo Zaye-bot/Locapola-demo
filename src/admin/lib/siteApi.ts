@@ -6,9 +6,17 @@ const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 export interface SiteImage {
   id: string;
+  variant_id: string | null;
   storage_key: string;
   is_primary: boolean;
   sort_order: number;
+}
+
+export interface SiteVariant {
+  id: string;
+  colorName: string;
+  sizeName: string;
+  sortOrder: number;
 }
 
 export interface SiteProduct {
@@ -21,6 +29,7 @@ export interface SiteProduct {
   categoryId: string | null;
   categoryName: string;
   images: SiteImage[];
+  variants: SiteVariant[];
 }
 
 export interface SiteCategory {
@@ -91,6 +100,13 @@ type ProductRow = {
   category_id: string | null;
   category: { id: string; name: string } | { id: string; name: string }[] | null;
   product_images: SiteImage[] | null;
+  product_variants: Array<{
+    id: string;
+    color_name: string;
+    size_name: string;
+    sort_order: number;
+    is_active: boolean;
+  }> | null;
 };
 
 function mapProduct(row: ProductRow): SiteProduct {
@@ -106,6 +122,15 @@ function mapProduct(row: ProductRow): SiteProduct {
     categoryId: row.category_id,
     categoryName: category?.name ?? '',
     images,
+    variants: [...(row.product_variants ?? [])]
+      .filter((variant) => variant.is_active)
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .map((variant) => ({
+        id: variant.id,
+        colorName: variant.color_name,
+        sizeName: variant.size_name,
+        sortOrder: variant.sort_order,
+      })),
   };
 }
 
@@ -122,7 +147,7 @@ export async function listSiteProducts(): Promise<SiteProduct[]> {
   const { data, error } = await client()
     .from('products')
     .select(
-      'id,slug,name,description,base_price_idr,status,category_id,category:categories(id,name),product_images(id,storage_key,is_primary,sort_order)'
+      'id,slug,name,description,base_price_idr,status,category_id,category:categories(id,name),product_images(id,variant_id,storage_key,is_primary,sort_order),product_variants(id,color_name,size_name,sort_order,is_active)'
     )
     .order('name', { ascending: true });
   if (error) throw friendlyError(error, 'Gagal memuat katalog.');
@@ -152,7 +177,7 @@ export async function updateSiteProduct(id: string, input: SiteProductUpdate): P
 export async function listProductImages(productId: string): Promise<SiteImage[]> {
   const { data, error } = await client()
     .from('product_images')
-    .select('id,storage_key,is_primary,sort_order')
+    .select('id,variant_id,storage_key,is_primary,sort_order')
     .eq('product_id', productId)
     .order('sort_order', { ascending: true });
   if (error) throw friendlyError(error, 'Gagal memuat foto produk.');
@@ -169,7 +194,11 @@ function randomId(): string {
   return Math.random().toString(36).slice(2, 10);
 }
 
-export async function uploadProductImage(productId: string, file: File): Promise<SiteImage[]> {
+export async function uploadProductImage(
+  productId: string,
+  file: File,
+  variantId: string | null = null
+): Promise<SiteImage[]> {
   if (!ALLOWED_TYPES.includes(file.type)) {
     throw new Error('Format foto harus JPG, PNG, atau WebP.');
   }
@@ -190,6 +219,7 @@ export async function uploadProductImage(productId: string, file: File): Promise
   const nextSort = existing.reduce((max, image) => Math.max(max, image.sort_order), -1) + 1;
   const { error: insertError } = await db.from('product_images').insert({
     product_id: productId,
+    variant_id: variantId,
     storage_key: publicUrl,
     alt_text: '',
     sort_order: nextSort,

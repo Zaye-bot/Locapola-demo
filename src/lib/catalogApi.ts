@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured } from './supabase';
+import { mapVariantImagesByVariantId } from './productImages';
 import type {
   CategoryItem,
   InfoModalKey,
@@ -14,6 +15,7 @@ type CategoryRow = {
 };
 
 type VariantRow = {
+  id: string;
   color_name: string;
   size_name: string;
   sort_order: number;
@@ -21,6 +23,7 @@ type VariantRow = {
 };
 
 type ImageRow = {
+  variant_id: string | null;
   storage_key: string;
   alt_text: string;
   sort_order: number;
@@ -91,27 +94,29 @@ function mapProduct(row: ProductRow): Product {
   const variants = [...(row.product_variants ?? [])]
     .filter((v) => v.is_active)
     .sort((a, b) => a.sort_order - b.sort_order);
-  const images = [...(row.product_images ?? [])].sort((a, b) => a.sort_order - b.sort_order);
-  const primary = images.find((img) => img.is_primary) ?? images[0];
-  const secondary = images.find((img) => !img.is_primary) ?? images[1];
+  const images = [...(row.product_images ?? [])]
+    .filter((img) => Boolean(img.storage_key?.trim()))
+    .sort((a, b) => a.sort_order - b.sort_order);
   const spec = row.measurement_spec ?? {};
-  const colorNames = uniqOrdered(variants.map((v) => v.color_name));
-  const variantImages: Record<string, string> = {};
-  for (const color of colorNames) {
-    const key = color.toLowerCase().replace(/[\s-]+/g, '');
-    const match = images.find((img) => {
-      const storage = (img.storage_key ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
-      const alt = (img.alt_text ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
-      return storage.includes(key) || alt.includes(key);
-    });
-    if (match) variantImages[color] = match.storage_key;
-  }
-  if (Object.keys(variantImages).length === 0 && images.length > 1 && colorNames.length > 1) {
-    colorNames.forEach((color, index) => {
-      const img = images[index % images.length];
-      if (img) variantImages[color] = img.storage_key;
-    });
-  }
+  const colorNames = uniqOrdered(
+    variants
+      .map((v) => v.color_name)
+      .filter((color) => color.trim().toLowerCase() !== 'default')
+  );
+  const variantImages = mapVariantImagesByVariantId(variants, images, colorNames);
+  const firstMappedColor = colorNames.find((color) => variantImages[color]);
+  const primaryVariantImage = firstMappedColor ? variantImages[firstMappedColor] : undefined;
+  const primary =
+    (primaryVariantImage
+      ? images.find((img) => img.storage_key === primaryVariantImage)
+      : undefined) ??
+    images.find((img) => img.is_primary) ??
+    images[0];
+  // A generic secondary image is not a reliable back view when colors are present.
+  const secondary =
+    colorNames.length === 0
+      ? images.find((img) => !img.is_primary && img.variant_id === null)
+      : undefined;
 
   return {
     id: row.slug,
@@ -124,7 +129,7 @@ function mapProduct(row: ProductRow): Product {
     img: primary?.storage_key ?? '',
     imgBack: secondary?.storage_key ?? '',
     variantImages: Object.keys(variantImages).length ? variantImages : undefined,
-    variants: uniqOrdered(variants.map((v) => v.color_name)),
+    variants: colorNames,
     swatchColors: spec.swatch_colors ?? {},
     sizes: uniqOrdered(variants.map((v) => v.size_name)),
     measurements: spec.measurements ?? {},
@@ -173,7 +178,7 @@ export async function fetchCatalogData(): Promise<CatalogData> {
     supabase
       .from('products')
       .select(
-        'slug,name,description,short_description,base_price_idr,status,is_featured,is_new,measurement_spec,category:categories(slug,name),product_variants(color_name,size_name,sort_order,is_active),product_images(storage_key,alt_text,sort_order,is_primary)'
+        'slug,name,description,short_description,base_price_idr,status,is_featured,is_new,measurement_spec,category:categories(slug,name),product_variants(id,color_name,size_name,sort_order,is_active),product_images(variant_id,storage_key,alt_text,sort_order,is_primary)'
       )
       .eq('status', 'published'),
     supabase
