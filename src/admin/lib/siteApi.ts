@@ -241,6 +241,21 @@ function randomId(): string {
   return Math.random().toString(36).slice(2, 10);
 }
 
+const MAGIC_BYTES: Record<string, number[][]> = {
+  'image/jpeg': [[0xff, 0xd8, 0xff]],
+  'image/png': [[0x89, 0x50, 0x4e, 0x47]],
+  'image/webp': [[0x52, 0x49, 0x46, 0x46]], // RIFF
+};
+
+async function validateFileContent(file: File): Promise<void> {
+  const buffer = await file.slice(0, 12).arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+  const signatures = MAGIC_BYTES[file.type];
+  if (!signatures) throw new Error('Format foto harus JPG, PNG, atau WebP.');
+  const valid = signatures.some((sig) => sig.every((byte, i) => bytes[i] === byte));
+  if (!valid) throw new Error('File bukan gambar yang valid. Unggah file JPG, PNG, atau WebP yang asli.');
+}
+
 export async function uploadProductImage(
   productId: string,
   file: File,
@@ -252,6 +267,7 @@ export async function uploadProductImage(
   if (file.size > MAX_UPLOAD_BYTES) {
     throw new Error('Ukuran foto terlalu besar (maksimal 5 MB).');
   }
+  await validateFileContent(file);
   const db = client();
   const objectPath = `${productId}/${Date.now()}-${randomId()}.${extensionFor(file)}`;
   const { error: uploadError } = await db.storage.from(BUCKET).upload(objectPath, file, {

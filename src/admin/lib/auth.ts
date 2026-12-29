@@ -251,9 +251,25 @@ const supabaseAuthService = new SupabaseAuthService();
 const demoAuthService = new DemoAuthService();
 
 export function isLiveAuthEnabled(): boolean {
+  // Demo mode is only available in development. In production, Supabase must be configured.
+  if (import.meta.env.PROD && !isSupabaseConfigured) return false;
   return isSupabaseConfigured && Boolean(supabase);
 }
 
 export function getAuthService(): AuthService {
+  if (import.meta.env.PROD && !isSupabaseConfigured) {
+    // In production without Supabase, return a service that always fails.
+    return {
+      mode: 'SERVER' as const,
+      getSession: async () => null,
+      signIn: async () => { throw new AuthError('Supabase belum dikonfigurasi. Hubungi administrator.'); },
+      signInWithOAuth: async () => { throw new AuthError('Supabase belum dikonfigurasi. Hubungi administrator.'); },
+      signInWithOtp: async () => { throw new AuthError('Supabase belum dikonfigurasi. Hubungi administrator.'); },
+      resetPassword: async () => { throw new AuthError('Supabase belum dikonfigurasi. Hubungi administrator.'); },
+      signOut: async () => {},
+      canClaimFirstOwner: async () => false,
+      registerFirstOwner: async () => { throw new AuthError('Supabase belum dikonfigurasi. Hubungi administrator.'); },
+    };
+  }
   return isLiveAuthEnabled() ? supabaseAuthService : demoAuthService;
 }

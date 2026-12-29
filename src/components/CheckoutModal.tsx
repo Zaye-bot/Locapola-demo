@@ -85,6 +85,12 @@ export function CheckoutModal({
     if (!receipt) return;
     const trimmed = commentText.trim();
     if (!trimmed) return;
+    // Simple client-side rate limiting: prevent rapid comment submission.
+    const lastComment = window.localStorage.getItem('locapola_last_comment_at');
+    if (lastComment && Date.now() - Number(lastComment) < 60000) {
+      setCommentNotice('Tunggu sebentar sebelum mengirim komentar lagi.');
+      return;
+    }
     setSavingComment(true);
     setCommentNotice(null);
     const name = receipt.name.trim() || 'Pelanggan';
@@ -93,7 +99,7 @@ export function CheckoutModal({
       customer_email: receipt.email.trim() || null,
       message: trimmed,
       rating: commentRating,
-      is_published: true,
+      is_published: false,
     };
 
     let saved = false;
@@ -119,6 +125,7 @@ export function CheckoutModal({
     }
 
     setCommentNotice(saved ? 'Terima kasih, komentar Anda sudah tampil.' : 'Komentar disimpan.');
+    window.localStorage.setItem('locapola_last_comment_at', String(Date.now()));
     setCommentText('');
     setCommentRating(5);
     setSavingComment(false);
