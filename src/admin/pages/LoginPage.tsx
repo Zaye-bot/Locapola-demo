@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowLeft, Eye, EyeOff, Lock, X } from 'lucide-react';
-import { DEMO_IDENTITIES } from '../data/demoData';
 import { AuthError, getAuthService } from '../lib/auth';
+import type { DemoIdentity } from '../types/admin';
 import { ADMIN_PAGE_PATHS, navigateAdmin } from '../lib/router';
 import type { AdminSession } from '../types/admin';
 import { Button, Card, DemoBanner, Field, InlineAlert, inputClass } from '../components/ui';
@@ -20,6 +20,16 @@ export function LoginPage({ onSignedIn }: { onSignedIn: (session: AdminSession) 
   const [notice, setNotice] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [claimable, setClaimable] = useState(false);
+  const [demoIdentities, setDemoIdentities] = useState<DemoIdentity[]>([]);
+
+  useEffect(() => {
+    if (live) return;
+    let active = true;
+    import('../data/demoData').then((m) => {
+      if (active) setDemoIdentities(m.DEMO_IDENTITIES);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [live]);
 
   useEffect(() => {
     if (!live) return;
@@ -288,7 +298,7 @@ export function LoginPage({ onSignedIn }: { onSignedIn: (session: AdminSession) 
           {!live && (
             <>
               <div className="my-5 grid gap-2">
-                {DEMO_IDENTITIES.map((identity) => (
+                {demoIdentities.map((identity) => (
                   <button
                     key={identity.id}
                     type="button"

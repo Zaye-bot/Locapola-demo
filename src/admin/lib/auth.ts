@@ -1,6 +1,14 @@
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
-import { DEMO_IDENTITIES } from '../data/demoData';
-import type { AdminRole, AdminSession, AdminUser } from '../types/admin';
+import type { AdminRole, AdminSession, AdminUser, DemoIdentity } from '../types/admin';
+
+// Lazy-load demo data only in development to keep it out of production bundles.
+let demoIdentitiesPromise: Promise<DemoIdentity[]> | null = null;
+function loadDemoIdentities(): Promise<DemoIdentity[]> {
+  if (!demoIdentitiesPromise) {
+    demoIdentitiesPromise = import('../data/demoData').then((m) => m.DEMO_IDENTITIES);
+  }
+  return demoIdentitiesPromise;
+}
 
 export interface AuthService {
   readonly mode: 'DEMO' | 'SERVER';
@@ -209,6 +217,7 @@ class DemoAuthService implements AuthService {
   }
 
   async signIn(email: string, password: string): Promise<AdminSession> {
+    const DEMO_IDENTITIES = await loadDemoIdentities();
     const normalizedEmail = email.trim().toLowerCase();
     const identity = DEMO_IDENTITIES.find((item) => item.email === normalizedEmail);
     if (!identity || identity.password !== password) {
