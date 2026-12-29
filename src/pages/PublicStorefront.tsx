@@ -21,7 +21,6 @@ import { ProductDetailModal } from '../components/ProductDetailModal';
 import { CheckoutModal } from '../components/CheckoutModal';
 import { NavMenuOverlay } from '../components/NavMenuOverlay';
 import { InfoModal, Lightbox, Toast } from '../components/UtilityOverlays';
-import { runViewTransition } from '../lib/viewTransitions';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { getCurrentUser, onAuthUserChange, type AuthUser } from '../lib/auth';
 import { SeoManager } from '../components/SeoManager';
@@ -222,9 +221,16 @@ export default function PublicStorefront() {
       infoKey !== null ||
       lightboxIdx !== null;
 
-    document.body.style.overflow = anyOverlayOpen ? 'hidden' : '';
+    if (!anyOverlayOpen) return;
+    const body = document.body;
+    const root = document.documentElement;
+    const previousBodyOverflow = body.style.overflow;
+    const previousRootOverflow = root.style.overflow;
+    body.style.overflow = 'hidden';
+    root.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = '';
+      body.style.overflow = previousBodyOverflow;
+      root.style.overflow = previousRootOverflow;
     };
   }, [menuOpen, cartOpen, checkoutOpen, selectedProduct, infoKey, lightboxIdx]);
 
@@ -310,7 +316,7 @@ export default function PublicStorefront() {
 
   const handleOpenProduct = useCallback(
     (product: Product) => {
-      if (route.kind === 'home') runViewTransition(() => setSelectedProduct(product));
+      if (route.kind === 'home') setSelectedProduct(product);
       else navigatePublic(productPath(product.id));
     },
     [navigatePublic, route.kind]
@@ -521,6 +527,7 @@ export default function PublicStorefront() {
         onSearchClick={handleSearchClick}
         onOpenBag={handleOpenBag}
         onOpenMenu={() => setMenuOpen(true)}
+        menuOpen={menuOpen}
       />
       <NavMenuOverlay
         open={menuOpen}
@@ -556,7 +563,7 @@ export default function PublicStorefront() {
 
       <ProductDetailModal
         product={selectedProduct}
-        onClose={() => runViewTransition(() => setSelectedProduct(null))}
+        onClose={() => setSelectedProduct(null)}
         onAddToCart={handleAddToCart}
         onOpenSizeGuide={() => setInfoKey('size')}
       />

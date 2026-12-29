@@ -49,7 +49,7 @@ export function LookbookSection({ items, onOpenLightbox }: LookbookSectionProps)
                   e.currentTarget.style.opacity = '0';
                 }}
               />
-              <span className="absolute bottom-3.5 left-3.5 rounded-full bg-graphite/78 px-3 py-1.5 text-xs font-medium text-chalk backdrop-blur-sm">
+              <span className="absolute bottom-3.5 left-3.5 rounded-full bg-graphite/90 px-3 py-1.5 text-xs font-medium text-chalk">
                 {item.cap}
               </span>
             </button>

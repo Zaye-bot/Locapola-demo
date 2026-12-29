@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Star } from 'lucide-react';
+import { ChevronDown, Star } from 'lucide-react';
 import type { InfoModalKey } from '../data/catalog';
 import {
   loadLocalComments,
@@ -38,6 +38,7 @@ const INFORMATION_CARDS: Array<{
 
 export function CustomerInfoSection({ infoContent }: { infoContent?: InfoContent }) {
   const [comments, setComments] = useState<LocalOrderComment[]>(() => loadLocalComments());
+  const [openInfoKey, setOpenInfoKey] = useState<InfoModalKey | null>('faq');
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -74,17 +75,47 @@ export function CustomerInfoSection({ infoContent }: { infoContent?: InfoContent
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mx-auto max-w-4xl border-y border-line bg-card">
             {INFORMATION_CARDS.map(({ key, title, fallback }) => {
               const content = infoContent?.[key];
-              const desc = content?.paragraphs.length ? content.paragraphs.join(' ') : fallback;
+              const isOpen = openInfoKey === key;
+              const buttonId = `customer-info-${key}-button`;
+              const panelId = `customer-info-${key}-panel`;
               return (
-                <div
-                  key={key}
-                  className="flex flex-col gap-3.5 rounded-none border border-line bg-card p-6 transition-colors duration-200 hover:border-ink hover:bg-surface/45"
-                >
-                  <h3 className="text-sm font-bold tracking-[0.04em] text-ink">{title}</h3>
-                  <p className="line-clamp-4 text-sm leading-[1.55] text-foreground/70" title={desc}>{desc}</p>
+                <div key={key} className="border-b border-line last:border-b-0">
+                  <h3>
+                    <button
+                      id={buttonId}
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      onClick={() => setOpenInfoKey(isOpen ? null : key)}
+                      className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left transition-colors hover:bg-surface/45 sm:px-6"
+                    >
+                      <span className="text-sm font-bold tracking-[0.04em] text-ink">{title}</span>
+                      <ChevronDown
+                        aria-hidden="true"
+                        className={`h-5 w-5 shrink-0 text-ink transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                      />
+                    </button>
+                  </h3>
+                  <div
+                    id={panelId}
+                    role="region"
+                    aria-labelledby={buttonId}
+                    hidden={!isOpen}
+                    className="border-t border-line px-5 py-5 sm:px-6"
+                  >
+                    {content?.paragraphs.length ? (
+                      <div className="space-y-3 text-sm leading-[1.7] text-foreground/80">
+                        {content.paragraphs.map((paragraph, index) => (
+                          <p key={index}>{paragraph}</p>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm leading-[1.7] text-foreground/80">{fallback}</p>
+                    )}
+                  </div>
                 </div>
               );
             })}

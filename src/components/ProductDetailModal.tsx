@@ -4,7 +4,10 @@ import { formatIdr, type Product } from '../data/catalog';
 import {
   canShowProductDetailBack,
   getProductDetailImage,
+  isGenericDetailImageFallback,
 } from '../lib/productImages';
+import { ProductImage } from './ProductImage';
+import { ProductMeta } from './ProductMeta';
 import { useExitPresence } from '../hooks/useExitPresence';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 
@@ -27,7 +30,6 @@ export function ProductDetailModal({
   const [selectedSize, setSelectedSize] = useState('');
   const [qty, setQty] = useState(1);
   const [viewMode, setViewMode] = useState<'front' | 'back'>('front');
-  const [failedImage, setFailedImage] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialogFocus(Boolean(product) && mounted, dialogRef, onClose);
 
@@ -38,7 +40,6 @@ export function ProductDetailModal({
     setSelectedSize(product.sizes[0] || 'One Size');
     setQty(1);
     setViewMode('front');
-    setFailedImage(null);
   }, [product]);
 
   const activeProduct = product ?? lastProduct;
@@ -46,14 +47,14 @@ export function ProductDetailModal({
 
   const activeImg = getProductDetailImage(activeProduct, selectedVariant, viewMode);
   const showBackControl = canShowProductDetailBack(activeProduct, selectedVariant);
-  const imageFailed = Boolean(activeImg) && failedImage === activeImg;
+  const genericFallback = isGenericDetailImageFallback(activeProduct, selectedVariant, viewMode);
   const activeMeasurement = activeProduct.measurements[selectedSize];
 
   return (
     <div
       aria-hidden={!product}
       inert={!product}
-      className={`motion-backdrop fixed inset-0 z-50 flex items-center justify-center bg-graphite/48 p-4 backdrop-blur-md ${product ? '' : 'motion-exit pointer-events-none'}`}
+      className={`motion-backdrop fixed inset-0 z-50 flex items-center justify-center bg-graphite/55 p-3 sm:p-4 ${product ? '' : 'motion-exit pointer-events-none'}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="pdpTitle"
@@ -64,7 +65,7 @@ export function ProductDetailModal({
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className={`motion-dialog glass shadow-dialog relative max-h-[92dvh] w-full max-w-[48rem] overflow-y-auto rounded-2xl text-foreground ${product ? '' : 'motion-exit'}`}
+        className={`motion-dialog product-dialog shadow-dialog relative max-h-[92vh] w-full max-w-[48rem] overflow-y-auto rounded-2xl border border-line bg-card text-foreground ${product ? '' : 'motion-exit'}`}
       >
         <button
           type="button"
@@ -76,7 +77,7 @@ export function ProductDetailModal({
         </button>
 
         <div className="grid grid-cols-1 bg-card sm:grid-cols-[1fr_1.08fr] sm:items-stretch">
-          <div className="flex min-w-0 flex-col justify-between gap-5 p-6 sm:p-8">
+          <div className="order-2 flex min-w-0 flex-col justify-between gap-5 p-5 sm:order-none sm:p-8">
             <div className="flex flex-col gap-3">
               <div className="tabular-price inline-flex self-start rounded-full bg-ink px-5 py-1.5 text-[17px] font-medium tracking-[0.02em] text-on-ink">
                 {formatIdr(activeProduct.price)}
@@ -87,7 +88,13 @@ export function ProductDetailModal({
               >
                 {activeProduct.name}
               </h2>
-              <p className="text-sm leading-[1.55] text-foreground/76">{activeProduct.description}</p>
+              <p className="text-sm leading-[1.65] text-foreground/80">{activeProduct.description || activeProduct.deets}</p>
+              <ProductMeta availability={activeProduct.availability} />
+              {genericFallback && (
+                <p className="rounded-lg bg-surface/55 px-3 py-2 text-xs leading-relaxed text-ink">
+                  Foto produk umum ditampilkan; warna dapat berbeda.
+                </p>
+              )}
 
               {activeProduct.variants.length > 0 && (
                 <div className="mt-1">
@@ -107,7 +114,6 @@ export function ProductDetailModal({
                           onClick={() => {
                             setSelectedVariant(variant);
                             setViewMode('front');
-                            setFailedImage(null);
                           }}
                           className="inline-flex items-center gap-3 self-start text-left"
                         >
@@ -169,42 +175,49 @@ export function ProductDetailModal({
               </div>
 
               {activeProduct.deets && (
-                <div className="pr-1 text-right text-[13px] italic text-ink">
+                <div className="rounded-lg bg-surface/45 p-3 text-sm leading-relaxed text-ink">
                   {activeProduct.deets}
                 </div>
               )}
             </div>
 
-            <div className="border-y border-line py-3 text-center">
-              <div className="mb-1 text-sm font-bold text-foreground">{activeProduct.sizeTable.head}</div>
-              {activeProduct.sizeTable.rows.map((row) => (
-                <div key={row} className="tabular-price text-sm leading-[1.55] text-foreground">
-                  {row}
-                </div>
-              ))}
-            </div>
+            {(activeProduct.sizeTable.head || activeProduct.sizeTable.rows.length > 0) && (
+              <div className="border-y border-line py-3 text-left">
+                {activeProduct.sizeTable.head && (
+                  <div className="mb-1 text-sm font-bold text-foreground">{activeProduct.sizeTable.head}</div>
+                )}
+                {activeProduct.sizeTable.rows.map((row) => (
+                  <div key={row} className="tabular-price text-sm leading-[1.65] text-foreground">
+                    {row}
+                  </div>
+                ))}
+              </div>
+            )}
 
-            <div className="flex items-center gap-3">
-              <div className="inline-flex items-center rounded-full border border-line bg-card">
-                <button
-                  type="button"
-                  onClick={() => setQty((q) => Math.max(1, q - 1))}
-                  aria-label="Kurangi jumlah"
-                  className="grid h-10 w-9 place-items-center text-ink hover:opacity-70"
-                >
-                  <Minus className="h-3.5 w-3.5" />
-                </button>
-                <span className="tabular-price min-w-[1.75rem] text-center text-sm font-semibold">
-                  {qty}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setQty((q) => q + 1)}
-                  aria-label="Tambah jumlah"
-                  className="grid h-10 w-9 place-items-center text-ink hover:opacity-70"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                </button>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="flex items-center gap-3">
+                <span className="text-xs font-semibold text-ink">Jumlah</span>
+                <div className="inline-flex items-center rounded-full border border-line bg-card">
+                  <button
+                    type="button"
+                    onClick={() => setQty((q) => Math.max(1, q - 1))}
+                    aria-label="Kurangi jumlah"
+                    className="grid h-10 w-9 place-items-center text-ink hover:opacity-70"
+                  >
+                    <Minus className="h-3.5 w-3.5" />
+                  </button>
+                  <span className="tabular-price min-w-[1.75rem] text-center text-sm font-semibold">
+                    {qty}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setQty((q) => q + 1)}
+                    aria-label="Tambah jumlah"
+                    className="grid h-10 w-9 place-items-center text-ink hover:opacity-70"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
               <button
                 type="button"
@@ -212,49 +225,31 @@ export function ProductDetailModal({
                   onAddToCart(activeProduct, selectedSize, qty, selectedVariant);
                   onClose();
                 }}
-                className="button-primary flex-1"
+                className="button-primary w-full sm:flex-1"
               >
-                TAMBAH KE TAS
+                Tambah ke Tas Belanja
               </button>
             </div>
           </div>
 
-          <div className="relative aspect-[3/4] min-w-0 overflow-hidden bg-card p-5 pt-0 sm:aspect-auto sm:h-full sm:min-h-[29rem] sm:p-5 sm:pl-2">
-            {activeImg && !imageFailed ? (
-              <img
-                key={`${activeProduct.id}:${selectedVariant}:${viewMode}:${activeImg}`}
-                src={activeImg}
-                alt={activeProduct.imageAlts?.[activeImg] || (selectedVariant ? `${activeProduct.name} - ${selectedVariant}` : activeProduct.name)}
-                style={{ viewTransitionName: `product-image-${activeProduct.id}` }}
-                referrerPolicy="no-referrer"
-                loading="lazy"
-                decoding="async"
-                className="block h-full w-full rounded-2xl object-cover object-[center_15%]"
-                onError={() => setFailedImage(activeImg)}
-              />
-            ) : (
-              <div
-                role="status"
-                className="flex h-full min-h-[20rem] w-full flex-col items-center justify-center gap-2 rounded-2xl bg-surface p-8 text-center"
-              >
-                <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted">
-                  {activeProduct.category}
-                </span>
-                <span className="font-editorial text-3xl font-medium text-ink">
-                  {activeProduct.name}
-                </span>
-                <span className="text-xs text-muted">
-                  {imageFailed
-                    ? 'Foto produk gagal dimuat.'
-                    : selectedVariant
-                      ? `Foto warna ${selectedVariant} belum tersedia.`
-                      : 'Katalog Resmi 2027'}
-                </span>
-              </div>
-            )}
+          <div className="relative order-1 aspect-[4/5] min-w-0 overflow-hidden bg-card p-4 sm:order-none sm:aspect-auto sm:h-full sm:min-h-[29rem] sm:p-5 sm:pl-2">
+            <ProductImage
+              key={`${activeProduct.id}:${selectedVariant}:${viewMode}:${activeImg}`}
+              src={activeImg}
+              alt={
+                genericFallback
+                  ? `${activeProduct.name} — foto produk umum`
+                  : activeProduct.imageAlts?.[activeImg] || (selectedVariant ? `${activeProduct.name} - ${selectedVariant}` : activeProduct.name)
+              }
+              fallbackLabel={selectedVariant ? `Foto ${activeProduct.name} warna ${selectedVariant} belum tersedia` : `Foto ${activeProduct.name} belum tersedia`}
+              referrerPolicy="no-referrer"
+              loading="lazy"
+              decoding="async"
+              className="block h-full min-h-[20rem] w-full rounded-2xl object-cover object-[center_15%]"
+            />
 
             {showBackControl && (
-              <div className="absolute bottom-7 left-1/2 flex -translate-x-1/2 gap-1.5 rounded-full border border-line bg-card/92 p-1 backdrop-blur-sm">
+              <div className="absolute bottom-7 left-1/2 flex -translate-x-1/2 gap-1.5 rounded-full border border-line bg-card p-1">
                 <button
                   type="button"
                   onClick={() => setViewMode('front')}

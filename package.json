@@ -7,7 +7,7 @@
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "tsx --test src/fit/recommendation.test.ts src/admin/lib/service.test.ts src/admin/lib/dataMode.test.ts src/admin/lib/navigation.test.ts src/admin/lib/siteValidation.test.ts src/data/catalog.test.ts src/components/Header.test.tsx src/lib/routes.test.ts src/lib/inventory.test.ts src/lib/account.test.ts src/lib/seo.test.ts src/lib/orderComments.test.ts src/lib/overlayClasses.test.ts && node --test tests/seo-files.test.mjs",
+    "test": "tsx --test src/fit/recommendation.test.ts src/admin/lib/service.test.ts src/admin/lib/dataMode.test.ts src/admin/lib/navigation.test.ts src/admin/lib/siteValidation.test.ts src/data/catalog.test.ts src/components/Header.test.tsx src/lib/routes.test.ts src/lib/inventory.test.ts src/lib/productMeta.test.ts src/lib/account.test.ts src/lib/seo.test.ts src/lib/orderComments.test.ts src/lib/overlayClasses.test.ts && node --test tests/seo-files.test.mjs",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit"
   },

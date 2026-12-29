@@ -103,7 +103,7 @@ export default function PublicLoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-black/40 px-4 py-10 backdrop-blur-sm">
+    <div className="flex min-h-screen items-center justify-center bg-black/55 px-4 py-10">
       <div className="w-full max-w-md">
         <div className="relative rounded-2xl bg-card p-7 shadow-xl">
           <button

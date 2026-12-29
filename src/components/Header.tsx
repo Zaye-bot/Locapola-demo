@@ -13,6 +13,7 @@ interface HeaderProps {
   onSearchClick: () => void;
   onOpenBag: () => void;
   onOpenMenu: () => void;
+  menuOpen?: boolean;
 }
 
 export function Header({
@@ -23,6 +24,7 @@ export function Header({
   onSearchClick,
   onOpenBag,
   onOpenMenu,
+  menuOpen = false,
 }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
   const accountLabel = authUser?.name || authUser?.email || 'akun';
@@ -120,8 +122,11 @@ export function Header({
           <button
             type="button"
             onClick={onOpenMenu}
-            aria-label="Buka menu navigasi"
-            className="header-utility"
+            aria-label={menuOpen ? 'Menu navigasi terbuka' : 'Buka menu navigasi'}
+            aria-controls="site-menu"
+            aria-expanded={menuOpen}
+            aria-haspopup="dialog"
+            className="header-utility lg:hidden"
           >
             <HeaderUtilityIcon name="menu" />
           </button>

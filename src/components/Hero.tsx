@@ -1,22 +1,12 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { BRAND_ASSETS } from '../data/catalog';
+import { useParallaxImage } from '../hooks/useParallaxImage';
 
 export function Hero() {
   const imgRef = useRef<HTMLImageElement | null>(null);
-  useEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) return;
-    const onScroll = () => {
-      if (!imgRef.current) return;
-      const y = Math.min(window.scrollY, 400);
-      imgRef.current.style.transform = `translate3d(0, ${y * 0.12}px, 0) scale(1.04)`;
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  useParallaxImage(imgRef);
   return (
-    <section id="home" className="relative overflow-x-hidden bg-background">
+    <section id="home" className="relative max-w-full overflow-hidden bg-background">
       <div className="grid w-full grid-cols-1 lg:min-h-[calc(100vh-7rem)] lg:grid-cols-[52%_48%]">
         <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface lg:aspect-auto lg:min-h-full">
           <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-background/40 via-transparent to-transparent" />
@@ -29,7 +19,7 @@ export function Hero() {
             referrerPolicy="no-referrer"
             decoding="async"
             ref={imgRef}
-            className="block h-full w-full object-cover object-[center_15%] transition-transform duration-0"
+            className="block h-full w-full object-cover object-[center_15%] will-change-transform"
             onError={(e) => {
               e.currentTarget.style.opacity = '0';
             }}

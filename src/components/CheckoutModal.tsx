@@ -1,4 +1,4 @@
-﻿import { useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Star, X } from 'lucide-react';
 import { calculateCartTotals, formatRp, type CartItem } from '../data/catalog';
 import { saveLocalOrderComment } from '../lib/orderComments';
@@ -99,7 +99,7 @@ export function CheckoutModal({
     <div
       aria-hidden={!open}
       inert={!open}
-      className={`motion-backdrop fixed inset-0 z-50 flex items-center justify-center bg-graphite/48 p-4 backdrop-blur-md ${overlayExitClasses(open)}`}
+      className={`motion-backdrop fixed inset-0 z-50 flex items-center justify-center bg-graphite/55 p-3 sm:p-4 ${overlayExitClasses(open)}`}
       role="dialog"
       aria-modal="true"
       aria-label="Checkout LOCAPOLA"
@@ -107,7 +107,7 @@ export function CheckoutModal({
         if (e.target === e.currentTarget && !receipt) onClose();
       }}
     >
-      <div ref={dialogRef} tabIndex={-1} className={`motion-dialog glass shadow-dialog relative max-h-[92dvh] w-full max-w-[48rem] overflow-y-auto rounded-2xl text-foreground ${open ? '' : 'motion-exit'}`}>
+      <div ref={dialogRef} tabIndex={-1} className={`motion-dialog glass shadow-dialog relative max-h-[92vh] dialog-max-height w-full max-w-[48rem] overflow-y-auto rounded-2xl text-foreground ${open ? '' : 'motion-exit'}`}>
         <button
           type="button"
           onClick={receipt ? handleFinish : onClose}

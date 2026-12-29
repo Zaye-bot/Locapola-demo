@@ -1,8 +1,9 @@
-﻿import { useRef } from 'react';
+import { useRef } from 'react';
 import { Minus, Plus, X } from 'lucide-react';
 import { calculateCartTotals, formatRp, type CartItem } from '../data/catalog';
 import { useExitPresence } from '../hooks/useExitPresence';
 import { useDialogFocus } from '../hooks/useDialogFocus';
+import { ProductImage } from './ProductImage';
 
 interface CartDrawerProps {
   open: boolean;
@@ -42,7 +43,7 @@ export function CartDrawer({
     <div
       aria-hidden={!open}
       inert={!open}
-      className={`motion-backdrop fixed inset-0 z-50 flex justify-end bg-graphite/40 backdrop-blur-sm ${open ? '' : 'motion-exit pointer-events-none'}`}
+      className={`motion-backdrop fixed inset-0 z-50 flex justify-end bg-graphite/55 ${open ? '' : 'motion-exit pointer-events-none'}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="cartTitle"
@@ -83,57 +84,55 @@ export function CartDrawer({
                 key={`${item.id}-${item.variant}-${item.size}`}
                 className="motion-cart-item flex gap-3.5 border-b border-line pb-4"
               >
-                {item.img ? (
-                  <img
-                    src={item.img}
-                    alt={item.name}
-                    referrerPolicy="no-referrer"
-                    className="h-24 w-[4.75rem] shrink-0 rounded-xl bg-surface object-cover object-[center_20%]"
-                    onError={(e) => {
-                      e.currentTarget.style.opacity = '0';
-                    }}
-                  />
-                ) : (
-                  <div className="font-editorial grid h-24 w-[4.75rem] shrink-0 place-items-center rounded-xl bg-surface text-lg font-medium text-ink">
-                    {item.name.slice(0, 2).toUpperCase()}
-                  </div>
-                )}
+                <ProductImage
+                  src={item.img}
+                  alt={item.name}
+                  fallbackLabel={`Foto ${item.name} belum tersedia`}
+                  referrerPolicy="no-referrer"
+                  className="h-24 w-[4.75rem] shrink-0 rounded-xl bg-surface object-cover object-[center_20%]"
+                />
 
                 <div className="flex flex-1 flex-col gap-1">
                   <div className="text-[15px] font-semibold text-ink">{item.name}</div>
-                  <div className="text-xs text-muted">
-                    {item.variant ? `${item.variant} · ` : ''}
-                    {item.size} · <span className="tabular-price">{formatRp(item.price)}</span>
+                  <div className="text-sm leading-6 text-muted">
+                    {item.variant && (
+                      <div><span className="font-medium text-ink">Varian:</span> {item.variant}</div>
+                    )}
+                    <div><span className="font-medium text-ink">Ukuran:</span> {item.size}</div>
+                    <div className="tabular-price">Harga: {formatRp(item.price)}</div>
                   </div>
-                  <div className="tabular-price text-xs font-medium text-ink">
+                  <div className="tabular-price text-sm font-medium text-ink">
                     Subtotal: {formatRp(item.price * item.qty)}
                   </div>
-                  <div className="mt-auto flex items-center justify-between pt-2">
-                    <div className="inline-flex items-center rounded-full border border-line bg-card">
-                      <button
-                        type="button"
-                        onClick={() => onUpdateQty(idx, -1)}
-                        aria-label="Kurangi jumlah"
-                        className="grid h-7 w-7 place-items-center text-ink hover:opacity-70"
-                      >
-                        <Minus className="h-3.5 w-3.5" />
-                      </button>
-                      <span className="tabular-price min-w-[1.5rem] text-center text-[13px] font-semibold">
-                        {item.qty}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => onUpdateQty(idx, 1)}
-                        aria-label="Tambah jumlah"
-                        className="grid h-7 w-7 place-items-center text-ink hover:opacity-70"
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                      </button>
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-semibold text-ink">Jumlah</span>
+                      <div className="inline-flex items-center rounded-full border border-line bg-card">
+                        <button
+                          type="button"
+                          onClick={() => onUpdateQty(idx, -1)}
+                          aria-label="Kurangi jumlah"
+                          className="grid h-8 w-8 place-items-center text-ink hover:opacity-70"
+                        >
+                          <Minus className="h-3.5 w-3.5" />
+                        </button>
+                        <span className="tabular-price min-w-[1.5rem] text-center text-sm font-semibold">
+                          {item.qty}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onUpdateQty(idx, 1)}
+                          aria-label="Tambah jumlah"
+                          className="grid h-8 w-8 place-items-center text-ink hover:opacity-70"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => onRemoveItem(idx)}
-                      className="text-xs text-muted underline hover:text-ink"
+                      className="py-2 text-sm text-muted underline hover:text-ink"
                     >
                       Hapus
                     </button>

@@ -1,4 +1,4 @@
-﻿import { useRef } from 'react';
+import { useRef } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { INFO_CONTENT, LOOKBOOK_ITEMS, type InfoModalKey, type LookbookItem } from '../data/catalog';
 import { useExitPresence } from '../hooks/useExitPresence';
@@ -25,7 +25,7 @@ export function InfoModal({ infoKey, contentMap, onClose }: InfoModalProps) {
     <div
       aria-hidden={!infoKey}
       inert={!infoKey}
-      className={`motion-backdrop fixed inset-0 z-50 flex items-center justify-center bg-graphite/48 p-4 backdrop-blur-md ${overlayExitClasses(infoKey !== null)}`}
+      className={`motion-backdrop fixed inset-0 z-50 flex items-center justify-center bg-graphite/55 p-3 sm:p-4 ${overlayExitClasses(infoKey !== null)}`}
       role="dialog"
       aria-modal="true"
       aria-label={content.title}
@@ -33,7 +33,7 @@ export function InfoModal({ infoKey, contentMap, onClose }: InfoModalProps) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div ref={dialogRef} tabIndex={-1} className={`motion-dialog shadow-dialog relative max-h-[88dvh] w-full max-w-[38rem] overflow-y-auto rounded-2xl bg-card p-8 text-foreground sm:p-9 ${infoKey ? '' : 'motion-exit'}`}>
+      <div ref={dialogRef} tabIndex={-1} className={`motion-dialog shadow-dialog relative max-h-[88vh] dialog-info-max-height w-full max-w-[38rem] overflow-y-auto rounded-2xl bg-card p-8 text-foreground sm:p-9 ${infoKey ? '' : 'motion-exit'}`}>
         <button
           type="button"
           onClick={onClose}

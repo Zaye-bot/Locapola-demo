@@ -85,6 +85,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    overflow-x: clip;
     background: var(--locapola-background);
     transition: background-color 240ms ease, color 240ms ease;
     -webkit-font-smoothing: antialiased;
@@ -92,11 +93,25 @@
   }
 
   body {
+    max-width: 100%;
+    overflow-x: clip;
     background-color: var(--locapola-background);
     color: var(--locapola-foreground);
     transition: background-color 240ms ease, color 240ms ease;
     font-family: "Archivo", -apple-system, BlinkMacSystemFont, sans-serif;
     line-height: 1.5;
+  }
+
+  @supports not (overflow: clip) {
+    html,
+    body {
+      overflow-x: hidden;
+    }
+  }
+
+  #root {
+    max-width: 100%;
+    overflow-x: clip;
   }
 
   button {
@@ -144,7 +159,8 @@
       box-shadow var(--motion-fast) var(--motion-ease);
   }
   button:not(:disabled):active {
-    transform: scale(0.985);
+    /* Avoid scaled text rendering artifacts in Safari. */
+    transform: none;
   }
 
   :focus-visible {
@@ -178,7 +194,7 @@
   transform: translateY(-1px);
 }
 .motion-button:not(:disabled):active {
-  transform: scale(0.98);
+  transform: none;
 }
 .motion-card {
   transition: transform var(--motion-standard) var(--motion-ease), box-shadow var(--motion-standard) var(--motion-ease);
@@ -210,6 +226,11 @@
 }
 .motion-drawer {
   animation: motion-drawer-in var(--motion-standard) var(--motion-ease) both;
+  backface-visibility: hidden;
+}
+.nav-side-drawer {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
 .motion-cart-item {
   animation: motion-item-enter 220ms var(--motion-ease) both;
@@ -265,8 +286,8 @@
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes motion-drawer-in {
-  from { opacity: 0.8; transform: translateX(18px); }
-  to { opacity: 1; transform: translateX(0); }
+  from { opacity: 1; transform: translate3d(100%, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes motion-backdrop-out {
   to { opacity: 0; }
@@ -275,7 +296,7 @@
   to { opacity: 0; transform: translateY(6px) scale(0.99); }
 }
 @keyframes motion-drawer-out {
-  to { opacity: 0.8; transform: translateX(18px); }
+  to { opacity: 1; transform: translate3d(100%, 0, 0); }
 }
 @keyframes toast-progress {
   to { transform: scaleX(0); }
@@ -488,6 +509,23 @@
   box-shadow: var(--locapola-shadow-dialog);
 }
 
+.product-dialog,
+.dialog-max-height {
+  max-height: 92vh;
+}
+.dialog-info-max-height {
+  max-height: 88vh;
+}
+
+@supports (height: 100dvh) {
+  .product-dialog,
+  .dialog-max-height {
+    max-height: 92dvh;
+  }
+  .dialog-info-max-height {
+    max-height: 88dvh;
+  }
+}
 
 .cat-underline {
   position: relative;
@@ -530,15 +568,13 @@
 }
 
 .glass {
-  background: color-mix(in srgb, var(--locapola-card) 60%, transparent);
-  backdrop-filter: blur(12px) saturate(1.1);
-  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  background: var(--locapola-card);
+  background: color-mix(in srgb, var(--locapola-card) 94%, transparent);
   border: 1px solid color-mix(in srgb, var(--locapola-line) 70%, transparent);
 }
 .glass-strong {
-  background: color-mix(in srgb, var(--locapola-card) 78%, transparent);
-  backdrop-filter: blur(18px) saturate(1.15);
-  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  background: var(--locapola-card);
+  background: color-mix(in srgb, var(--locapola-card) 97%, transparent);
   border: 1px solid color-mix(in srgb, var(--locapola-line) 80%, transparent);
 }
 .ambient-light::before {
@@ -552,8 +588,9 @@
     radial-gradient(500px 350px at 80% 70%, color-mix(in srgb, var(--locapola-surface-2) 35%, transparent), transparent 70%);
 }
 
-/* Subtle film grain for depth (no color shift) */
+/* Avoid fixed blended overlays that can blur or shift Safari rendering. */
 body::before {
+  display: none;
   content: '';
   position: fixed;
   inset: 0;

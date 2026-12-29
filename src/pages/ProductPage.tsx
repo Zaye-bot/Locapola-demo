@@ -3,7 +3,9 @@ import { Minus, Plus } from 'lucide-react';
 import { formatIdr, type Product } from '../data/catalog';
 import { Breadcrumb } from '../components/Breadcrumb';
 import { categoryPath } from '../lib/routes';
-import { canShowProductDetailBack, getProductDetailImage, type ProductDetailView } from '../lib/productImages';
+import { canShowProductDetailBack, getProductDetailImage, isGenericDetailImageFallback, type ProductDetailView } from '../lib/productImages';
+import { ProductImage } from '../components/ProductImage';
+import { ProductMeta } from '../components/ProductMeta';
 
 interface ProductPageProps {
   product: Product;
@@ -12,30 +14,22 @@ interface ProductPageProps {
   onNavigate: (path: string) => void;
 }
 
-const availabilityLabel = {
-  in_stock: 'Stok tersedia',
-  out_of_stock: 'Stok sedang habis',
-  unknown: 'Ketersediaan belum terverifikasi',
-} as const;
-
 export function ProductPage({ product, onAddToCart, onOpenSizeGuide, onNavigate }: ProductPageProps) {
   const [selectedVariant, setSelectedVariant] = useState(product.variants[0] || '');
   const [selectedSize, setSelectedSize] = useState(product.sizes[0] || 'One Size');
   const [qty, setQty] = useState(1);
   const [viewMode, setViewMode] = useState<ProductDetailView>('front');
-  const [failedImage, setFailedImage] = useState<string | null>(null);
 
   useEffect(() => {
     setSelectedVariant(product.variants[0] || '');
     setSelectedSize(product.sizes[0] || 'One Size');
     setQty(1);
     setViewMode('front');
-    setFailedImage(null);
   }, [product]);
 
   const activeImg = getProductDetailImage(product, selectedVariant, viewMode);
   const showBackControl = canShowProductDetailBack(product, selectedVariant);
-  const imageFailed = Boolean(activeImg) && failedImage === activeImg;
+  const genericFallback = isGenericDetailImageFallback(product, selectedVariant, viewMode);
   const activeMeasurement = product.measurements[selectedSize];
 
   return (
@@ -52,32 +46,25 @@ export function ProductPage({ product, onAddToCart, onOpenSizeGuide, onNavigate 
         <div className="shell-container px-5 py-8 sm:px-8 sm:py-12 lg:py-16">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14">
             <div className="relative aspect-[4/5] min-w-0 overflow-hidden rounded-2xl bg-card">
-              {activeImg && !imageFailed ? (
-                <img
-                  key={`${product.id}:${selectedVariant}:${viewMode}:${activeImg}`}
-                  src={activeImg}
-                  alt={product.imageAlts?.[activeImg] || (selectedVariant ? `${product.name} - ${selectedVariant}` : product.name)}
-                  width={800}
-                  height={1000}
-                  fetchPriority="high"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  className="block h-full w-full object-cover object-[center_15%]"
-                  onError={() => setFailedImage(activeImg)}
-                />
-              ) : (
-                <div className="flex h-full min-h-[24rem] flex-col items-center justify-center gap-2 p-8 text-center">
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
-                    {product.category}
-                  </span>
-                  <span className="font-editorial text-3xl font-medium text-ink">{product.name}</span>
-                  <span className="text-xs text-muted">
-                    {imageFailed ? 'Foto produk gagal dimuat.' : 'Foto varian ini belum tersedia.'}
-                  </span>
-                </div>
+              <ProductImage
+                key={`${product.id}:${selectedVariant}:${viewMode}:${activeImg}`}
+                src={activeImg}
+                alt={genericFallback ? `${product.name} — foto produk umum` : product.imageAlts?.[activeImg] || (selectedVariant ? `${product.name} - ${selectedVariant}` : product.name)}
+                fallbackLabel={selectedVariant ? `Foto ${product.name} warna ${selectedVariant} belum tersedia` : `Foto ${product.name} belum tersedia`}
+                width={800}
+                height={1000}
+                fetchPriority="high"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="block h-full min-h-[24rem] w-full object-cover object-[center_15%]"
+              />
+              {genericFallback && (
+                <p className="absolute left-4 right-4 top-4 rounded-lg bg-card/95 px-3 py-2 text-xs leading-relaxed text-ink">
+                  Foto produk umum; warna dapat berbeda.
+                </p>
               )}
               {showBackControl && (
-                <div className="absolute bottom-5 left-1/2 flex -translate-x-1/2 gap-1.5 rounded-full border border-line bg-card/92 p-1 backdrop-blur-sm">
+                <div className="absolute bottom-5 left-1/2 flex -translate-x-1/2 gap-1.5 rounded-full border border-line bg-card p-1">
                   <button
                     type="button"
                     onClick={() => setViewMode('front')}
@@ -115,11 +102,7 @@ export function ProductPage({ product, onAddToCart, onOpenSizeGuide, onNavigate 
               </div>
 
               <p className="text-sm leading-[1.65] text-foreground/76">{product.description || product.deets}</p>
-              {product.availability && (
-                <p role="status" className="text-xs font-medium text-muted">
-                  {availabilityLabel[product.availability]}
-                </p>
-              )}
+              <ProductMeta availability={product.availability} />
 
               {product.variants.length > 0 && (
                 <div>
@@ -137,7 +120,6 @@ export function ProductPage({ product, onAddToCart, onOpenSizeGuide, onNavigate 
                           onClick={() => {
                             setSelectedVariant(variant);
                             setViewMode('front');
-                            setFailedImage(null);
                           }}
                           className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm ${active ? 'border-ink bg-ink text-on-ink' : 'border-line bg-card text-ink hover:border-ink'}`}
                         >
@@ -176,34 +158,37 @@ export function ProductPage({ product, onAddToCart, onOpenSizeGuide, onNavigate 
               </div>
 
               {product.deets && product.deets !== product.description && (
-                <p className="text-[13px] italic leading-relaxed text-ink">{product.deets}</p>
+                <p className="rounded-lg bg-surface/45 p-3 text-sm leading-relaxed text-ink">{product.deets}</p>
               )}
 
-              {product.sizeTable.head && (
-                <div className="border-y border-line py-3 text-center">
-                  <div className="mb-1 text-sm font-bold text-foreground">{product.sizeTable.head}</div>
+              {(product.sizeTable.head || product.sizeTable.rows.length > 0) && (
+                <div className="border-y border-line py-3 text-left">
+                  {product.sizeTable.head && <div className="mb-1 text-sm font-bold text-foreground">{product.sizeTable.head}</div>}
                   {product.sizeTable.rows.map((row) => (
-                    <div key={row} className="tabular-price text-sm leading-[1.55] text-foreground">{row}</div>
+                    <div key={row} className="tabular-price text-sm leading-[1.65] text-foreground">{row}</div>
                   ))}
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="inline-flex items-center rounded-full border border-line bg-card">
-                  <button type="button" onClick={() => setQty((value) => Math.max(1, value - 1))} aria-label="Kurangi jumlah" className="grid h-10 w-9 place-items-center text-ink hover:opacity-70">
-                    <Minus className="h-3.5 w-3.5" />
-                  </button>
-                  <span className="tabular-price min-w-[1.75rem] text-center text-sm font-semibold">{qty}</span>
-                  <button type="button" onClick={() => setQty((value) => value + 1)} aria-label="Tambah jumlah" className="grid h-10 w-9 place-items-center text-ink hover:opacity-70">
-                    <Plus className="h-3.5 w-3.5" />
-                  </button>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <div className="flex items-center gap-3">
+                  <span className="text-xs font-semibold text-ink">Jumlah</span>
+                  <div className="inline-flex items-center rounded-full border border-line bg-card">
+                    <button type="button" onClick={() => setQty((value) => Math.max(1, value - 1))} aria-label="Kurangi jumlah" className="grid h-10 w-9 place-items-center text-ink hover:opacity-70">
+                      <Minus className="h-3.5 w-3.5" />
+                    </button>
+                    <span className="tabular-price min-w-[1.75rem] text-center text-sm font-semibold">{qty}</span>
+                    <button type="button" onClick={() => setQty((value) => value + 1)} aria-label="Tambah jumlah" className="grid h-10 w-9 place-items-center text-ink hover:opacity-70">
+                      <Plus className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => onAddToCart(product, selectedSize, qty, selectedVariant)}
-                  className="button-primary min-w-[12rem] flex-1"
+                  className="button-primary w-full sm:flex-1"
                 >
-                  TAMBAH KE TAS
+                  Tambah ke Tas Belanja
                 </button>
               </div>
             </div>
