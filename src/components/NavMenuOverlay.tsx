@@ -37,7 +37,7 @@ export function NavMenuOverlay({
         type="button"
         aria-label="Tutup menu"
         onClick={onClose}
-        className="absolute inset-0 bg-graphite/60 backdrop-blur-sm"
+        className="absolute inset-0 bg-transparent"
       />
       <div
         className="absolute right-0 top-0 h-full w-[88%] max-w-md overflow-y-auto bg-graphite text-chalk shadow-2xl sm:w-[70%]"

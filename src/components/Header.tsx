@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BRAND_ASSETS, NAV_ITEMS } from '../data/catalog';
 import { sectionHref } from '../lib/routes';
 import type { AuthUser } from '../lib/auth';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { AccountAvatar } from './AccountAvatar';
 import { HeaderUtilityIcon } from './HeaderUtilityIcon';
 
@@ -28,7 +29,29 @@ export function Header({
 }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [adminRole, setAdminRole] = useState<string | null>(null);
   const accountMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!authUser || !isSupabaseConfigured || !supabase) {
+      setAdminRole(null);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      const { data } = await supabase
+        .from('admin_users')
+        .select('role,is_active')
+        .eq('user_id', authUser.id)
+        .maybeSingle();
+      if (cancelled) return;
+      if (data && data.is_active) setAdminRole(String(data.role));
+      else setAdminRole(null);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [authUser]);
   const accountLabel = authUser?.name || authUser?.email || 'akun';
 
   useEffect(() => {
@@ -127,6 +150,18 @@ export function Header({
               {accountMenuOpen && (
                 <div className="absolute right-0 top-full mt-2 w-44 rounded-xl border border-line bg-card py-1 shadow-lg z-50">
                   <p className="px-3 py-2 text-xs text-muted truncate">{accountLabel}</p>
+                  {adminRole && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAccountMenuOpen(false);
+                        window.location.assign('/admin');
+                      }}
+                      className="w-full px-3 py-2 text-left text-sm text-ink hover:bg-surface"
+                    >
+                      Developer
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
