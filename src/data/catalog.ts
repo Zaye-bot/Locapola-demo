@@ -41,6 +41,11 @@ export interface Product {
   description: string;
   /** Live inventory is unknown for the local fallback catalog. */
   availability?: ProductAvailability;
+  /** Available stock quantity when inventory is verified. */
+  stock?: number;
+  /** Customer rating (0-5) for display. */
+  rating?: number;
+  reviewCount?: number;
   /** Preserve owner-provided image alt text when it is available. */
   imageAlts?: Record<string, string>;
   /** Do not emit a single Offer when variant prices need separate offers. */

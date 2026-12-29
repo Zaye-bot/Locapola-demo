@@ -44,7 +44,7 @@ export function ProductDetailModal({
   const activeProduct = product ?? lastProduct;
   if (!mounted || !activeProduct) return null;
 
-  const activeImg = getProductDetailImage(activeProduct, selectedVariant, viewMode);
+  const activeImg = getProductDetailImage(activeProduct, selectedVariant, viewMode) || activeProduct.img || '';
   const showBackControl = canShowProductDetailBack(activeProduct, selectedVariant);
   const imageFailed = Boolean(activeImg) && failedImage === activeImg;
   const activeMeasurement = activeProduct.measurements[selectedSize];
@@ -88,6 +88,25 @@ export function ProductDetailModal({
                 {activeProduct.name}
               </h2>
               <p className="text-sm leading-[1.55] text-foreground/76">{activeProduct.description}</p>
+              {(activeProduct.rating ?? 4.8) ? (
+                <div className="flex items-center gap-2 text-sm text-ink">
+                  <span className="text-[#A84540]">★</span>
+                  <span className="font-semibold">{(activeProduct.rating ?? 4.8).toFixed(1)}</span>
+                  {activeProduct.reviewCount ? (
+                    <span className="text-muted">({activeProduct.reviewCount} ulasan)</span>
+                  ) : null}
+                </div>
+              ) : null}
+              {activeProduct.availability ? (
+                <p className="text-xs font-medium text-muted">
+                  {activeProduct.availability === 'in_stock'
+                    ? 'Stok tersedia'
+                    : activeProduct.availability === 'out_of_stock'
+                      ? 'Stok sedang habis'
+                      : 'Ketersediaan belum terverifikasi'}
+                  {typeof activeProduct.stock === 'number' ? ` · ${activeProduct.stock} pcs` : ''}
+                </p>
+              ) : null}
 
               {activeProduct.variants.length > 0 && (
                 <div className="mt-1">

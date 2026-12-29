@@ -32,12 +32,16 @@ export function NavMenuOverlay({
   const featured = products.find((p) => p.id === 'aster-blouse');
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-graphite text-chalk"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Navigasi situs"
-    >
+    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Navigasi situs">
+      <button
+        type="button"
+        aria-label="Tutup menu"
+        onClick={onClose}
+        className="absolute inset-0 bg-graphite/60 backdrop-blur-sm"
+      />
+      <div
+        className="absolute right-0 top-0 h-full w-[88%] max-w-md overflow-y-auto bg-graphite text-chalk shadow-2xl sm:w-[70%]"
+      >
       <div className="shell-container flex items-center justify-between border-b border-chalk/10 px-5 py-5 sm:px-8 sm:py-6">
         <div className="flex items-center gap-2 text-xl font-semibold tracking-[0.14em]">
           <img
@@ -172,6 +176,7 @@ export function NavMenuOverlay({
           </div>
         </div>
       </nav>
+    </div>
     </div>
   );
 }

@@ -40,6 +40,7 @@ export function CustomerInfoSection({ infoContent }: { infoContent?: InfoContent
   const [comments, setComments] = useState<LocalOrderComment[]>(() => loadLocalComments());
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [openKey, setOpenKey] = useState<InfoModalKey | null>(null);
 
   useEffect(() => subscribeToLocalComments(() => {
     setComments(loadLocalComments());
@@ -74,17 +75,29 @@ export function CustomerInfoSection({ infoContent }: { infoContent?: InfoContent
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="flex flex-col divide-y divide-line border border-line bg-card">
             {INFORMATION_CARDS.map(({ key, title, fallback }) => {
               const content = infoContent?.[key];
               const desc = content?.paragraphs.length ? content.paragraphs.join(' ') : fallback;
+              const isOpen = openKey === key;
               return (
-                <div
-                  key={key}
-                  className="flex flex-col gap-3.5 rounded-none border border-line bg-card p-6 transition-colors duration-200 hover:border-ink hover:bg-surface/45"
-                >
-                  <h3 className="text-sm font-bold tracking-[0.04em] text-ink">{title}</h3>
-                  <p className="line-clamp-4 text-sm leading-[1.55] text-foreground/70" title={desc}>{desc}</p>
+                <div key={key} className="bg-card">
+                  <button
+                    type="button"
+                    onClick={() => setOpenKey(isOpen ? null : key)}
+                    aria-expanded={isOpen}
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-surface/45"
+                  >
+                    <span className="text-sm font-bold tracking-[0.04em] text-ink">{title}</span>
+                    <span className="text-lg text-muted">{isOpen ? '−' : '+'}</span>
+                  </button>
+                  {isOpen && (
+                    <div className="px-5 pb-5 text-sm leading-[1.6] text-foreground/75">
+                      {content?.paragraphs?.length
+                        ? content.paragraphs.map((p, i) => <p key={i} className="mb-2 last:mb-0">{p}</p>)
+                        : <p>{fallback}</p>}
+                    </div>
+                  )}
                 </div>
               );
             })}

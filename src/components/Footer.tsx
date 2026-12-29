@@ -45,8 +45,19 @@ export function Footer({
   return (
     <footer
       id="contact"
-      className="relative overflow-hidden rounded-t-[2rem] bg-graphite text-chalk"
+      className="relative overflow-hidden bg-graphite text-chalk"
+      style={{ pointerEvents: 'auto' }}
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 opacity-30"
+        style={{
+          backgroundImage: "url('/images/locapola-campaign.jpg')",
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundAttachment: 'fixed',
+        }}
+      />
       <div className="shell-container relative z-10 px-5 pb-10 pt-20 sm:px-8 lg:pt-24">
         <div className="flex flex-col gap-8 border-b border-chalk/12 pb-16 lg:flex-row lg:items-end lg:justify-between">
           <div>

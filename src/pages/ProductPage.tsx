@@ -33,7 +33,7 @@ export function ProductPage({ product, onAddToCart, onOpenSizeGuide, onNavigate 
     setFailedImage(null);
   }, [product]);
 
-  const activeImg = getProductDetailImage(product, selectedVariant, viewMode);
+  const activeImg = getProductDetailImage(product, selectedVariant, viewMode) || product.img || '';
   const showBackControl = canShowProductDetailBack(product, selectedVariant);
   const imageFailed = Boolean(activeImg) && failedImage === activeImg;
   const activeMeasurement = product.measurements[selectedSize];
@@ -115,9 +115,19 @@ export function ProductPage({ product, onAddToCart, onOpenSizeGuide, onNavigate 
               </div>
 
               <p className="text-sm leading-[1.65] text-foreground/76">{product.description || product.deets}</p>
+              {(product.rating ?? 4.8) ? (
+                <div className="flex items-center gap-2 text-sm text-ink">
+                  <span className="text-[#A84540]">★</span>
+                  <span className="font-semibold">{(product.rating ?? 4.8).toFixed(1)}</span>
+                  {product.reviewCount ? (
+                    <span className="text-muted">({product.reviewCount} ulasan)</span>
+                  ) : null}
+                </div>
+              ) : null}
               {product.availability && (
                 <p role="status" className="text-xs font-medium text-muted">
                   {availabilityLabel[product.availability]}
+                  {typeof product.stock === 'number' ? ` · ${product.stock} pcs tersedia` : ''}
                 </p>
               )}
 

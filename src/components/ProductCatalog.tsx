@@ -275,33 +275,36 @@ export function ProductCatalog({
         </div>
 
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div
-            className="flex flex-wrap gap-2"
-            role="tablist"
-            aria-label="Filter produk berdasarkan kategori"
-          >
-            {tabs.map((tab) => {
-              const active = activeCategory === tab.id;
-              return (
-                <a
-                  key={tab.id}
-                  href={tab.id === 'All' ? sectionHref('shop') : categoryPath(tab.id)}
-                  role="tab"
-                  aria-selected={active}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    onCategoryChange(tab.id);
-                  }}
-                  className={`whitespace-nowrap shrink-0 rounded-none border px-4 py-2 text-[13px] transition-all duration-200 ${
-                    active
-                      ? 'border-ink bg-ink text-on-ink'
-                      : 'border-line bg-card text-ink/80 hover:border-ink hover:text-ink'
-                  }`}
-                >
+          <div className="flex w-full flex-wrap items-center gap-3 md:w-auto">
+            <label htmlFor="shopCategorySelect" className="sr-only">
+              Kategori produk
+            </label>
+            <select
+              id="shopCategorySelect"
+              value={activeCategory}
+              onChange={(e) => onCategoryChange(e.target.value as CategoryFilter)}
+              className="field-control w-full cursor-pointer sm:w-auto"
+            >
+              {tabs.map((tab) => (
+                <option key={tab.id} value={tab.id}>
                   {tab.label}
-                </a>
-              );
-            })}
+                </option>
+              ))}
+            </select>
+            <label htmlFor="shopSortSelect" className="sr-only">
+              Urutkan produk
+            </label>
+            <select
+              id="shopSortSelect"
+              value={sortMode}
+              onChange={(e) => setSortMode(e.target.value as SortMode)}
+              className="field-control w-full cursor-pointer sm:w-auto"
+            >
+              <option value="featured">Urutkan: Unggulan</option>
+              <option value="price-asc">Harga: Terendah</option>
+              <option value="price-desc">Harga: Tertinggi</option>
+              <option value="newest">Terbaru</option>
+            </select>
           </div>
 
           <div className="flex w-full flex-wrap items-center gap-3 md:w-auto">
@@ -317,20 +320,6 @@ export function ProductCatalog({
               placeholder="Cari nama produk..."
               className="field-control min-w-[12rem] w-full flex-1 md:w-auto md:flex-initial"
             />
-            <label htmlFor="shopSortSelect" className="sr-only">
-              Urutkan produk
-            </label>
-            <select
-              id="shopSortSelect"
-              value={sortMode}
-              onChange={(e) => setSortMode(e.target.value as SortMode)}
-              className="field-control w-full cursor-pointer sm:w-auto"
-            >
-              <option value="featured">Urutkan: Unggulan</option>
-              <option value="price-asc">Harga: Terendah</option>
-              <option value="price-desc">Harga: Tertinggi</option>
-              <option value="newest">Terbaru</option>
-            </select>
           </div>
         </div>
 
