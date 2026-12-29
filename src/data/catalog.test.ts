@@ -158,6 +158,16 @@ test('Poppy uses the eight explicitly mapped collage photos', () => {
   });
   assert.deepEqual(poppy.images, Object.values(poppy.variantImages));
   assert.equal(poppy.img, '/images/variants/poppy-butter-cream.jpg');
+  assert.deepEqual(poppy.swatchColors, {
+    'Butter cream': '#FEEBA8',
+    'Polka white': '#FDFDFD',
+    'Gingham pinkbrown': '#AF8B80',
+    Oat: '#E3DAC5',
+    Mahogany: '#603A46',
+    'Soft yellow (floral)': '#C5AA86',
+    'Floral blue': '#90A6C7',
+    'Polka brown': '#3F2B23',
+  });
   assert.deepEqual(poppy.sizes, ['One Size']);
   assert.equal(poppy.variants.includes('New floral'), false);
   assert.equal(Object.keys(poppy.variantImages).includes('New floral'), false);
