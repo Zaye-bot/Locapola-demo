@@ -55,7 +55,7 @@ export function Footer({
         aria-hidden="true"
         className="pointer-events-none absolute -inset-y-12 inset-x-0 z-0 opacity-30 will-change-transform"
         style={{
-          backgroundImage: "url('/images/locapola-campaign.jpg')",
+          backgroundImage: "url('/images/locapola-footer.png')",
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}
