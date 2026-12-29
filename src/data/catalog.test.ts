@@ -21,7 +21,7 @@ const item: CartItem = {
   id: 'viola-top',
   name: 'Viola Top',
   price: 179000,
-  img: '/images/violatopdenim.png',
+  img: '/images/variants/viola-plaid-brown.png',
   size: 'S/M',
   variant: 'Plaid Brown',
   qty: 1,
@@ -111,7 +111,11 @@ test('detail images follow explicit color mappings without guessing', () => {
 
   const viola = PRODUCTS.find((product) => product.id === 'viola-top');
   assert.ok(viola);
-  assert.equal(getProductDetailImage(viola, 'Plaid Brown'), '');
+  assert.equal(viola.img, '/images/variants/viola-plaid-brown.png');
+  assert.equal(
+    getProductDetailImage(viola, 'Plaid Brown'),
+    '/images/variants/viola-plaid-brown.png'
+  );
 });
 
 test('catalog mapper uses variant relations and never filename or index fallback', () => {

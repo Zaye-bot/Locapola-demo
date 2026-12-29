@@ -167,13 +167,15 @@ export const PRODUCTS: Product[] = [
     featured: true,
     newArrival: true,
     images: [
+      '/images/variants/viola-plaid-brown.png',
       '/images/violatopdenim.png',
       '/images/violatopbluestripe.png',
       '/images/violatopivory.png',
     ],
-    img: '/images/violatopdenim.png',
+    img: '/images/variants/viola-plaid-brown.png',
     imgBack: '',
     variantImages: {
+      'Plaid Brown': '/images/variants/viola-plaid-brown.png',
       Denim: '/images/violatopdenim.png',
       'Blue Stripe': '/images/violatopbluestripe.png',
       Ivory: '/images/violatopivory.png',
