@@ -1,23 +1,23 @@
 # LOCAPOLA — Contemporary Women's Fashion
 
-Website e-commerce untuk brand fashion wanita LOCAPOLA. Menampilkan katalog produk, detail produk dengan pilihan warna dan ukuran, tas belanja, checkout demo, login pengguna, dan panel admin untuk pengelolaan toko.
+Website e-commerce brand fashion wanita LOCAPOLA. Menampilkan katalog produk, detail produk dengan pilihan warna dan ukuran, tas belanja, checkout demo, login pengguna, dan panel admin untuk pengelolaan toko.
 
 ## Latar Belakang
 
-LOCAPOLA adalah brand fashion wanita kontemporer yang menjual blus, atasan, outerwear, dan celana. Sebelumnya, penjualan dilakukan melalui marketplace (Shopee, TikTok Shop) dan media sosial. Hal ini menimbulkan beberapa masalah:
+LOCAPOLA adalah brand fashion wanita kontemporer yang menjual blus, atasan, outerwear, dan celana. Sebelumnya penjualan dilakukan lewat marketplace (Shopee, TikTok Shop) dan media sosial. Dari sana muncul tiga masalah utama.
 
 ### 1. Produksi
-Miskomunikasi dengan pihak konveksi terkait produksi baju, baik salah ukuran maupun salah cutting. Tidak ada sistem terpusat untuk mencatat spesifikasi ukuran dan pengukuran per produk.
+Miskomunikasi dengan pihak konveksi soal produksi baju, baik salah ukuran maupun salah cutting. Tidak ada sistem terpusat untuk mencatat spesifikasi ukuran dan pengukuran per produk.
 
 ### 2. Biaya Admin Marketplace
-Biaya admin marketplace terus meningkat setiap tahun. Hal ini berpengaruh pada harga jual yang harus dinaikkan mengikuti kenaikan admin.
+Biaya admin marketplace naik setiap tahun. Harga jual harus ikut naik mengikuti kenaikan admin.
 
 ### 3. Social Media
-Kurangnya interaksi terhadap followers dan belum terlalu aktif posting konten. Pelanggan kesulitan menemukan informasi produk secara lengkap di satu tempat.
+Interaksi dengan followers masih kurang dan posting konten belum terlalu aktif. Pelanggan kesulitan menemukan informasi produk lengkap di satu tempat.
 
 ## Solusi
 
-Website ini dibangun sebagai solusi untuk mengatasi ketiga masalah di atas:
+Website ini dibangun untuk mengatasi ketiga masalah di atas.
 
 ### 1. Sistem Katalog Terpusat
 - Spesifikasi ukuran dan pengukuran per produk tersimpan di database

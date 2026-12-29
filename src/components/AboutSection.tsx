@@ -8,8 +8,7 @@ export function AboutSection() {
               Tentang LOCAPOLA
             </p>
             <p className="max-w-[42ch] text-sm leading-[1.65] text-muted">
-              Berawal dari kebutuhan akan busana wanita yang ringan dan berkarakter,
-              LOCAPOLA merancang siluet untuk rutinitas sehari-hari.
+              LOCAPOLA merancang busana wanita untuk dipakai sehari-hari.
             </p>
           </div>
 
