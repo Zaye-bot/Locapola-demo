@@ -65,7 +65,7 @@ export function StockPage({ actor }: { actor: AdminUser }) {
         actor
       );
       setFeedback({
-        success: `Tercatat: ${movement.productName} (${movement.variantLabel}) ${formatDelta(movement.delta)} · ${movement.beforeStock} → ${movement.afterStock}`,
+        success: `Tercatat di DEMO: ${movement.productName} (${movement.variantLabel}) ${formatDelta(movement.delta)} · ${movement.beforeStock} → ${movement.afterStock}`,
       });
       setSelectedVariantId(null);
       setDelta('1');

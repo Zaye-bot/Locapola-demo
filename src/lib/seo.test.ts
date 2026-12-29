@@ -89,3 +89,10 @@ test('site origin configuration rejects paths and non-http schemes', () => {
   assert.equal(normalizeSiteOrigin('https://shop.example/store'), null);
   assert.equal(normalizeSiteOrigin('javascript:alert(1)'), null);
 });
+
+test('metadata URLs reject executable and non-http schemes', () => {
+  assert.equal(absoluteUrl(origin, 'javascript:alert(1)'), null);
+  assert.equal(absoluteUrl(origin, 'data:text/html,<script>alert(1)</script>'), null);
+  assert.equal(absoluteUrl(origin, '/produk/viola-top'), 'https://shop.example/produk/viola-top');
+  assert.equal(absoluteUrl(origin, 'https://cdn.example/product.jpg'), 'https://cdn.example/product.jpg');
+});

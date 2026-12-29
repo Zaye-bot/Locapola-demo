@@ -32,7 +32,7 @@ export function ShippingPage({ actor }: { actor: AdminUser }) {
     setBusy(true);
     try {
       await service.updateShippingStatus(order.id, shippingStatus, tracking, actor);
-        setFeedback({ success: `${order.orderNumber}: status ${SHIPPING_STATUS_LABELS[shippingStatus]} berhasil dicatat.` });
+        setFeedback({ success: `${order.orderNumber}: status ${SHIPPING_STATUS_LABELS[shippingStatus]} dicatat pada data DEMO.` });
       setSelectedId(null);
       setTracking('');
       reload();

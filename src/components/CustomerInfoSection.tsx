@@ -1,30 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Star } from 'lucide-react';
-import { supabase } from '../lib/supabase';
 import type { InfoModalKey } from '../data/catalog';
+import {
+  loadLocalComments,
+  subscribeToLocalComments,
+  type LocalOrderComment,
+} from '../lib/orderComments';
 
 type InfoContent = Record<InfoModalKey, { title: string; paragraphs: string[] }>;
-
-type CommentItem = {
-  id: string;
-  name: string;
-  message: string;
-  rating: number;
-  createdAt: string;
-};
-
-const COMMENTS_KEY = 'locapola_order_comments_v1';
-
-function loadComments(): CommentItem[] {
-  try {
-    const raw = window.localStorage.getItem(COMMENTS_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as CommentItem[]) : [];
-  } catch {
-    return [];
-  }
-}
 
 const INFORMATION_CARDS: Array<{
   key: InfoModalKey;
@@ -54,42 +37,14 @@ const INFORMATION_CARDS: Array<{
 ];
 
 export function CustomerInfoSection({ infoContent }: { infoContent?: InfoContent }) {
-  const [comments, setComments] = useState<CommentItem[]>(() => loadComments());
+  const [comments, setComments] = useState<LocalOrderComment[]>(() => loadLocalComments());
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(COMMENTS_KEY, JSON.stringify(comments));
-    } catch {
-      // ignore
-    }
-  }, [comments]);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      if (!supabase) return;
-      const { data, error } = await supabase
-        .from('order_comments')
-        .select('id, customer_name, message, rating, created_at')
-        .eq('is_published', true)
-        .order('created_at', { ascending: false })
-        .limit(11);
-      if (cancelled || error || !data) return;
-      const mapped = data.map((row: Record<string, unknown>) => ({
-        id: String(row.id),
-        name: String(row.customer_name || 'Pelanggan'),
-        message: String(row.message || ''),
-        rating: Number(row.rating || 5),
-        createdAt: String(row.created_at || new Date().toISOString()),
-      }));
-      if (mapped.length > 0) setComments(mapped);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  useEffect(() => subscribeToLocalComments(() => {
+    setComments(loadLocalComments());
+    setActiveIndex(0);
+  }), []);
 
   useEffect(() => {
     if (comments.length <= 1) return;
@@ -143,17 +98,17 @@ export function CustomerInfoSection({ infoContent }: { infoContent?: InfoContent
             <div>
               <p className="text-[11px] font-medium tracking-[0.12em] text-muted">Cerita komunitas</p>
               <h2 className="font-editorial mt-3 text-[2.375rem] font-semibold leading-[1.04] tracking-[-0.02em] text-ink sm:text-[3.125rem]">
-                Cerita dari pelanggan
+                Pratinjau cerita pelanggan
               </h2>
             </div>
             <span className="max-w-[34ch] text-[13px] leading-6 text-muted">
-              Ulasan dari pelanggan yang sudah menyelesaikan pesanan.
+              Komentar lokal untuk demo. Belum dipublikasikan atau diverifikasi.
             </span>
           </div>
 
           {comments.length === 0 ? (
             <div className="rounded-none border border-line bg-card p-7 text-sm leading-6 text-muted">
-              Belum ada komentar. Jadi yang pertama setelah pesanan Anda sampai.
+              Belum ada komentar lokal. Isi formulir setelah checkout demo untuk mencoba pratinjau.
             </div>
           ) : (
             <div

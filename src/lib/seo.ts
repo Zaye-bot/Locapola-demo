@@ -63,7 +63,9 @@ export function absoluteUrl(origin: string | null, path: string): string | null 
   const normalizedOrigin = normalizeSiteOrigin(origin);
   if (!normalizedOrigin) return null;
   try {
-    return new URL(path, `${normalizedOrigin}/`).toString();
+    const url = new URL(path, `${normalizedOrigin}/`);
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+    return url.toString();
   } catch {
     return null;
   }

@@ -38,7 +38,7 @@ export function DemoBanner({ children }: { children?: ReactNode }) {
       <FlaskConical size={16} className="mt-0.5 shrink-0" />
       <div>
         <strong className="font-semibold">Mode DEMO — data tiruan, tidak tersimpan ke database.</strong>{' '}
-        {children ?? 'Sesi berada di memori saja; muat ulang halaman akan mengeluarkan Anda. Integrasi Supabase/pembayaran/pengiriman belum aktif.'}
+        {children ?? 'Data dan perubahan hanya berada di sesi contoh ini.'}
       </div>
     </div>
   );

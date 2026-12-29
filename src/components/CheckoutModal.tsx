@@ -1,8 +1,8 @@
 ﻿import { useRef, useState, type FormEvent } from 'react';
 import { Star, X } from 'lucide-react';
 import { calculateCartTotals, formatRp, type CartItem } from '../data/catalog';
-import { markOrdered } from '../lib/orders';
-import { supabase } from '../lib/supabase';
+import { saveLocalOrderComment } from '../lib/orderComments';
+import { overlayExitClasses } from '../lib/overlayClasses';
 import { useExitPresence } from '../hooks/useExitPresence';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 
@@ -41,7 +41,6 @@ export function CheckoutModal({
   const [commentText, setCommentText] = useState('');
   const [commentRating, setCommentRating] = useState(5);
   const [commentNotice, setCommentNotice] = useState<string | null>(null);
-  const [savingComment, setSavingComment] = useState(false);
   const mounted = useExitPresence(open);
   useDialogFocus(open && mounted, dialogRef, onClose);
 
@@ -52,7 +51,6 @@ export function CheckoutModal({
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const orderId = 'LCP-' + Date.now().toString().slice(-6);
-    markOrdered(email.trim());
     setReceipt({
       orderId,
       name: name.trim(),
@@ -80,55 +78,28 @@ export function CheckoutModal({
     onClose();
   };
 
-  const handleCommentSubmit = async (e: FormEvent) => {
+  const handleCommentSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!receipt) return;
-    const trimmed = commentText.trim();
-    if (!trimmed) return;
-    setSavingComment(true);
-    setCommentNotice(null);
-    const name = receipt.name.trim() || 'Pelanggan';
-    const payload = {
-      customer_name: name,
-      customer_email: receipt.email.trim() || null,
-      message: trimmed,
+    if (!receipt || !commentText.trim()) return;
+    const saved = saveLocalOrderComment({
+      name: receipt.name.trim() || 'Pelanggan',
+      message: commentText,
       rating: commentRating,
-      is_published: true,
-    };
-
-    let saved = false;
-    if (supabase) {
-      const { error } = await supabase.from('order_comments').insert(payload);
-      if (!error) saved = true;
+    });
+    if (!saved) {
+      setCommentNotice('Komentar lokal tidak dapat disimpan. Periksa penyimpanan browser.');
+      return;
     }
-
-    try {
-      const raw = window.localStorage.getItem('locapola_order_comments_v1');
-      const list = raw ? (JSON.parse(raw) as unknown[]) : [];
-      const item = {
-        id: 'local-' + Date.now(),
-        name,
-        message: trimmed,
-        rating: commentRating,
-        createdAt: new Date().toISOString(),
-      };
-      const next = [item, ...list].slice(0, 11);
-      window.localStorage.setItem('locapola_order_comments_v1', JSON.stringify(next));
-    } catch {
-      // ignore
-    }
-
-    setCommentNotice(saved ? 'Terima kasih, komentar Anda sudah tampil.' : 'Komentar disimpan.');
+    setCommentNotice('Tersimpan di perangkat ini. Belum dipublikasikan.');
     setCommentText('');
     setCommentRating(5);
-    setSavingComment(false);
   };
 
   return (
     <div
       aria-hidden={!open}
       inert={!open}
-      className={`motion-backdrop fixed inset-0 z-50 flex items-center justify-center bg-graphite/48 p-4 backdrop-blur-md ${open ? '' : 'motion-exit pointer-events-none'}`}
+      className={`motion-backdrop fixed inset-0 z-50 flex items-center justify-center bg-graphite/48 p-4 backdrop-blur-md ${overlayExitClasses(open)}`}
       role="dialog"
       aria-modal="true"
       aria-label="Checkout LOCAPOLA"
@@ -186,9 +157,9 @@ export function CheckoutModal({
               konfirmasi WhatsApp otomatis.
             </p>
             <div className="mb-6 rounded-xl border border-line bg-background p-5">
-              <p className="text-sm font-semibold text-ink">Tulis ulasan Anda</p>
+              <p className="text-sm font-semibold text-ink">Tulis pratinjau ulasan</p>
               <p className="mt-1 text-xs text-muted">
-                Bagikan pengalaman belanja Anda setelah pesanan ini.
+                Ulasan ini hanya disimpan di perangkat ini untuk demo.
               </p>
               <form onSubmit={handleCommentSubmit} className="mt-4 space-y-3">
                 <div className="flex items-center gap-1.5" aria-label={`Rating ${commentRating} dari 5`}>
@@ -209,16 +180,17 @@ export function CheckoutModal({
                   value={commentText}
                   onChange={(e) => setCommentText(e.target.value)}
                   rows={3}
+                  maxLength={1000}
                   placeholder="Contoh: Bahannya nyaman, ukuran pas, pengiriman rapi."
                   className="w-full rounded-xl border border-line bg-card px-4 py-3 text-sm text-foreground outline-none placeholder:text-muted/80 focus:border-ink"
                 />
                 {commentNotice && <p className="text-xs text-muted">{commentNotice}</p>}
                 <button
                   type="submit"
-                  disabled={savingComment || !commentText.trim()}
+                  disabled={!commentText.trim()}
                   className="button-primary min-h-10 px-5 text-sm disabled:opacity-50"
                 >
-                  {savingComment ? 'Menyimpan...' : 'Kirim ulasan'}
+                  Simpan pratinjau lokal
                 </button>
               </form>
             </div>
@@ -253,6 +225,7 @@ export function CheckoutModal({
                     id="coName"
                     type="text"
                     required
+                    maxLength={80}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Nama lengkap penerima"

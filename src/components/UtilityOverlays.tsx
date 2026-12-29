@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { INFO_CONTENT, LOOKBOOK_ITEMS, type InfoModalKey, type LookbookItem } from '../data/catalog';
 import { useExitPresence } from '../hooks/useExitPresence';
 import { useDialogFocus } from '../hooks/useDialogFocus';
+import { overlayExitClasses } from '../lib/overlayClasses';
 
 type InfoContent = typeof INFO_CONTENT;
 
@@ -24,7 +25,7 @@ export function InfoModal({ infoKey, contentMap, onClose }: InfoModalProps) {
     <div
       aria-hidden={!infoKey}
       inert={!infoKey}
-      className={`motion-backdrop fixed inset-0 z-50 flex items-center justify-center bg-graphite/48 p-4 backdrop-blur-md ${infoKey ? '' : 'motion-exit pointer-events-none'}`}
+      className={`motion-backdrop fixed inset-0 z-50 flex items-center justify-center bg-graphite/48 p-4 backdrop-blur-md ${overlayExitClasses(infoKey !== null)}`}
       role="dialog"
       aria-modal="true"
       aria-label={content.title}
@@ -82,7 +83,7 @@ export function Lightbox({ index, items, onClose, onChangeIndex }: LightboxProps
       inert={index === null}
       ref={dialogRef}
       tabIndex={-1}
-      className={`motion-backdrop fixed inset-0 z-50 flex items-center justify-center bg-graphite/94 p-6 text-chalk ${index === null} ? 'motion-exit pointer-events-none' : ''}`}
+      className={`motion-backdrop fixed inset-0 z-50 flex items-center justify-center bg-graphite/94 p-6 text-chalk ${overlayExitClasses(index !== null)}`}
       role="dialog"
       aria-modal="true"
       aria-label={item.cap}
