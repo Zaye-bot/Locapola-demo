@@ -131,6 +131,38 @@ test('detail images follow explicit color mappings without guessing', () => {
   );
 });
 
+test('Poppy uses the eight explicitly mapped collage photos', () => {
+  const poppy = PRODUCTS.find((product) => product.id === 'poppy-smock-top');
+  assert.ok(poppy);
+  assert.ok(poppy.variantImages);
+
+  assert.deepEqual(poppy.variants, [
+    'Butter cream',
+    'Polka white',
+    'Gingham pinkbrown',
+    'Oat',
+    'Mahogany',
+    'Soft yellow (floral)',
+    'Floral blue',
+    'Polka brown',
+  ]);
+  assert.deepEqual(poppy.variantImages, {
+    'Butter cream': '/images/variants/poppy-butter-cream.jpg',
+    'Polka white': '/images/variants/poppy-polka-white.jpg',
+    'Gingham pinkbrown': '/images/variants/poppy-gingham-pinkbrown.jpg',
+    Oat: '/images/variants/poppy-oat.jpg',
+    Mahogany: '/images/variants/poppy-mahogany.jpg',
+    'Soft yellow (floral)': '/images/variants/poppy-soft-yellow-floral.jpg',
+    'Floral blue': '/images/variants/poppy-floral-blue.jpg',
+    'Polka brown': '/images/variants/poppy-polka-brown.jpg',
+  });
+  assert.deepEqual(poppy.images, Object.values(poppy.variantImages));
+  assert.equal(poppy.img, '/images/variants/poppy-butter-cream.jpg');
+  assert.deepEqual(poppy.sizes, ['One Size']);
+  assert.equal(poppy.variants.includes('New floral'), false);
+  assert.equal(Object.keys(poppy.variantImages).includes('New floral'), false);
+});
+
 test('catalog mapper uses variant relations and never filename or index fallback', () => {
   const variants = [
     { id: 'variant-ivory', color_name: 'Ivory' },
