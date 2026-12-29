@@ -22,8 +22,8 @@
   --color-ash: #77736C;
   --color-graphite: #292723;
 
-  --font-serif: "Cormorant Garamond", Georgia, serif;
-  --font-sans: "Onest", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-sans: "Archivo", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 :root {
@@ -95,12 +95,8 @@
     background-color: var(--locapola-background);
     color: var(--locapola-foreground);
     transition: background-color 240ms ease, color 240ms ease;
-    font-family: "Onest", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: "Archivo", -apple-system, BlinkMacSystemFont, sans-serif;
     line-height: 1.5;
-    background-image:
-      radial-gradient(1200px 600px at 10% -10%, color-mix(in srgb, var(--locapola-accent) 10%, transparent), transparent 60%),
-      radial-gradient(900px 500px at 90% 10%, color-mix(in srgb, var(--locapola-surface-2) 55%, transparent), transparent 65%);
-    background-attachment: fixed;
   }
 
   button {
@@ -111,7 +107,7 @@
   [type="submit"],
   .button-primary,
   .button-secondary {
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: "Archivo", -apple-system, BlinkMacSystemFont, sans-serif;
     font-weight: 400;
   }
   input,
@@ -188,8 +184,7 @@
   transition: transform var(--motion-standard) var(--motion-ease), box-shadow var(--motion-standard) var(--motion-ease);
 }
 .motion-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--locapola-shadow-card-hover);
+  transform: none;
 }
 .motion-spring {
   transition-timing-function: var(--motion-spring);
@@ -287,7 +282,7 @@
 }
 
 .brand-wordmark {
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: "Newsreader", Georgia, serif;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -383,7 +378,7 @@
 }
 
 .font-editorial {
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: "Newsreader", Georgia, serif;
 }
 
 .tabular-price {
@@ -449,7 +444,7 @@
   justify-content: center;
   gap: 0.5rem;
   border: 1px solid transparent;
-  border-radius: 9999px;
+  border-radius: 0.25rem;
   padding: 0.625rem 1.5rem;
   font-size: 0.8125rem;
   font-weight: 500;

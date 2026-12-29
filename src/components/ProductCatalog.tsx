@@ -55,9 +55,8 @@ function FlashSaleBadge({ endsAt }: { endsAt: string }) {
   const remaining = new Date(endsAt).getTime() - now;
   if (remaining <= 0) return null;
   return (
-    <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-pink-500 to-orange-400 px-2.5 py-1 text-[10.5px] font-medium text-white shadow-sm">
-      <span aria-hidden="true">⚡</span>
-      Flash sale
+    <span className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-none bg-ink px-2.5 py-1 text-[10.5px] font-medium text-on-ink">
+      <span>Promo</span>
       <span className="tabular-nums">{formatCountdown(remaining)}</span>
     </span>
   );
@@ -89,7 +88,7 @@ function ProductCard({
       : product.sizes[0] || product.category;
 
   return (
-    <article className="motion-card group flex flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-[0_4px_12px_rgba(41,39,35,0.07)] hover:shadow-[0_12px_28px_rgba(41,39,35,0.12)]">
+    <article className="motion-card group flex flex-col overflow-hidden border border-line bg-card">
       <div className="relative aspect-[4/5] overflow-hidden bg-surface">
         <button
           type="button"
@@ -127,7 +126,7 @@ function ProductCard({
           onClick={() => onToggleWishlist(product.id)}
           aria-label={wishlisted ? 'Hapus dari wishlist' : 'Simpan ke wishlist'}
           aria-pressed={wishlisted}
-          className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-card/90 text-ink shadow-sm transition-colors hover:bg-card"
+          className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-none bg-card/90 text-ink transition-colors hover:bg-card"
         >
           <Heart
             className="h-4 w-4"
@@ -172,7 +171,7 @@ function ProductCard({
         <button
           type="button"
           onClick={() => onQuickAdd(product)}
-          className="motion-button mt-2.5 w-full rounded-lg border border-ink bg-card px-3 py-2 text-sm text-ink transition-colors hover:bg-ink hover:text-on-ink"
+          className="motion-button mt-2.5 w-full rounded-none border border-ink bg-card px-3 py-2 text-sm text-ink transition-colors hover:bg-ink hover:text-on-ink"
         >
           Pesan
         </button>
@@ -256,8 +255,8 @@ export function ProductCatalog({
             Belanja
           </h2>
           <p className="max-w-[38ch] text-[15px] leading-[1.55] text-ink/72">
-            {products.length} koleksi resmi LOCAPOLA. Pilih produk untuk melihat
-            ukuran, warna, dan detail lengkapnya.
+            {products.length} produk LOCAPOLA. Pilih produk untuk melihat warna,
+            ukuran, dan detail yang tersedia.
           </p>
         </div>
 
@@ -276,7 +275,7 @@ export function ProductCatalog({
                   role="tab"
                   aria-selected={active}
                   onClick={() => onCategoryChange(tab.id)}
-                  className={`whitespace-nowrap shrink-0 rounded-full border px-4 py-2 text-[13px] transition-all duration-200 ${
+                  className={`whitespace-nowrap shrink-0 rounded-none border px-4 py-2 text-[13px] transition-all duration-200 ${
                     active
                       ? 'border-ink bg-ink text-on-ink'
                       : 'border-line bg-card text-ink/80 hover:border-ink hover:text-ink'
@@ -318,7 +317,7 @@ export function ProductCatalog({
           </div>
         </div>
 
-        <div className="motion-stagger grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 lg:gap-5">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 lg:gap-5">
           {filteredProducts.length === 0 ? (
             <div className="col-span-full border border-line bg-card px-6 py-16 text-center">
               <h3 className="font-editorial mb-2 text-[1.75rem] text-ink">
@@ -334,7 +333,7 @@ export function ProductCatalog({
                   onSearchChange('');
                   onCategoryChange('All');
                 }}
-                className="rounded-full bg-ink px-7 py-3 text-[13px] font-medium text-on-ink transition-colors hover:bg-ink-deep"
+                className="rounded-none bg-ink px-7 py-3 text-[13px] font-medium text-on-ink transition-colors hover:bg-ink-deep"
               >
                 Tampilkan Semua Produk
               </button>

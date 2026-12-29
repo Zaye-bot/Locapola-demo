@@ -115,7 +115,7 @@ export function CustomerInfoSection({ infoContent }: { infoContent?: InfoContent
         <div className="shell-container px-5 py-20 sm:px-8">
           <div className="mb-10">
             <h2 className="font-editorial text-[2.375rem] font-semibold leading-[1.04] tracking-[-0.02em] text-ink sm:text-[3.125rem]">
-              INFORMASI PELANGGAN.
+              Informasi pelanggan
             </h2>
           </div>
 
@@ -126,7 +126,7 @@ export function CustomerInfoSection({ infoContent }: { infoContent?: InfoContent
               return (
                 <div
                   key={key}
-                  className="flex flex-col gap-3.5 rounded-[1.25rem] border border-line bg-card p-6 transition-colors duration-200 hover:border-ink hover:bg-surface/45"
+                  className="flex flex-col gap-3.5 rounded-none border border-line bg-card p-6 transition-colors duration-200 hover:border-ink hover:bg-surface/45"
                 >
                   <h3 className="text-sm font-bold tracking-[0.04em] text-ink">{title}</h3>
                   <p className="line-clamp-4 text-sm leading-[1.55] text-foreground/70" title={desc}>{desc}</p>
@@ -141,9 +141,9 @@ export function CustomerInfoSection({ infoContent }: { infoContent?: InfoContent
         <div className="shell-container px-5 py-20 sm:px-8">
           <div className="mb-10 flex flex-col justify-between gap-3.5 md:flex-row md:items-end">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">CERITA KOMUNITAS</p>
+              <p className="text-[11px] font-medium tracking-[0.12em] text-muted">Cerita komunitas</p>
               <h2 className="font-editorial mt-3 text-[2.375rem] font-semibold leading-[1.04] tracking-[-0.02em] text-ink sm:text-[3.125rem]">
-                Dipakai Dengan Percaya Diri.
+                Cerita dari pelanggan
               </h2>
             </div>
             <span className="max-w-[34ch] text-[13px] leading-6 text-muted">
@@ -152,7 +152,7 @@ export function CustomerInfoSection({ infoContent }: { infoContent?: InfoContent
           </div>
 
           {comments.length === 0 ? (
-            <div className="rounded-[1.25rem] border border-line bg-card p-7 text-sm leading-6 text-muted">
+            <div className="rounded-none border border-line bg-card p-7 text-sm leading-6 text-muted">
               Belum ada komentar. Jadi yang pertama setelah pesanan Anda sampai.
             </div>
           ) : (
@@ -164,7 +164,7 @@ export function CustomerInfoSection({ infoContent }: { infoContent?: InfoContent
               {comments.map((comment) => (
                 <article
                   key={comment.id}
-                  className="flex w-[85%] shrink-0 flex-col rounded-[1.25rem] border border-line bg-card p-6 sm:w-[48%] lg:w-[32%]"
+                  className="flex w-[85%] shrink-0 flex-col rounded-none border border-line bg-card p-6 sm:w-[48%] lg:w-[32%]"
                   style={{ scrollSnapAlign: 'start' }}
                 >
                   <div className="flex items-center gap-1 text-[#A84540]" aria-label={`Rating ${comment.rating} dari 5`}>

@@ -8,7 +8,7 @@ interface CampaignBannerProps {
 export function CampaignBanner({ onExplore }: CampaignBannerProps) {
   return (
     <section className="bg-background px-5 py-16 sm:px-8">
-      <div className="shell-container relative flex min-h-[28rem] items-end overflow-hidden rounded-[2rem] bg-graphite p-8 text-chalk md:min-h-[36rem] md:p-16">
+      <div className="shell-container relative flex min-h-[28rem] items-end overflow-hidden rounded-none bg-graphite p-8 text-chalk md:min-h-[36rem] md:p-16">
         <img
           src={BRAND_ASSETS.campaign}
           alt="Editorial gaya kasual LOCAPOLA"
@@ -18,34 +18,22 @@ export function CampaignBanner({ onExplore }: CampaignBannerProps) {
             e.currentTarget.style.display = 'none';
           }}
         />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-graphite/88 via-graphite/64 to-graphite/25"
-        />
+        <div aria-hidden="true" className="absolute inset-0 bg-graphite/70" />
         <div className="relative z-10 flex max-w-[36rem] flex-col gap-5">
-          <h2
-            className="font-editorial text-[2.375rem] font-semibold leading-[1.02] tracking-[-0.02em] sm:text-[3.375rem]"
-            style={{ textWrap: 'balance' }}
-          >
-            TAMPILAN FAVORIT BERIKUTNYA.
+          <h2 className="font-editorial text-[2.375rem] font-medium leading-[1.04] tracking-[-0.02em] sm:text-[3.375rem]">
+            Lihat koleksi LOCAPOLA.
           </h2>
           <p className="text-base leading-[1.55] text-chalk/90">
-            Busana yang nyaman menemani aktivitas dari urusan pagi hingga santai sore tanpa perlu
-            banyak berpikir.
+            Jelajahi siluet, warna, dan ukuran yang tersedia di katalog.
           </p>
           <div>
             <button
               type="button"
               onClick={onExplore}
-              className="group inline-flex items-center gap-3 rounded-full bg-chalk py-1.5 pl-6 pr-1.5 text-[13px] font-medium tracking-[0.02em] text-graphite transition-all duration-200 hover:scale-[1.02] hover:bg-pumice"
+              className="group inline-flex items-center gap-2 rounded-none border border-chalk/60 px-5 py-2.5 text-[13px] font-medium text-chalk transition-colors hover:bg-chalk hover:text-graphite"
             >
-              <span>JELAJAHI KOLEKSI</span>
-              <span className="grid h-9 w-9 place-items-center rounded-full bg-graphite text-chalk">
-                <ArrowRight
-                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
-                  strokeWidth={2}
-                />
-              </span>
+              <span>Lihat koleksi</span>
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={1.5} />
             </button>
           </div>
         </div>

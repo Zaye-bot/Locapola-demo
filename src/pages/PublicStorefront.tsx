@@ -348,7 +348,7 @@ export default function PublicStorefront() {
       />
 
       <main id="main">
-        <Hero />
+        <Hero onExplore={() => scrollToSection('shop')} />
 
         <AboutSection />
 
