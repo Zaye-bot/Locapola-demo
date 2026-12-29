@@ -1,11 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { BRAND_ASSETS } from '../data/catalog';
 
-interface HeroProps {
-  onExplore: () => void;
-}
-
-export function Hero({ onExplore }: HeroProps) {
+export function Hero() {
   const imgRef = useRef<HTMLImageElement | null>(null);
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -37,19 +33,50 @@ export function Hero({ onExplore }: HeroProps) {
           />
         </div>
 
-        <div className="flex flex-col items-start justify-center gap-8 bg-background px-6 py-12 text-left sm:px-10 sm:py-14 lg:px-12 lg:py-10 xl:px-16">
-          <p className="text-[11px] font-medium tracking-[0.12em] text-muted">
-            Koleksi LOCAPOLA
-          </p>
-          <h1 className="font-editorial max-w-[12ch] text-[2.75rem] font-medium leading-[1.02] tracking-[-0.025em] text-foreground sm:text-[3.5rem] xl:text-[4rem]">
-            Let everyday bloom
+        <div className="flex flex-col items-center justify-between gap-6 bg-background px-6 py-9 text-center sm:px-10 sm:py-10 lg:gap-5 lg:px-12 lg:py-8">
+          <img
+            src={BRAND_ASSETS.logo}
+            alt="Monogram LOCAPOLA"
+            referrerPolicy="no-referrer"
+            className="brand-mark mx-auto block h-12 w-12 object-contain"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+            }}
+          />
+
+          <h1
+            className="font-editorial mx-auto max-w-[14ch] text-[2.25rem] font-medium uppercase leading-[0.96] tracking-[0.02em] text-foreground sm:text-[2.75rem] xl:text-[3.1rem]"
+            style={{ textWrap: 'balance' }}
+          >
+            LET
+            <br />
+            EVERYDAY
+            <br />
+            BLOOM
           </h1>
-          <p className="max-w-[32ch] text-sm leading-[1.65] text-muted sm:text-base">
-            Jelajahi siluet, warna, dan ukuran yang tersedia di katalog.
-          </p>
-          <button type="button" onClick={onExplore} className="button-primary self-start">
-            Lihat koleksi
-          </button>
+
+          <div
+            className="mx-auto grid w-full max-w-[21rem] grid-cols-2 gap-[5px]"
+            aria-label="Cuplikan koleksi editorial LOCAPOLA"
+          >
+            {BRAND_ASSETS.heroCollage.map((tile, idx) => (
+              <div key={idx} className="aspect-square overflow-hidden bg-surface">
+                <img
+                  src={tile.src}
+                  alt={tile.alt}
+                  referrerPolicy="no-referrer"
+                  className="block h-full w-full object-cover object-[center_12%] transition-transform duration-500 hover:scale-105"
+                  onError={(e) => {
+                    e.currentTarget.style.opacity = '0';
+                  }}
+                />
+              </div>
+            ))}
+          </div>
+
+          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/85">
+            LOCAPOLA — KOLEKSI SEHARI-HARI
+          </div>
         </div>
       </div>
     </section>
