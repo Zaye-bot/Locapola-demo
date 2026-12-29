@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  PRODUCTS,
   SOCIAL_LINKS,
   WHATSAPP_CONTACT,
   calculateCartTotals,
@@ -16,6 +17,26 @@ const item: CartItem = {
   variant: 'Plaid Brown',
   qty: 1,
 };
+
+test('catalog contains all 12 products with the owner pricelist prices', () => {
+  const prices = Object.fromEntries(PRODUCTS.map((product) => [product.id, product.price]));
+
+  assert.equal(PRODUCTS.length, 12);
+  assert.deepEqual(prices, {
+    'viola-top': 179000,
+    'aster-blouse': 150000,
+    'polka-jacket': 189000,
+    'petal-blouse': 175000,
+    'ivy-pleats-pants': 199000,
+    'mariposa-oneset': 395000,
+    'leody-oneset': 399000,
+    'kenanga-tunik': 285000,
+    'poppy-smock-top': 175000,
+    'camelia-blouse': 250000,
+    'balloon-pants': 199000,
+    'dahlia-oneset': 295000,
+  });
+});
 
 test('calculateCartTotals applies the two-item bundle discount', () => {
   const totals = calculateCartTotals([{ ...item, qty: 2 }]);
