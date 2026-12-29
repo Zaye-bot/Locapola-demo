@@ -31,7 +31,7 @@ const STATUS_LABELS: Record<SiteProduct['status'], string> = {
 };
 
 function imageVariantLabel(product: SiteProduct, image: SiteImage): string {
-  if (!image.variant_id) return 'Foto umum produk';
+  if (!image.variant_id) return 'Foto untuk semua varian';
   const variant = product.variants.find((item) => item.id === image.variant_id);
   return variant ? `${variant.colorName} · ${variant.sizeName}` : 'Varian tidak ditemukan';
 }
@@ -236,6 +236,7 @@ function ProductEditModal({
   };
 
   const removeImage = async (image: SiteImage) => {
+    if (!window.confirm('Hapus foto ini dari website?')) return;
     setFeedback({});
     setImageBusyId(image.id);
     try {
@@ -303,9 +304,9 @@ function ProductEditModal({
 
         <section className="rounded-xl border border-line p-3">
           <h3 className="text-xs font-semibold text-ink">Foto produk</h3>
-          <p className="mt-1 text-[11px] text-muted">
-            Foto langsung tersimpan saat diunggah. Format JPG, PNG, atau WebP, maksimal 5 MB. Foto utama tampil paling depan di website.
-          </p>
+                  <p className="mt-1 text-[11px] text-muted">
+                    Foto langsung tersimpan. Format JPG, PNG, atau WebP, maksimal 5 MB. Foto utama tampil paling depan di website.
+                  </p>
           {images.length === 0 && (
             <p className="mt-3 rounded-xl bg-surface/40 px-3 py-4 text-center text-xs text-muted">Belum ada foto.</p>
           )}
@@ -333,7 +334,7 @@ function ProductEditModal({
                       disabled={imageBusyId !== null || uploading}
                       onClick={() => makePrimary(image)}
                     >
-                      Jadikan utama
+                      Jadikan foto utama
                     </Button>
                   )}
                   <Button
@@ -349,13 +350,13 @@ function ProductEditModal({
             ))}
           </ul>
           <div className="mt-3">
-            <Field label="Kaitkan foto dengan varian (opsional)">
+            <Field label="Untuk warna atau ukuran apa foto ini?">
               <select
                 value={uploadVariantId}
                 onChange={(event) => setUploadVariantId(event.target.value)}
                 className={inputClass}
               >
-                <option value="">Foto umum produk</option>
+                <option value="">Foto untuk semua varian</option>
                 {product.variants.map((variant) => (
                   <option key={variant.id} value={variant.id}>
                     {variant.colorName} · {variant.sizeName}
@@ -364,11 +365,11 @@ function ProductEditModal({
               </select>
             </Field>
             <p className="mt-1 text-[11px] text-muted">
-              Pilih warna dan ukuran agar foto tampil saat varian tersebut dipilih di website.
+              Pilih warna dan ukuran jika foto hanya untuk varian tersebut.
             </p>
           </div>
           <div className="mt-3">
-            <Field label="Tambah foto">
+            <Field label="Pilih foto">
               <input
                 ref={fileRef}
                 type="file"

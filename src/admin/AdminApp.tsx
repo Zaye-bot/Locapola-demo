@@ -104,7 +104,7 @@ export default function AdminApp() {
         <Card className="py-12 text-center">
           <h1 className="font-editorial text-2xl">Halaman admin tidak ditemukan</h1>
           <p className="mt-2 text-sm text-muted">Rute tidak dikenali.</p>
-          <div className="mt-4"><button type="button" className="text-xs underline" onClick={() => navigate(ADMIN_PAGE_PATHS.dashboard)}>Kembali ke Overview</button></div>
+          <div className="mt-4"><button type="button" className="text-xs underline" onClick={() => navigate(ADMIN_PAGE_PATHS.dashboard)}>Kembali ke Beranda</button></div>
         </Card>
       );
     }
@@ -138,7 +138,13 @@ export default function AdminApp() {
   };
 
   return (
-    <AdminShell user={user} activePage={page} onNavigate={navigate} onSignOut={handleSignOut}>
+    <AdminShell
+      user={user}
+      activePage={page}
+      isDemo={session.mode === 'DEMO'}
+      onNavigate={navigate}
+      onSignOut={handleSignOut}
+    >
       {renderPage()}
     </AdminShell>
   );

@@ -1,6 +1,6 @@
 import { getAdminDataService } from '../lib/service';
 import { useAsyncData } from '../lib/useAsyncData';
-import { formatDateTime, formatDelta, formatIDR } from '../lib/format';
+import { formatDateTime, formatDelta, formatIDR, STOCK_REASON_LABELS } from '../lib/format';
 import { ORDER_STATUS_LABELS } from '../lib/orderRules';
 import { Badge, Card, DataTable, LoadingState, PageHeader, StatCard, Td, Th } from '../components/ui';
 
@@ -11,14 +11,13 @@ export function OverviewPage() {
   return (
     <div>
       <PageHeader
-        title="Overview"
-        subtitle="Ringkasan singkat toko Anda. Angka di bawah ini adalah data contoh (DEMO) untuk latihan; belum tersambung ke transaksi nyata."
+        title="Beranda"
+        subtitle="Ringkasan toko Locapola. Data di halaman ini masih berupa contoh (DEMO)."
       />
       <Card className="mb-6 border-dashed bg-surface/40">
         <p className="text-xs leading-relaxed text-muted">
-          <strong className="text-ink">Cara pakai:</strong> lihat angka di atas untuk gambaran cepat. Untuk mengubah foto atau katalog website, buka menu{' '}
-          <span className="font-medium text-ink">Gambar & Katalog Website</span>. Untuk mengubah teks website, buka{' '}
-          <span className="font-medium text-ink">Teks Website</span>.
+          <strong className="text-ink">Mulai dari menu di samping:</strong> buka <span className="font-medium text-ink">Produk &amp; Foto</span> untuk mengubah katalog atau{' '}
+          <span className="font-medium text-ink">Pesanan</span> untuk memproses pesanan.
         </p>
       </Card>
       {loading && <LoadingState />}
@@ -26,10 +25,10 @@ export function OverviewPage() {
       {data && (
         <div className="space-y-6">
           <div className="motion-stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard label="Total Omzet (contoh)" value={data.totalRevenue} formatValue={formatIDR} hint="Hanya order berstatus dibayar / refund" />
-            <StatCard label="Total Pesanan" value={data.orderCount} hint="Order contoh dalam sesi ini" />
-            <StatCard label="Perlu Tindakan" value={data.pendingOrders} hint="Menunggu pembayaran / dibayar" />
-            <StatCard label="Varian Stok Rendah" value={data.lowStockVariantCount} hint="Stok ≤ ambang batas pengaturan" />
+            <StatCard label="Total Omzet" value={data.totalRevenue} formatValue={formatIDR} hint="Pesanan yang sudah dibayar atau dikembalikan" />
+            <StatCard label="Total Pesanan" value={data.orderCount} hint="Semua pesanan contoh" />
+            <StatCard label="Perlu Diproses" value={data.pendingOrders} hint="Menunggu pembayaran atau sudah dibayar" />
+            <StatCard label="Stok Rendah" value={data.lowStockVariantCount} hint="Jumlah stok sama atau kurang dari batas" />
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
@@ -38,7 +37,7 @@ export function OverviewPage() {
               <DataTable>
                 <thead>
                   <tr>
-                    <Th>No. Order</Th>
+                    <Th>Nomor Pesanan</Th>
                     <Th>Pelanggan</Th>
                     <Th>Total</Th>
                     <Th>Status</Th>
@@ -58,13 +57,13 @@ export function OverviewPage() {
             </Card>
 
             <Card>
-              <h2 className="mb-3 font-editorial text-xl font-semibold">Pergerakan Stok Terbaru</h2>
+              <h2 className="mb-3 font-editorial text-xl font-semibold">Perubahan Stok Terbaru</h2>
               <DataTable>
                 <thead>
                   <tr>
                     <Th>Waktu</Th>
-                    <Th>Varian</Th>
-                    <Th>Delta</Th>
+                    <Th>Produk / Varian</Th>
+                    <Th>Perubahan</Th>
                     <Th>Alasan</Th>
                   </tr>
                 </thead>
@@ -77,7 +76,7 @@ export function OverviewPage() {
                         <p className="text-xs text-muted">{movement.variantLabel}</p>
                       </Td>
                       <Td className="tabular-price font-semibold">{formatDelta(movement.delta)}</Td>
-                      <Td className="text-xs">{movement.reason}</Td>
+                      <Td className="text-xs">{STOCK_REASON_LABELS[movement.reason]}</Td>
                     </tr>
                   ))}
                 </tbody>
@@ -85,29 +84,6 @@ export function OverviewPage() {
             </Card>
           </div>
 
-          <Card>
-            <h2 className="mb-3 font-editorial text-xl font-semibold">Aktivitas Audit Terbaru</h2>
-            <DataTable>
-              <thead>
-                <tr>
-                  <Th>Waktu</Th>
-                  <Th>Aksi</Th>
-                  <Th>Ringkasan</Th>
-                  <Th>Aktor</Th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.recentAudit.map((entry) => (
-                  <tr key={entry.id}>
-                    <Td className="whitespace-nowrap text-xs text-muted">{formatDateTime(entry.createdAt)}</Td>
-                    <Td className="font-mono text-xs">{entry.action}</Td>
-                    <Td>{entry.summary}</Td>
-                    <Td className="whitespace-nowrap text-xs">{entry.actorName} · {entry.actorRole}</Td>
-                  </tr>
-                ))}
-              </tbody>
-            </DataTable>
-          </Card>
         </div>
       )}
     </div>

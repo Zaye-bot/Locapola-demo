@@ -17,7 +17,7 @@ export function CustomersPage() {
     <div>
       <PageHeader
         title="Pelanggan"
-        subtitle="Direktori pelanggan tiruan DEMO. Data nyata akan dibaca dari tabel pelanggan yang terlindungi RLS setelah backend aktif."
+        subtitle="Lihat daftar pelanggan dan ringkasan belanja mereka. Data di halaman ini masih berupa contoh (DEMO)."
       />
       <Card className="mb-5">
         <input

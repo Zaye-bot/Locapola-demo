@@ -124,9 +124,9 @@ export function LoginPage({ onSignedIn }: { onSignedIn: (session: AdminSession) 
             />
             <p className="brand-wordmark text-3xl text-ink">Locapola</p>
           </div>
-          <p className="text-xs uppercase tracking-[0.22em] text-muted">Halaman Admin</p>
+          <p className="text-xs uppercase tracking-[0.22em] text-muted">Pengelolaan Toko</p>
           <h1 className="mt-2 font-editorial text-2xl font-semibold text-ink">
-            {view === 'register' ? 'Buat Akun Owner Pertama' : 'Masuk Admin'}
+            {view === 'register' ? 'Buat Akun Owner Pertama' : 'Masuk Pengelolaan Toko'}
           </h1>
 
           {!live && (
@@ -144,10 +144,10 @@ export function LoginPage({ onSignedIn }: { onSignedIn: (session: AdminSession) 
             <>
               <form onSubmit={handleSubmit} className="mt-5 space-y-4">
                   <input
-                    type="text"
+                    type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Please enter your Phone or Email"
+                    placeholder="Email akun admin"
                     autoComplete="username"
                     required
                     className={inputClass}
@@ -157,7 +157,7 @@ export function LoginPage({ onSignedIn }: { onSignedIn: (session: AdminSession) 
                       type={showPassword ? 'text' : 'password'}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Please enter your password"
+                      placeholder="Kata sandi"
                       autoComplete="current-password"
                       required
                       className={inputClass + ' pr-10'}
@@ -173,23 +173,23 @@ export function LoginPage({ onSignedIn }: { onSignedIn: (session: AdminSession) 
                   </div>
 
                   <div className="flex justify-end">
-                    <button
-                      type="button"
-                      onClick={handleForgot}
-                      disabled={submitting}
-                      className="text-xs text-muted hover:text-ink"
-                    >
-                      Forgot password?
-                    </button>
+            <button
+              type="button"
+              onClick={handleForgot}
+              disabled={submitting}
+              className="text-xs text-muted hover:text-ink"
+            >
+              Lupa kata sandi?
+            </button>
                   </div>
 
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="flex min-h-11 w-full items-center justify-center rounded-xl bg-[#f97316] px-4 text-sm font-bold uppercase tracking-wide text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+                    className="flex min-h-11 w-full items-center justify-center rounded-xl bg-ink px-4 text-sm font-semibold text-on-ink transition-opacity hover:opacity-90 disabled:opacity-60"
                   >
                     <Lock size={14} aria-hidden="true" className="mr-2" />
-                    {submitting ? 'Memeriksa…' : 'LOGIN'}
+                    {submitting ? 'Memeriksa…' : 'Masuk'}
                   </button>
                 </form>
 
@@ -203,19 +203,8 @@ export function LoginPage({ onSignedIn }: { onSignedIn: (session: AdminSession) 
                 </button>
               )}
 
-              <p className="mt-4 text-center text-xs text-muted">
-                Don&apos;t have an account?{' '}
-                <button
-                  type="button"
-                  onClick={() => { setView('register'); setError(null); setNotice(null); }}
-                  className="font-semibold text-blue-600 hover:underline"
-                >
-                  Sign up
-                </button>
-              </p>
-
               <div className="mt-5">
-                <p className="text-center text-xs text-muted">Or, login with</p>
+                <p className="text-center text-xs text-muted">Atau masuk dengan</p>
                 <div className="mt-3 flex gap-3">
                   <button
                     type="button"
@@ -335,11 +324,11 @@ export function LoginPage({ onSignedIn }: { onSignedIn: (session: AdminSession) 
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Please enter your password"
+                  placeholder="Kata sandi"
                   className={inputClass}
                 />
                 <Button type="submit" disabled={submitting} className="min-h-11 w-full">
-                  <Lock size={14} aria-hidden="true" /> {submitting ? 'Memeriksa…' : 'Masuk (DEMO)'}
+                  <Lock size={14} aria-hidden="true" /> {submitting ? 'Memeriksa…' : 'Masuk sebagai contoh'}
                 </Button>
               </form>
             </>

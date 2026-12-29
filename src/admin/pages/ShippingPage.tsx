@@ -7,6 +7,13 @@ import { ORDER_STATUS_LABELS } from '../lib/orderRules';
 import type { AdminUser, OrderRecord } from '../types/admin';
 import { Badge, Button, Card, DataTable, Field, InlineAlert, LoadingState, Modal, PageHeader, Td, Th, inputClass } from '../components/ui';
 
+const SHIPPING_STATUS_LABELS: Record<OrderRecord['shippingStatus'], string> = {
+  'Not Shipped': 'Belum Dikirim',
+  Packed: 'Dikemas',
+  Shipped: 'Dikirim',
+  Delivered: 'Terkirim',
+};
+
 export function ShippingPage({ actor }: { actor: AdminUser }) {
   const service = getAdminDataService();
   const { data, loading, error, reload } = useAsyncData(async () => ({
@@ -25,7 +32,7 @@ export function ShippingPage({ actor }: { actor: AdminUser }) {
     setBusy(true);
     try {
       await service.updateShippingStatus(order.id, shippingStatus, tracking, actor);
-      setFeedback({ success: `${order.orderNumber}: ${shippingStatus} dicatat manual (tanpa integrasi carrier)` });
+        setFeedback({ success: `${order.orderNumber}: status ${SHIPPING_STATUS_LABELS[shippingStatus]} berhasil dicatat.` });
       setSelectedId(null);
       setTracking('');
       reload();
@@ -40,7 +47,7 @@ export function ShippingPage({ actor }: { actor: AdminUser }) {
     <div>
       <PageHeader
         title="Pengiriman"
-        subtitle="Pencatatan status pengiriman manual. Belum ada integrasi provider/cek resi otomatis; nomor resi tidak dihasilkan otomatis."
+        subtitle="Lihat pesanan yang perlu dikirim dan catat status pengiriman serta nomor resi secara manual."
       />
       <InlineAlert {...feedback} />
       {loading && <LoadingState />}
@@ -50,14 +57,14 @@ export function ShippingPage({ actor }: { actor: AdminUser }) {
           <Card>
             <div className="mb-3 flex items-center gap-2">
               <Truck size={18} className="text-ink" />
-              <h2 className="font-editorial text-xl font-semibold">Status Integrasi</h2>
+              <h2 className="font-editorial text-xl font-semibold">Metode Pengiriman</h2>
             </div>
             <div className="grid gap-3 md:grid-cols-2">
               {(data?.methods ?? []).map((method) => (
                 <div key={method.id} className="rounded-xl border border-line bg-surface/40 p-3">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-sm font-medium text-ink">{method.name}</p>
-                    <Badge tone="warning">Belum Terintegrasi</Badge>
+                    <Badge tone="warning">Belum Terhubung</Badge>
                   </div>
                   <p className="mt-1 text-xs text-muted">{method.note}</p>
                 </div>
@@ -66,15 +73,15 @@ export function ShippingPage({ actor }: { actor: AdminUser }) {
           </Card>
 
           <Card>
-            <h2 className="mb-3 font-editorial text-xl font-semibold">Antrean Pengiriman Order</h2>
+            <h2 className="mb-3 font-editorial text-xl font-semibold">Pesanan yang Perlu Dikirim</h2>
             <DataTable>
               <thead>
                 <tr>
-                  <Th>Order</Th>
+                  <Th>Pesanan</Th>
                   <Th>Pelanggan / Alamat</Th>
-                  <Th>Status Order</Th>
-                  <Th>Status Kirim</Th>
-                  <Th>Resi Manual</Th>
+                  <Th>Status Pesanan</Th>
+                  <Th>Status Pengiriman</Th>
+                  <Th>Nomor Resi</Th>
                   <Th>Aksi</Th>
                 </tr>
               </thead>
@@ -88,7 +95,7 @@ export function ShippingPage({ actor }: { actor: AdminUser }) {
                       <p className="text-[11px] text-subtle">{formatDateTime(order.createdAt)}</p>
                     </Td>
                     <Td className="text-xs">{ORDER_STATUS_LABELS[order.status]}</Td>
-                    <Td><Badge>{order.shippingStatus}</Badge></Td>
+                    <Td><Badge>{SHIPPING_STATUS_LABELS[order.shippingStatus]}</Badge></Td>
                     <Td className="font-mono text-xs text-muted">{order.trackingNumber || '-'}</Td>
                     <Td>
                       <Button
@@ -101,7 +108,7 @@ export function ShippingPage({ actor }: { actor: AdminUser }) {
                           setSelectedId(order.id);
                         }}
                       >
-                        Catat Kirim
+                        Catat Pengiriman
                       </Button>
                     </Td>
                   </tr>
@@ -118,9 +125,9 @@ export function ShippingPage({ actor }: { actor: AdminUser }) {
             <div className="rounded-xl bg-surface/60 p-3 text-xs text-muted">
               <p className="font-medium text-ink">{selected.customerName}</p>
               <p>{selected.address}</p>
-              <p className="mt-1">Status order saat ini: {ORDER_STATUS_LABELS[selected.status]}</p>
+              <p className="mt-1">Status pesanan saat ini: {ORDER_STATUS_LABELS[selected.status]}</p>
             </div>
-            <Field label="Nomor resi input manual (opsional)" hint="Tidak ada pembuatan atau verifikasi resi otomatis.">
+            <Field label="Nomor resi (opsional)" hint="Isi nomor resi dari kurir jika sudah tersedia.">
               <input value={tracking} onChange={(e) => setTracking(e.target.value)} maxLength={60} className={inputClass} placeholder="Diisi oleh petugas" />
             </Field>
             <div className="flex flex-wrap justify-end gap-2">

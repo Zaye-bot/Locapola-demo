@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { AlertCircle, CheckCircle2, FlaskConical } from 'lucide-react';
 import { AnimatedNumber } from '../../components/AnimatedNumber';
 import { useExitPresence } from '../../hooks/useExitPresence';
@@ -60,7 +60,7 @@ export function PageHeader({
       <div>
         <div className="flex items-center gap-2.5">
           <h1 className="font-editorial text-3xl font-semibold tracking-tight text-foreground">{title}</h1>
-          <DemoTBadge />
+          {!live && <DemoTBadge />}
           {live && (
             <span className="inline-flex items-center rounded-full border border-[#C3D8C7] bg-[#E5EFE6] px-2.5 py-0.5 text-[11px] font-semibold text-[#2F5B3A]">
               Langsung di website

@@ -17,7 +17,7 @@ export function AdminUsersPage({ actor }: { actor: AdminUser }) {
     const next = admin.status === 'Active' ? 'Inactive' : 'Active';
     try {
       await service.setAdminStatus(admin.id, next, actor);
-      setFeedback({ success: `${admin.name} -> ${next} (DEMO)` });
+      setFeedback({ success: `${admin.name} ${next === 'Active' ? 'diaktifkan' : 'dinonaktifkan'}.` });
       reload();
     } catch (err) {
       setFeedback({ error: err instanceof Error ? err.message : 'Gagal mengubah status admin.' });
@@ -29,8 +29,8 @@ export function AdminUsersPage({ actor }: { actor: AdminUser }) {
   return (
     <div>
       <PageHeader
-        title="Admin Management"
-        subtitle="Khusus Owner. Tidak ada pendaftaran admin publik; penambahan admin & Owner pertama dilakukan melalui provisioning terpercaya di server."
+        title="Akun Admin"
+        subtitle="Kelola akses Owner, Admin, dan Staff. Akun yang dinonaktifkan tidak bisa masuk ke pengelolaan toko."
       />
       <InlineAlert {...feedback} />
       {loading && <LoadingState />}
@@ -38,8 +38,7 @@ export function AdminUsersPage({ actor }: { actor: AdminUser }) {
       {!loading && (
         <>
           <Card className="mb-5 text-xs leading-relaxed text-muted">
-            Peran dibaca dari tabel peran terlindungi di backend (RLS), bukan dari <code>user_metadata</code> atau input klien.
-            Setiap perubahan status tercatat di Audit Log.
+            Gunakan peran yang sesuai dengan tugas pengguna. Setiap perubahan akses tercatat di Riwayat Perubahan.
           </Card>
           <DataTable>
             <thead>
@@ -48,7 +47,7 @@ export function AdminUsersPage({ actor }: { actor: AdminUser }) {
                 <Th>Email</Th>
                 <Th>Peran</Th>
                 <Th>Status</Th>
-                <Th>Login Terakhir</Th>
+                  <Th>Terakhir Masuk</Th>
                 <Th>Aksi</Th>
               </tr>
             </thead>
@@ -58,7 +57,7 @@ export function AdminUsersPage({ actor }: { actor: AdminUser }) {
                   <Td className="font-medium">{admin.name}</Td>
                   <Td className="text-xs">{admin.email}</Td>
                   <Td><Badge tone={admin.role === 'Owner' ? 'accent' : 'neutral'}>{admin.role}</Badge></Td>
-                  <Td><Badge tone={admin.status === 'Active' ? 'positive' : 'danger'}>{admin.status}</Badge></Td>
+                  <Td><Badge tone={admin.status === 'Active' ? 'positive' : 'danger'}>{admin.status === 'Active' ? 'Aktif' : 'Nonaktif'}</Badge></Td>
                   <Td className="whitespace-nowrap text-xs text-muted">{formatDateTime(admin.lastLoginAt)}</Td>
                   <Td>
                     <Button

@@ -49,8 +49,8 @@ export function SettingsPage({ actor }: { actor: AdminUser }) {
   return (
     <div>
       <PageHeader
-        title="Pengaturan"
-        subtitle="Identitas toko & ambang stok. Flag integrasi pembayaran/pengiriman dan modul promosi terkunci nonaktif."
+        title="Pengaturan Toko"
+        subtitle="Ubah nama toko, email layanan pelanggan, dan batas stok rendah."
       />
       <InlineAlert {...feedback} />
       {loading && <LoadingState />}
@@ -59,7 +59,7 @@ export function SettingsPage({ actor }: { actor: AdminUser }) {
         <div className="space-y-5">
           <Card>
             <div className="mb-4 flex items-center justify-between gap-3">
-              <h2 className="font-editorial text-2xl text-ink">Profil Toko (DEMO)</h2>
+              <h2 className="font-editorial text-2xl text-ink">Profil Toko</h2>
               {!editing && <Button onClick={startEdit}>Ubah</Button>}
             </div>
             {editing ? (
@@ -67,7 +67,7 @@ export function SettingsPage({ actor }: { actor: AdminUser }) {
                 <Field label="Nama toko">
                   <input value={storeName} onChange={(e) => setStoreName(e.target.value)} maxLength={80} className={inputClass} />
                 </Field>
-                <Field label="Email support">
+                <Field label="Email layanan pelanggan">
                   <input type="email" value={supportEmail} onChange={(e) => setSupportEmail(e.target.value)} className={inputClass} />
                 </Field>
                 <Field label="Ambang stok rendah" hint="Varian dengan stok ≤ angka ini ditandai stok rendah.">
@@ -75,7 +75,7 @@ export function SettingsPage({ actor }: { actor: AdminUser }) {
                 </Field>
                 <div className="flex justify-end gap-2">
                   <Button variant="secondary" onClick={() => setEditing(false)}>Batal</Button>
-                  <Button onClick={save} disabled={busy}>{busy ? 'Menyimpan…' : 'Simpan (DEMO)'}</Button>
+                  <Button onClick={save} disabled={busy}>{busy ? 'Menyimpan…' : 'Simpan'}</Button>
                 </div>
               </div>
             ) : (

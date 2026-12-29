@@ -33,7 +33,7 @@ export function OrdersPage({ actor }: { actor: AdminUser }) {
     <div>
       <PageHeader
         title="Pesanan"
-        subtitle="Transisi status terkendali. Status pembayaran tidak dapat diubah manual; hanya verifikasi gateway di backend."
+        subtitle="Lihat detail pesanan dan ubah statusnya sesuai tahapan. Status pembayaran tidak bisa diubah manual."
       />
       <InlineAlert {...feedback} />
       {loading && <LoadingState />}
@@ -42,10 +42,10 @@ export function OrdersPage({ actor }: { actor: AdminUser }) {
         <DataTable>
           <thead>
             <tr>
-              <Th>No. Order</Th>
+              <Th>Nomor Pesanan</Th>
               <Th>Pelanggan</Th>
               <Th>Total</Th>
-              <Th>Status Order</Th>
+              <Th>Status Pesanan</Th>
               <Th>Status Pembayaran</Th>
               <Th>Aksi</Th>
             </tr>
@@ -61,14 +61,14 @@ export function OrdersPage({ actor }: { actor: AdminUser }) {
                 <Td className="tabular-price">{formatIDR(order.total)}</Td>
                 <Td><Badge tone={order.status === 'Cancelled' ? 'danger' : order.status === 'Completed' ? 'positive' : 'neutral'}>{ORDER_STATUS_LABELS[order.status]}</Badge></Td>
                 <Td><Badge tone={order.paymentStatus === 'Paid' ? 'positive' : 'warning'}>{PAYMENT_STATUS_LABELS[order.paymentStatus]}</Badge></Td>
-                <Td><Button variant="secondary" className="px-2.5 py-1.5" onClick={() => { setFeedback({}); setSelectedId(order.id); }}>Detail</Button></Td>
+                <Td><Button variant="secondary" className="px-2.5 py-1.5" onClick={() => { setFeedback({}); setSelectedId(order.id); }}>Lihat</Button></Td>
               </tr>
             ))}
           </tbody>
         </DataTable>
       )}
 
-      <Modal open={selected !== null} title={selected ? `Order ${selected.orderNumber}` : ''} onClose={() => setSelectedId(null)}>
+      <Modal open={selected !== null} title={selected ? `Pesanan ${selected.orderNumber}` : ''} onClose={() => setSelectedId(null)}>
         {selected && (
           <div className="space-y-4 text-sm">
             <div className="grid grid-cols-2 gap-3 rounded-xl bg-surface/60 p-3 text-xs">
@@ -78,7 +78,7 @@ export function OrdersPage({ actor }: { actor: AdminUser }) {
                 <p>{selected.customerPhone}</p>
               </div>
               <div>
-                <p className="text-muted">Pembayaran (verifikasi backend)</p>
+                <p className="text-muted">Pembayaran</p>
                 <p className="font-medium text-ink">{PAYMENT_STATUS_LABELS[selected.paymentStatus]}</p>
                 <p className="text-muted">Subtotal {formatIDR(selected.subtotal)} + Ongkir {formatIDR(selected.shippingFee)}</p>
               </div>
@@ -89,7 +89,7 @@ export function OrdersPage({ actor }: { actor: AdminUser }) {
             </div>
 
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">Item</p>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">Produk yang dipesan</p>
               {selected.items.map((item) => (
                 <div key={item.variantId} className="flex justify-between border-b border-line py-2 text-xs">
                   <span>{item.productName} · {item.variantLabel} × {item.qty}</span>
@@ -100,10 +100,10 @@ export function OrdersPage({ actor }: { actor: AdminUser }) {
             </div>
 
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">Transisi Status Diizinkan</p>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">Ubah status pesanan</p>
               <div className="flex flex-wrap gap-2">
                 {ALLOWED_ORDER_TRANSITIONS[selected.status].length === 0 && (
-                  <p className="text-xs text-muted">Status akhir; tidak ada transisi lanjutan.</p>
+                  <p className="text-xs text-muted">Tidak ada perubahan status untuk pesanan ini.</p>
                 )}
                 {ALLOWED_ORDER_TRANSITIONS[selected.status].map((next) => (
                   <Button key={next} variant="secondary" disabled={busy} onClick={() => transition(selected, next)}>
@@ -112,7 +112,7 @@ export function OrdersPage({ actor }: { actor: AdminUser }) {
                 ))}
               </div>
               <p className="mt-2 text-[11px] text-muted">
-                Harga, total, stok, dan status pembayaran divalidasi di backend; UI tidak mengirim nilai harga atau status pembayaran.
+                Harga dan total tidak bisa diubah di halaman ini. Status pembayaran hanya berubah setelah pembayaran terverifikasi.
               </p>
             </div>
           </div>

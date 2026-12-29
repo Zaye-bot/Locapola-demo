@@ -6,6 +6,18 @@ import { ORDER_STATUS_LABELS } from '../lib/orderRules';
 import type { AdminUser, OrderRecord, ReturnCase } from '../types/admin';
 import { Badge, Button, Card, DataTable, Field, InlineAlert, LoadingState, Modal, PageHeader, Td, Th, inputClass } from '../components/ui';
 
+const INSPECTION_LABELS: Record<ReturnCase['inspectionStatus'], string> = {
+  Pending: 'Menunggu Pemeriksaan',
+  Approved: 'Disetujui',
+  Rejected: 'Ditolak',
+};
+
+const REFUND_LABELS: Record<ReturnCase['refundStatus'], string> = {
+  None: 'Belum Dikembalikan',
+  Pending: 'Sedang Diproses',
+  Refunded: 'Sudah Dikembalikan',
+};
+
 export function ReturnsPage({ actor }: { actor: AdminUser }) {
   const service = getAdminDataService();
   const { data, loading, error, reload } = useAsyncData(async () => ({
@@ -39,7 +51,7 @@ export function ReturnsPage({ actor }: { actor: AdminUser }) {
   const inspect = async (item: ReturnCase, decision: 'Approved' | 'Rejected') => {
     const ok = await run(
       () => service.inspectReturn(item.id, decision, note, actor),
-      `Inspeksi ${item.orderNumber}: ${decision}`
+      `Inspeksi ${item.orderNumber}: ${INSPECTION_LABELS[decision]}`
     );
     if (ok) setNote('');
   };
@@ -63,8 +75,8 @@ export function ReturnsPage({ actor }: { actor: AdminUser }) {
   return (
     <div>
       <PageHeader
-        title="Batal / Retur / Refund"
-        subtitle="Pembatalan, inspeksi retur, restok, dan refund adalah proses terpisah. Barang hanya dapat direstok setelah inspeksi disetujui."
+        title="Batal & Retur"
+        subtitle="Proses pembatalan dan pengembalian barang. Stok hanya bertambah setelah barang retur diperiksa dan disetujui."
       />
       <InlineAlert {...feedback} />
       {loading && <LoadingState />}
@@ -76,7 +88,7 @@ export function ReturnsPage({ actor }: { actor: AdminUser }) {
               <h2 className="mb-3 font-editorial text-xl font-semibold">Permintaan Pembatalan</h2>
               <DataTable>
                 <thead>
-                  <tr><Th>Order</Th><Th>Pelanggan</Th><Th>Total</Th><Th>Aksi</Th></tr>
+                  <tr><Th>Pesanan</Th><Th>Pelanggan</Th><Th>Total</Th><Th>Aksi</Th></tr>
                 </thead>
                 <tbody>
                   {cancellationRequests.map((order) => (
@@ -86,7 +98,7 @@ export function ReturnsPage({ actor }: { actor: AdminUser }) {
                       <Td className="tabular-price">{formatIDR(order.total)}</Td>
                       <Td>
                         <Button variant="danger" disabled={busy} onClick={() => cancelOrder(order)}>
-                          Setujui Batal & Lepas Stok
+                          Setujui Pembatalan
                         </Button>
                       </Td>
                     </tr>
@@ -97,18 +109,18 @@ export function ReturnsPage({ actor }: { actor: AdminUser }) {
           )}
 
           <Card>
-            <h2 className="mb-1 font-editorial text-xl font-semibold">Kasus Retur</h2>
+            <h2 className="mb-1 font-editorial text-xl font-semibold">Permintaan Pengembalian Barang</h2>
             <p className="mb-4 text-xs text-muted">
-              Alur: Permintaan → Inspeksi → (Restok terpisah) → (Refund terpisah). Tidak ada integrasi gateway pembayaran.
+              Ikuti langkah: Permintaan → Pemeriksaan → Tambah Stok → Pengembalian Dana.
             </p>
             <DataTable>
               <thead>
                 <tr>
-                  <Th>Order</Th>
+                  <Th>Pesanan</Th>
                   <Th>Pelanggan / Alasan</Th>
                   <Th>Inspeksi</Th>
-                  <Th>Restok</Th>
-                  <Th>Refund</Th>
+                  <Th>Stok</Th>
+                  <Th>Pengembalian Dana</Th>
                   <Th>Aksi</Th>
                 </tr>
               </thead>
@@ -123,13 +135,13 @@ export function ReturnsPage({ actor }: { actor: AdminUser }) {
                     </Td>
                     <Td>
                       <Badge tone={item.inspectionStatus === 'Approved' ? 'positive' : item.inspectionStatus === 'Rejected' ? 'danger' : 'warning'}>
-                        {item.inspectionStatus}
+                        {INSPECTION_LABELS[item.inspectionStatus]}
                       </Badge>
                       {item.inspectionNote && <p className="mt-1 text-[11px] text-muted">{item.inspectionNote}</p>}
                     </Td>
                     <Td><Badge tone={item.restocked ? 'positive' : 'neutral'}>{item.restocked ? 'Sudah' : 'Belum'}</Badge></Td>
                     <Td>
-                      <Badge tone={item.refundStatus === 'Refunded' ? 'accent' : 'neutral'}>{item.refundStatus}</Badge>
+                      <Badge tone={item.refundStatus === 'Refunded' ? 'accent' : 'neutral'}>{REFUND_LABELS[item.refundStatus]}</Badge>
                       {item.refundReference && <p className="mt-1 font-mono text-[11px] text-muted">{item.refundReference}</p>}
                     </Td>
                     <Td><Button variant="secondary" className="px-2.5 py-1.5" onClick={() => { setFeedback({}); setSelectedCaseId(item.id); }}>Proses</Button></Td>
@@ -147,11 +159,13 @@ export function ReturnsPage({ actor }: { actor: AdminUser }) {
             <div className="rounded-xl bg-surface/60 p-3 text-xs">
               <p className="font-semibold text-ink">{selectedCase.customerName}</p>
               <p className="text-muted">{selectedCase.reason}</p>
-              <p className="mt-1 text-muted">Inspeksi: <strong>{selectedCase.inspectionStatus}</strong> · Restok: <strong>{selectedCase.restocked ? 'Ya' : 'Belum'}</strong> · Refund: <strong>{selectedCase.refundStatus}</strong></p>
+              <p className="mt-1 text-muted">
+                Inspeksi: <strong>{INSPECTION_LABELS[selectedCase.inspectionStatus]}</strong> · Stok: <strong>{selectedCase.restocked ? 'Sudah diperbarui' : 'Belum'}</strong> · Pengembalian dana: <strong>{REFUND_LABELS[selectedCase.refundStatus]}</strong>
+              </p>
             </div>
 
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">Item Retur</p>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">Barang yang Dikembalikan</p>
               {selectedCase.items.map((item) => (
                 <p key={item.variantId} className="border-b border-line py-1.5 text-xs">
                   {item.productName} · {item.variantLabel} × {item.qty} · {formatIDR(item.price * item.qty)}
@@ -173,25 +187,25 @@ export function ReturnsPage({ actor }: { actor: AdminUser }) {
             )}
 
             <div className="space-y-2 rounded-xl border border-line p-3">
-              <p className="text-xs font-semibold text-ink">Tahap 2 · Restok (terpisah dari refund)</p>
-              <p className="text-[11px] text-muted">Hanya aktif setelah inspeksi disetujui. Setiap item dicatat sebagai stock movement “Return received”.</p>
+              <p className="text-xs font-semibold text-ink">Tahap 2 · Tambah Stok</p>
+              <p className="text-[11px] text-muted">Barang hanya bisa ditambahkan ke stok setelah inspeksi disetujui. Perubahan stok dicatat terpisah dari pengembalian dana.</p>
               <Button
                 variant="secondary"
                 disabled={busy || selectedCase.inspectionStatus !== 'Approved' || selectedCase.restocked}
                 onClick={() => restock(selectedCase)}
               >
-                {selectedCase.restocked ? 'Sudah Direstok' : 'Restok Barang'}
+                {selectedCase.restocked ? 'Stok Sudah Diperbarui' : 'Tambah Stok Barang'}
               </Button>
             </div>
 
             <div className="space-y-3 rounded-xl border border-line p-3">
-              <p className="text-xs font-semibold text-ink">Tahap 3 · Pencatatan Refund (terpisah dari restok)</p>
+              <p className="text-xs font-semibold text-ink">Tahap 3 · Catat Pengembalian Dana</p>
               <p className="text-[11px] text-muted">
-                Mode DEMO tidak memanggil gateway pembayaran. Di produksi, perubahan status refund wajib berasal dari verifikasi webhook/backend.
+                Pada mode contoh, pengembalian dana hanya dicatat manual. Di website nyata, status harus mengikuti verifikasi pembayaran.
               </p>
               {selectedCase.refundStatus === 'None' && (
                 <>
-                  <Field label="Referensi refund manual (DEMO)" hint="Opsional; bukan bukti transfer nyata.">
+                  <Field label="Catatan pengembalian dana" hint="Opsional; bukan bukti transfer nyata.">
                     <input value={reference} onChange={(e) => setReference(e.target.value)} maxLength={80} className={inputClass} placeholder="Contoh: catatan internal" />
                   </Field>
                   <Button
@@ -199,12 +213,12 @@ export function ReturnsPage({ actor }: { actor: AdminUser }) {
                     disabled={busy || selectedCase.inspectionStatus !== 'Approved'}
                     onClick={() => markRefund(selectedCase)}
                   >
-                    Catat Refund (DEMO)
+                    Catat Pengembalian Dana
                   </Button>
                 </>
               )}
               {selectedCase.refundStatus !== 'None' && (
-                <p className="text-xs text-muted">Refund sudah dicatat · {ORDER_STATUS_LABELS['Refunded']}</p>
+                <p className="text-xs text-muted">Pengembalian dana sudah dicatat · {ORDER_STATUS_LABELS['Refunded']}</p>
               )}
             </div>
           </div>

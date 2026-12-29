@@ -34,21 +34,21 @@ export const DEMO_IDENTITIES: DemoIdentity[] = [
     email: 'owner@demo.locapola',
     password: 'demo-owner',
     label: 'Owner (DEMO)',
-    description: 'Akses penuh termasuk Admin Management & Settings',
+    description: 'Akses penuh untuk mengelola toko',
   },
   {
     id: 'demo-admin',
     email: 'admin@demo.locapola',
     password: 'demo-admin',
     label: 'Admin (DEMO)',
-    description: 'Katalog, stok, order, customer, konten, shipping, audit',
+    description: 'Produk, pesanan, stok, dan pengaturan toko',
   },
   {
     id: 'demo-staff',
     email: 'staff@demo.locapola',
     password: 'demo-staff',
     label: 'Staff (DEMO)',
-    description: 'Stok, order, dan pengembalian saja',
+    description: 'Stok, pesanan, dan pengembalian saja',
   },
 ];
 

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { getAdminDataService } from '../lib/service';
 import { useAsyncData } from '../lib/useAsyncData';
-import { formatDateTime, formatDelta, formatIDR } from '../lib/format';
+import { formatDateTime, formatDelta, formatIDR, STOCK_REASON_LABELS } from '../lib/format';
 import type { AdminUser, StockMovementReason } from '../types/admin';
 import {
   Badge,
@@ -25,6 +25,7 @@ const REASONS: StockMovementReason[] = [
   'Correction',
   'Initial stock',
 ];
+
 
 export function StockPage({ actor }: { actor: AdminUser }) {
   const service = getAdminDataService();
@@ -80,8 +81,8 @@ export function StockPage({ actor }: { actor: AdminUser }) {
   return (
     <div>
       <PageHeader
-        title="Varian & Stok"
-        subtitle="Stok per varian (menggunakan ID varian, tanpa SKU wajib). Setiap perubahan wajib tercatat dengan alasan, sebelum/sesudah, aktor, dan waktu."
+        title="Stok Produk"
+        subtitle="Ubah jumlah stok tiap warna dan ukuran. Setiap perubahan dicatat beserta alasannya."
         actions={
           <Button
             onClick={() => {
@@ -89,7 +90,7 @@ export function StockPage({ actor }: { actor: AdminUser }) {
               setSelectedVariantId(variants[0]?.variant.id ?? null);
             }}
           >
-            Sesuaikan Stok
+            Ubah Stok
           </Button>
         }
       />
@@ -100,7 +101,7 @@ export function StockPage({ actor }: { actor: AdminUser }) {
         <div className="space-y-6">
           <Card className="mb-2 flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-muted">
-              Ambang stok rendah: <strong className="text-ink">{threshold}</strong> · Identifikasi varian memakai ID DB (DEMO)
+              Stok dianggap rendah jika jumlahnya sama atau kurang dari <strong className="text-ink">{threshold}</strong>.
             </p>
             <label className="flex items-center gap-2 text-xs text-ink">
               <input type="checkbox" checked={onlyLow} onChange={(e) => setOnlyLow(e.target.checked)} />
@@ -111,8 +112,7 @@ export function StockPage({ actor }: { actor: AdminUser }) {
           <DataTable>
             <thead>
               <tr>
-                <Th>ID Varian</Th>
-                <Th>Produk / Varian</Th>
+                <Th>Produk / Warna &amp; Ukuran</Th>
                 <Th>Harga</Th>
                 <Th>Stok</Th>
                 <Th>Aksi</Th>
@@ -121,7 +121,6 @@ export function StockPage({ actor }: { actor: AdminUser }) {
             <tbody>
               {shownVariants.map(({ product, variant }) => (
                 <tr key={variant.id}>
-                  <Td className="font-mono text-[11px] text-muted">{variant.id}</Td>
                   <Td>
                     <p className="font-medium">{product.name}</p>
                     <p className="text-xs text-muted">{variant.color} / {variant.size}</p>
@@ -139,7 +138,7 @@ export function StockPage({ actor }: { actor: AdminUser }) {
                         setSelectedVariantId(variant.id);
                       }}
                     >
-                      Sesuaikan
+                      Ubah
                     </Button>
                   </Td>
                 </tr>
@@ -148,16 +147,16 @@ export function StockPage({ actor }: { actor: AdminUser }) {
           </DataTable>
 
           <Card>
-            <h2 className="mb-3 font-editorial text-xl font-semibold">Riwayat Pergerakan Stok</h2>
+            <h2 className="mb-3 font-editorial text-xl font-semibold">Riwayat Perubahan Stok</h2>
             <DataTable>
               <thead>
                 <tr>
                   <Th>Waktu</Th>
-                  <Th>Varian</Th>
-                  <Th>Delta</Th>
-                  <Th>Sebelum → Sesudah</Th>
+                  <Th>Produk / Varian</Th>
+                  <Th>Perubahan</Th>
+                  <Th>Stok Lama → Baru</Th>
                   <Th>Alasan</Th>
-                  <Th>Aktor</Th>
+                  <Th>Diubah oleh</Th>
                 </tr>
               </thead>
               <tbody>
@@ -171,7 +170,7 @@ export function StockPage({ actor }: { actor: AdminUser }) {
                     <Td className="tabular-price font-semibold">{formatDelta(movement.delta)}</Td>
                     <Td className="tabular-price text-xs">{movement.beforeStock} → {movement.afterStock}</Td>
                     <Td className="text-xs">
-                      {movement.reason}
+                      {STOCK_REASON_LABELS[movement.reason]}
                       {movement.note && <p className="mt-0.5 text-[11px] text-muted">{movement.note}</p>}
                     </Td>
                     <Td className="whitespace-nowrap text-xs">{movement.actorName} · {movement.actorRole}</Td>
@@ -185,19 +184,17 @@ export function StockPage({ actor }: { actor: AdminUser }) {
 
       <Modal
         open={selected !== null}
-        title="Sesuaikan Stok (DEMO)"
+        title="Ubah Stok"
         onClose={() => setSelectedVariantId(null)}
       >
         {selected && (
           <div className="space-y-4">
             <div className="rounded-xl bg-surface/60 p-3 text-xs">
               <p className="font-semibold text-ink">{selected.product.name}</p>
-              <p className="text-muted">
-                {selected.variant.color} / {selected.variant.size} · {selected.variant.id}
-              </p>
+              <p className="text-muted">{selected.variant.color} / {selected.variant.size}</p>
               <p className="mt-1 text-ink">Stok saat ini: <strong>{selected.variant.stock}</strong></p>
             </div>
-            <Field label="Perubahan (bilangan bulat, negatif untuk mengurangi)" hint="Hasil akhir tidak boleh negatif.">
+            <Field label="Jumlah perubahan" hint="Gunakan angka positif untuk menambah atau negatif untuk mengurangi. Stok akhir tidak boleh negatif.">
               <input
                 type="number"
                 step={1}
@@ -206,13 +203,13 @@ export function StockPage({ actor }: { actor: AdminUser }) {
                 className={inputClass}
               />
             </Field>
-            <Field label="Alasan wajib">
+            <Field label="Alasan perubahan">
               <select
                 value={reason}
                 onChange={(e) => setReason(e.target.value as StockMovementReason)}
                 className={inputClass}
               >
-                {REASONS.map((item) => <option key={item} value={item}>{item}</option>)}
+                {REASONS.map((item) => <option key={item} value={item}>{STOCK_REASON_LABELS[item]}</option>)}
               </select>
             </Field>
             <Field label="Catatan (opsional)">
@@ -221,17 +218,16 @@ export function StockPage({ actor }: { actor: AdminUser }) {
                 value={note}
                 maxLength={200}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="Referensi atau keterangan"
+                placeholder="Contoh: stok dari pesanan"
                 className={inputClass}
               />
             </Field>
             <p className="text-[11px] text-muted">
-              Aksi ini mencatat stock movement sekaligus mengubah stok (atomik pada adapter DEMO) dan menulis audit log.
-              Adapter produksi wajib memakai transaksi DB berkunci baris.
+              Stok akan diperbarui setelah Anda menekan Simpan, dan perubahan akan tercatat di riwayat.
             </p>
             <div className="flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setSelectedVariantId(null)}>Batal</Button>
-              <Button onClick={submit} disabled={saving}>{saving ? 'Menyimpan…' : 'Simpan Penyesuaian'}</Button>
+              <Button onClick={submit} disabled={saving}>{saving ? 'Menyimpan…' : 'Simpan Perubahan'}</Button>
             </div>
           </div>
         )}

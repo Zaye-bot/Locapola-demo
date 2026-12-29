@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { getAdminDataService } from '../lib/service';
 import { useAsyncData } from '../lib/useAsyncData';
 import { formatDateTime } from '../lib/format';
-import { Badge, Card, DataTable, LoadingState, PageHeader, Td, Th, inputClass } from '../components/ui';
+import { Card, DataTable, LoadingState, PageHeader, Td, Th, inputClass } from '../components/ui';
 
 export function AuditLogPage() {
   const service = getAdminDataService();
@@ -18,19 +18,19 @@ export function AuditLogPage() {
   return (
     <div>
       <PageHeader
-        title="Audit Log"
-        subtitle="Catatan append-only untuk aksi penting (stok, status order, retur, refund, konten, admin, pengaturan)."
+        title="Riwayat Perubahan"
+        subtitle="Lihat perubahan penting pada toko: siapa yang mengubahnya dan kapan perubahan dilakukan."
       />
       <Card className="mb-5 flex flex-wrap items-center gap-3">
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Cari aksi, aktor, atau entitas…"
-          aria-label="Cari audit log"
+          placeholder="Cari perubahan atau nama pengguna…"
+          aria-label="Cari riwayat perubahan"
           className={`${inputClass} max-w-sm`}
         />
-        <span className="text-xs text-muted">{filtered.length} entri (DEMO)</span>
+        <span className="text-xs text-muted">{filtered.length} catatan</span>
       </Card>
       {loading && <LoadingState />}
       {error && <p className="text-sm text-[#8A3535]">{error}</p>}
@@ -39,18 +39,14 @@ export function AuditLogPage() {
           <thead>
             <tr>
               <Th>Waktu</Th>
-              <Th>Aksi</Th>
-              <Th>Entitas</Th>
-              <Th>Ringkasan</Th>
-              <Th>Aktor</Th>
+              <Th>Perubahan</Th>
+              <Th>Diubah oleh</Th>
             </tr>
           </thead>
           <tbody>
             {filtered.map((entry) => (
               <tr key={entry.id}>
                 <Td className="whitespace-nowrap text-xs text-muted">{formatDateTime(entry.createdAt)}</Td>
-                <Td><Badge tone="accent">{entry.action}</Badge></Td>
-                <Td className="font-mono text-[11px] text-muted">{entry.entityType}:{entry.entityId}</Td>
                 <Td className="text-xs">{entry.summary}</Td>
                 <Td className="whitespace-nowrap text-xs">{entry.actorName} · {entry.actorRole}</Td>
               </tr>

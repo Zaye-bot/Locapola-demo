@@ -5,6 +5,12 @@ import { formatIDR } from '../lib/format';
 import type { AdminUser, ProductRecord } from '../types/admin';
 import { Badge, Button, Card, DataTable, InlineAlert, LoadingState, PageHeader, Td, Th, inputClass } from '../components/ui';
 
+const STATUS_LABELS: Record<ProductRecord['status'], string> = {
+  Published: 'Tampil',
+  Draft: 'Draft',
+  Archived: 'Diarsipkan',
+};
+
 export function ProductsPage({ actor }: { actor: AdminUser }) {
   const service = getAdminDataService();
   const { data, loading, error, reload } = useAsyncData(() => service.listProducts());
@@ -17,7 +23,7 @@ export function ProductsPage({ actor }: { actor: AdminUser }) {
     setBusyId(product.id);
     try {
       await service.setProductStatus(product.id, status, actor);
-      setFeedback({ success: `${product.name} -> ${status} (DEMO)` });
+      setFeedback({ success: `Status ${product.name} diperbarui pada data contoh.` });
       reload();
     } catch (err) {
       setFeedback({ error: err instanceof Error ? err.message : 'Gagal mengubah status.' });
@@ -33,8 +39,8 @@ export function ProductsPage({ actor }: { actor: AdminUser }) {
   return (
     <div>
       <PageHeader
-        title="Katalog Produk"
-        subtitle="Status produk & ringkasan varian. Tambah/edit detail produk menyusul setelah skema DB dan aset disetujui."
+        title="Data Produk (Contoh)"
+        subtitle="Halaman latihan untuk status produk. Gunakan menu Produk & Foto untuk mengubah data website yang sebenarnya."
       />
       <InlineAlert {...feedback} />
       <Card className="mb-5 flex flex-wrap items-center gap-3">
@@ -46,7 +52,7 @@ export function ProductsPage({ actor }: { actor: AdminUser }) {
           aria-label="Cari produk"
           className={`${inputClass} max-w-sm`}
         />
-        <span className="text-xs text-muted">{filtered.length} produk (DEMO)</span>
+        <span className="text-xs text-muted">{filtered.length} produk contoh</span>
       </Card>
 
       {loading && <LoadingState />}
@@ -75,8 +81,8 @@ export function ProductsPage({ actor }: { actor: AdminUser }) {
                 <Td>{product.variants.length} varian</Td>
                 <Td>
                   <Badge tone={product.status === 'Published' ? 'positive' : product.status === 'Draft' ? 'warning' : 'neutral'}>
-                    {product.status}
-                  </Badge>
+        {STATUS_LABELS[product.status]}
+      </Badge>
                 </Td>
                 <Td>
                   <div className="flex flex-wrap gap-1.5">
@@ -90,8 +96,8 @@ export function ProductsPage({ actor }: { actor: AdminUser }) {
                           onClick={() => handleStatus(product, status)}
                           className="px-2.5 py-1.5"
                         >
-                          {status}
-                        </Button>
+          {STATUS_LABELS[status]}
+        </Button>
                       ))}
                   </div>
                 </Td>
