@@ -51,7 +51,7 @@ export function CartDrawer({
     <div
       aria-hidden={!open}
       inert={!open}
-      className={`motion-backdrop fixed inset-0 z-50 flex justify-end bg-graphite/55 ${open ? '' : 'motion-exit pointer-events-none'}`}
+      className={`motion-backdrop fixed inset-0 z-50 flex items-center justify-center bg-graphite/55 px-4 ${open ? '' : 'motion-exit pointer-events-none'}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="cartTitle"
@@ -59,7 +59,7 @@ export function CartDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div ref={drawerRef} tabIndex={-1} className={`motion-drawer glass flex h-full w-full max-w-[28rem] flex-col text-foreground shadow-[-20px_0_50px_rgba(41,39,35,0.18)] ${open ? '' : 'motion-exit'}`}>
+      <div ref={drawerRef} tabIndex={-1} className={`motion-dialog glass flex w-full max-w-3xl max-h-[88vh] flex-col rounded-2xl text-foreground shadow-[0_24px_60px_rgba(41,39,35,0.22)] ${open ? '' : 'motion-exit'}`}>
         <div className="flex items-center justify-between border-b border-line px-6 py-5">
           <h2 id="cartTitle" className="font-editorial text-[1.375rem] font-semibold text-ink">
             Tas Belanja
