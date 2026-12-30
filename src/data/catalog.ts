@@ -143,8 +143,8 @@ export const PROMOTIONS = {
     buy3Discount: 20000,
   },
   paymentGateway: {
-    provider: 'Midtrans / Xendit',
-    modeLabel: 'Mode Demo (Belum Terintegrasi Backend)',
+    provider: 'Midtrans',
+    modeLabel: 'Midtrans Sandbox (Snap)'
   },
 };
 
@@ -695,7 +695,7 @@ export const INFO_CONTENT: Record<InfoModalKey, { title: string; paragraphs: str
     title: 'Pertanyaan yang Sering Diajukan',
     paragraphs: [
       'Bagaimana cara memesan? Pilih produk, warna, dan ukuran yang diinginkan, masukkan ke tas belanja, lalu lanjutkan ke halaman checkout.',
-      'Status pembayaran di website ini? Checkout menampilkan ringkasan pesanan dalam mode demo, payment gateway belum terhubung.',
+      'Status pembayaran di website ini? Checkout diarahkan ke halaman Midtrans Sandbox. Status pembayaran mengikuti notifikasi resmi Midtrans.',
     ],
   },
   privacy: {

@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 import { generateSeoFiles } from './scripts/seo-files.mjs';
+import { createApiApp } from './server/app.mjs';
 
 const rootDir = import.meta.dirname;
 
@@ -12,6 +13,19 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'locapola-midtrans-api',
+        configureServer(server) {
+          const api = createApiApp();
+          server.middlewares.use((req, res, next) => {
+            if ((req.url || '').startsWith('/api/')) {
+              api(req as Parameters<typeof api>[0], res as Parameters<typeof api>[1], next);
+              return;
+            }
+            next();
+          });
+        },
+      },
       {
         name: 'locapola-seo-files',
         configureServer(server) {

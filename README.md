@@ -86,6 +86,26 @@ src/
 - Komentar memerlukan moderasi
 - Security headers
 
+## Pembayaran (Midtrans Sandbox)
+
+Checkout memakai Midtrans Snap mode sandbox. Server key hanya disimpan di sisi server (`.env`), tidak pernah dikirim ke browser.
+
+1. Ambil Server Key sandbox dari Midtrans Dashboard (`Settings > Access Keys`).
+2. Isi di `.env`:
+
+```bash
+MIDTRANS_SERVER_KEY="SB-Mid-server-..."
+MIDTRANS_IS_PRODUCTION="false"
+# opsional, origin publik untuk redirect setelah bayar
+SITE_URL="https://domain-kamu.example"
+```
+
+3. Jalankan `npm run dev` untuk pengembangan. Endpoint API (`/api/payments/midtrans`, `/api/payments/midtrans/notification`, `/api/payments/midtrans/status/:orderId`) berjalan langsung di Vite dev server.
+4. Untuk production, jalankan `npm run build` lalu `npm start`. Server Express menyajikan `dist/` dan endpoint `/api` di port `PORT` (default 3001).
+5. Atur URL notifikasi di Midtrans Dashboard (`Settings > Configuration`) ke `https://domain-kamu.example/api/payments/midtrans/notification`.
+
+Endpoint create memvalidasi harga dari tabel `products` di Supabase dan menghitung ulang total sebelum membuat transaksi. Webhook memverifikasi `signature_key` Midtrans. Tabel `orders` belum ada di database, jadi status pembayaran dari webhook baru dicatat di log server.
+
 ## Menjalankan Lokal
 
 ```bash

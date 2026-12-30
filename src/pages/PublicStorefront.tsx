@@ -24,6 +24,7 @@ import { InfoModal, Lightbox, Toast } from '../components/UtilityOverlays';
 import { runViewTransition } from '../lib/viewTransitions';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { getCurrentUser, onAuthUserChange, signOut, type AuthUser } from '../lib/auth';
+import { paymentReturnMessage } from '../lib/payments';
 import { SeoManager } from '../components/SeoManager';
 import { ProductPage } from './ProductPage';
 import { CategoryPage } from './CategoryPage';
@@ -85,6 +86,15 @@ export default function PublicStorefront() {
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     toastTimerRef.current = window.setTimeout(() => setToastMsg(null), 2400);
   }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const orderId = params.get('order_id');
+    const transactionStatus = params.get('transaction_status');
+    if (!orderId || !transactionStatus) return;
+    showToast(paymentReturnMessage(transactionStatus));
+    window.history.replaceState({}, '', window.location.pathname);
+  }, [showToast]);
 
   const navigatePublic = useCallback((path: string, replace = false) => {
     const nextPath = path.startsWith('/') ? path : `/${path}`;
