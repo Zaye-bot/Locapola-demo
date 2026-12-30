@@ -20,7 +20,6 @@ import { CartDrawer } from '../components/CartDrawer';
 import { ProductDetailModal } from '../components/ProductDetailModal';
 import { CheckoutModal } from '../components/CheckoutModal';
 import { PurchaseChoiceModal } from '../components/PurchaseChoiceModal';
-import { NavMenuOverlay } from '../components/NavMenuOverlay';
 import { InfoModal, Lightbox, Toast } from '../components/UtilityOverlays';
 import { runViewTransition } from '../lib/viewTransitions';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
@@ -86,7 +85,6 @@ export default function PublicStorefront() {
   const [activeSection, setActiveSection] = useState('home');
 
   const [cartOpen, setCartOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [purchaseRequest, setPurchaseRequest] = useState<PurchaseRequest | null>(null);
@@ -246,7 +244,6 @@ export default function PublicStorefront() {
 
   useEffect(() => {
     const anyOverlayOpen =
-      menuOpen ||
       cartOpen ||
       checkoutOpen ||
       selectedProduct !== null ||
@@ -265,7 +262,7 @@ export default function PublicStorefront() {
       body.style.overflow = previousBodyOverflow;
       root.style.overflow = previousRootOverflow;
     };
-  }, [menuOpen, cartOpen, checkoutOpen, selectedProduct, purchaseRequest, infoKey, lightboxIdx]);
+  }, [cartOpen, checkoutOpen, selectedProduct, purchaseRequest, infoKey, lightboxIdx]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -295,7 +292,7 @@ export default function PublicStorefront() {
         } else if (cartOpen) {
           setCartOpen(false);
           if (route.kind === 'private' && route.page === 'cart') navigatePublic(sectionHref('shop'));
-        } else if (menuOpen) setMenuOpen(false);
+        }
       } else if (lightboxIdx !== null && e.key === 'ArrowLeft') {
         setLightboxIdx((idx) =>
           idx === null ? null : (idx - 1 + lookbookItems.length) % lookbookItems.length
@@ -306,7 +303,7 @@ export default function PublicStorefront() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lightboxIdx, infoKey, selectedProduct, purchaseRequest, checkoutOpen, cartOpen, menuOpen, lookbookItems.length, navigatePublic, route]);
+  }, [lightboxIdx, infoKey, selectedProduct, purchaseRequest, checkoutOpen, cartOpen, lookbookItems.length, navigatePublic, route]);
 
   const scrollToSection = useCallback((id: string) => {
     if (id === 'home') {
@@ -633,16 +630,6 @@ export default function PublicStorefront() {
         onNavigate={handleNavigate}
         onSearchClick={handleSearchClick}
         onOpenBag={handleOpenBag}
-        onOpenMenu={() => setMenuOpen(true)}
-        menuOpen={menuOpen}
-      />
-      <NavMenuOverlay
-        open={menuOpen}
-        products={products}
-        onClose={() => setMenuOpen(false)}
-        onNavigate={handleNavigate}
-        onSelectCategory={handleSelectCategoryAndScroll}
-        onOpenProduct={handleOpenProduct}
       />
 
       <main id="main">{renderMain()}</main>

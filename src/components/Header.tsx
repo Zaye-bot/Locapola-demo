@@ -15,8 +15,6 @@ interface HeaderProps {
   onNavigate: (id: string) => void;
   onSearchClick: () => void;
   onOpenBag: () => void;
-  onOpenMenu: () => void;
-  menuOpen?: boolean;
 }
 
 export function Header({
@@ -27,8 +25,6 @@ export function Header({
   onNavigate,
   onSearchClick,
   onOpenBag,
-  onOpenMenu,
-  menuOpen = false,
 }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
@@ -208,17 +204,6 @@ export function Header({
               <span className="header-utility-label hidden whitespace-nowrap sm:inline">Masuk</span>
             </a>
           )}
-          <button
-            type="button"
-            onClick={onOpenMenu}
-            aria-label={menuOpen ? 'Menu navigasi terbuka' : 'Buka menu navigasi'}
-            aria-controls="site-menu"
-            aria-expanded={menuOpen}
-            aria-haspopup="dialog"
-            className="header-utility lg:hidden"
-          >
-            <HeaderUtilityIcon name="menu" />
-          </button>
           <button
             type="button"
             onClick={onSearchClick}
