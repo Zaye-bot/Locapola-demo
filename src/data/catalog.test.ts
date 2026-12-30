@@ -14,6 +14,7 @@ import {
 import {
   canShowProductDetailBack,
   getProductDetailImage,
+  isGenericDetailImageFallback,
   mapVariantImagesByVariantId,
 } from '../lib/productImages';
 
@@ -88,7 +89,7 @@ test('social links point to the LOCAPOLA storefront and contact destinations', (
   assert.ok(SOCIAL_LINKS.every((link) => link.icon.startsWith('/icons/social/')));
 });
 
-test('detail images follow explicit color mappings without guessing', () => {
+test('detail images use explicit mappings and a labeled generic front fallback', () => {
   const ivy = PRODUCTS.find((product) => product.id === 'ivy-pleats-pants');
   assert.ok(ivy);
 
@@ -102,8 +103,10 @@ test('detail images follow explicit color mappings without guessing', () => {
   assert.equal(getProductDetailImage(ivy, 'Beige'), '/images/ivybeige.png');
   assert.equal(getProductDetailImage(ivy, 'Mahogany'), '/images/variants/ivy-mahogany.jpg');
   assert.equal(getProductDetailImage(ivy, 'Black'), '/images/ivyblack.png');
-  assert.equal(getProductDetailImage(ivy, 'Unknown'), '');
+  assert.equal(getProductDetailImage(ivy, 'Unknown'), ivy.img);
+  assert.equal(isGenericDetailImageFallback(ivy, 'Unknown'), true);
   assert.equal(getProductDetailImage(ivy, 'Black', 'back'), '');
+  assert.equal(isGenericDetailImageFallback(ivy, 'Black', 'back'), false);
 
   const leody = PRODUCTS.find((product) => product.id === 'leody-oneset');
   assert.ok(leody);
@@ -200,6 +203,19 @@ test('catalog mapper uses variant relations and never filename or index fallback
     ),
     {}
   );
+});
+
+test('variant image mapping prefers the explicit primary photo', () => {
+  const mapped = mapVariantImagesByVariantId(
+    [{ id: 'variant-ivory', color_name: 'Ivory' }],
+    [
+      { variant_id: 'variant-ivory', storage_key: '/images/ivy-alt.png', is_primary: false },
+      { variant_id: 'variant-ivory', storage_key: '/images/ivy-primary.png', is_primary: true },
+    ],
+    ['Ivory'],
+  );
+
+  assert.deepEqual(mapped, { Ivory: '/images/ivy-primary.png' });
 });
 
 test('color-specific detail photos do not reuse generic back photos', () => {

@@ -6,7 +6,9 @@ import {
   type Product,
   type SortMode,
 } from '../data/catalog';
-import { categoryPath, productPath, sectionHref } from '../lib/routes';
+import { productPath } from '../lib/routes';
+import { ProductImage } from './ProductImage';
+import { ProductMeta } from './ProductMeta';
 
 interface ProductCatalogProps {
   products: Product[];
@@ -100,30 +102,17 @@ function ProductCard({
           aria-label={`Lihat detail ${product.name}`}
           className="block h-full w-full"
         >
-          {product.img ? (
-            <img
-              src={product.img}
-              alt={product.imageAlts?.[product.img] || product.name}
-              width={400}
-              height={500}
-              referrerPolicy="no-referrer"
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-cover object-[center_20%] transition-transform duration-500 ease-out group-hover:scale-105"
-              onError={(e) => {
-                e.currentTarget.style.opacity = '0';
-              }}
-            />
-          ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center">
-              <span className="text-[10.5px] font-medium uppercase tracking-[0.16em] text-muted">
-                {product.category}
-              </span>
-              <span className="font-editorial text-[1.45rem] font-medium leading-[1.15] text-ink">
-                {product.name}
-              </span>
-            </div>
-          )}
+          <ProductImage
+            src={product.img}
+            alt={product.imageAlts?.[product.img] || product.name}
+            fallbackLabel={`Foto ${product.name} belum tersedia`}
+            width={400}
+            height={500}
+            referrerPolicy="no-referrer"
+            loading="lazy"
+            decoding="async"
+            className="block h-full w-full object-cover object-[center_20%] transition-transform duration-500 ease-out group-hover:scale-105"
+          />
         </a>
 
         <button
@@ -159,6 +148,7 @@ function ProductCard({
           </a>
         </h3>
         <p className="text-xs leading-[1.4] text-muted">{subtitle}</p>
+        <ProductMeta availability={product.availability} className="mt-1" />
 
         {hasDiscount ? (
           <div className="mt-1.5 flex flex-col gap-0.5">
@@ -274,31 +264,34 @@ export function ProductCatalog({
           </p>
         </div>
 
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex w-full flex-wrap items-center gap-3 md:w-auto">
+        <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
             <label htmlFor="shopCategorySelect" className="sr-only">
-              Kategori produk
+              Filter kategori produk
             </label>
             <select
               id="shopCategorySelect"
               value={activeCategory}
-              onChange={(e) => onCategoryChange(e.target.value as CategoryFilter)}
-              className="field-control w-full cursor-pointer sm:w-auto"
+              onChange={(event) => onCategoryChange(event.target.value as CategoryFilter)}
+              className="field-control min-w-0 w-full cursor-pointer text-xs sm:w-auto sm:text-sm"
+              aria-label="Filter kategori produk"
             >
               {tabs.map((tab) => (
                 <option key={tab.id} value={tab.id}>
-                  {tab.label}
+                  {tab.id === 'All' ? 'Kategori: Semua' : `Kategori: ${tab.label}`}
                 </option>
               ))}
             </select>
+
             <label htmlFor="shopSortSelect" className="sr-only">
               Urutkan produk
             </label>
             <select
               id="shopSortSelect"
               value={sortMode}
-              onChange={(e) => setSortMode(e.target.value as SortMode)}
-              className="field-control w-full cursor-pointer sm:w-auto"
+              onChange={(event) => setSortMode(event.target.value as SortMode)}
+              className="field-control min-w-0 w-full cursor-pointer text-xs sm:w-auto sm:text-sm"
+              aria-label="Urutkan produk"
             >
               <option value="featured">Urutkan: Unggulan</option>
               <option value="price-asc">Harga: Terendah</option>
@@ -307,7 +300,7 @@ export function ProductCatalog({
             </select>
           </div>
 
-          <div className="flex w-full flex-wrap items-center gap-3 md:w-auto">
+          <div className="w-full lg:w-72">
             <label htmlFor="shopSearchInput" className="sr-only">
               Cari produk
             </label>
@@ -316,9 +309,9 @@ export function ProductCatalog({
               id="shopSearchInput"
               type="search"
               value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
+              onChange={(event) => onSearchChange(event.target.value)}
               placeholder="Cari nama produk..."
-              className="field-control min-w-[12rem] w-full flex-1 md:w-auto md:flex-initial"
+              className="field-control w-full"
             />
           </div>
         </div>

@@ -19,10 +19,19 @@ import { Footer } from '../components/Footer';
 import { CartDrawer } from '../components/CartDrawer';
 import { ProductDetailModal } from '../components/ProductDetailModal';
 import { CheckoutModal } from '../components/CheckoutModal';
+import { PurchaseChoiceModal } from '../components/PurchaseChoiceModal';
 import { NavMenuOverlay } from '../components/NavMenuOverlay';
 import { InfoModal, Lightbox, Toast } from '../components/UtilityOverlays';
 import { runViewTransition } from '../lib/viewTransitions';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import {
+  cartItemKey,
+  createCartItem,
+  createPurchaseRequest,
+  getSelectedCartItems,
+  removePurchasedCartItems,
+  type PurchaseRequest,
+} from '../lib/cart';
 import { getCurrentUser, onAuthUserChange, signOut, type AuthUser } from '../lib/auth';
 import { SeoManager } from '../components/SeoManager';
 import { ProductPage } from './ProductPage';
@@ -39,6 +48,14 @@ import {
 
 const CART_KEY = 'locapola_cart_v1';
 const SECTION_IDS = ['home', 'collection', 'about', 'contact'];
+
+type PendingPurchaseAction = {
+  product: Product;
+  size?: string;
+  qty?: number;
+  variant?: string;
+  mode?: 'cart' | 'buy-now';
+};
 
 function loadCart(): CartItem[] {
   try {
@@ -61,7 +78,7 @@ export default function PublicStorefront() {
   const [catalogError, setCatalogError] = useState<string | null>(null);
 
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
-  const pendingCartActionRef = useRef<{ product: Product; size?: string; qty?: number; variant?: string } | null>(null);
+  const pendingCartActionRef = useRef<PendingPurchaseAction | null>(null);
 
   const [cart, setCart] = useState<CartItem[]>(loadCart);
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>('All');
@@ -72,6 +89,8 @@ export default function PublicStorefront() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [purchaseRequest, setPurchaseRequest] = useState<PurchaseRequest | null>(null);
+  const [directCheckoutItems, setDirectCheckoutItems] = useState<CartItem[] | null>(null);
   const [infoKey, setInfoKey] = useState<InfoModalKey | null>(null);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -79,6 +98,9 @@ export default function PublicStorefront() {
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const handleAddToCartRef = useRef<(product: Product, size?: string, qty?: number, variant?: string) => void>(() => {});
+  const handleBuyNowRef = useRef<
+    (product: Product, size?: string, qty?: number, variant?: string) => void | Promise<void>
+  >(() => {});
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -124,11 +146,17 @@ export default function PublicStorefront() {
   }, [navigatePublic, pathname, route]);
 
   useEffect(() => {
-    if (route.kind === 'private' && route.page === 'cart') setCartOpen(true);
-    if (route.kind === 'private' && route.page === 'checkout') setCheckoutOpen(true);
-    if (route.kind !== 'private') {
+    if (route.kind === 'private' && route.page === 'cart') {
+      setCartOpen(true);
+      setCheckoutOpen(false);
+      setDirectCheckoutItems(null);
+    } else if (route.kind === 'private' && route.page === 'checkout') {
+      setCheckoutOpen(true);
+      setCartOpen(false);
+    } else {
       setCartOpen(false);
       setCheckoutOpen(false);
+      setDirectCheckoutItems(null);
     }
     if (route.kind !== 'home') setSelectedProduct(null);
   }, [route]);
@@ -150,6 +178,7 @@ export default function PublicStorefront() {
             size?: string;
             qty?: number;
             variant?: string;
+            mode?: 'cart' | 'buy-now';
           };
           const product = products.find((p) => p.id === parsed.productId);
           if (product) {
@@ -158,6 +187,7 @@ export default function PublicStorefront() {
               size: parsed.size,
               qty: parsed.qty,
               variant: parsed.variant,
+              mode: parsed.mode === 'buy-now' ? 'buy-now' : 'cart',
             };
           }
         }
@@ -172,9 +202,10 @@ export default function PublicStorefront() {
     } catch {
       // ignore
     }
-    const { product, size, qty, variant } = pending;
+    const { product, size, qty, variant, mode = 'cart' } = pending;
     window.setTimeout(() => {
-      handleAddToCartRef.current?.(product, size, qty, variant);
+      if (mode === 'buy-now') void handleBuyNowRef.current?.(product, size, qty, variant);
+      else handleAddToCartRef.current?.(product, size, qty, variant);
     }, 0);
   }, [authUser, products]);
 
@@ -219,14 +250,22 @@ export default function PublicStorefront() {
       cartOpen ||
       checkoutOpen ||
       selectedProduct !== null ||
+      purchaseRequest !== null ||
       infoKey !== null ||
       lightboxIdx !== null;
 
-    document.body.style.overflow = anyOverlayOpen ? 'hidden' : '';
+    if (!anyOverlayOpen) return;
+    const body = document.body;
+    const root = document.documentElement;
+    const previousBodyOverflow = body.style.overflow;
+    const previousRootOverflow = root.style.overflow;
+    body.style.overflow = 'hidden';
+    root.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = '';
+      body.style.overflow = previousBodyOverflow;
+      root.style.overflow = previousRootOverflow;
     };
-  }, [menuOpen, cartOpen, checkoutOpen, selectedProduct, infoKey, lightboxIdx]);
+  }, [menuOpen, cartOpen, checkoutOpen, selectedProduct, purchaseRequest, infoKey, lightboxIdx]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -246,7 +285,8 @@ export default function PublicStorefront() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (lightboxIdx !== null) setLightboxIdx(null);
+        if (purchaseRequest !== null) setPurchaseRequest(null);
+        else if (lightboxIdx !== null) setLightboxIdx(null);
         else if (infoKey !== null) setInfoKey(null);
         else if (selectedProduct !== null) setSelectedProduct(null);
         else if (checkoutOpen) {
@@ -266,7 +306,7 @@ export default function PublicStorefront() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lightboxIdx, infoKey, selectedProduct, checkoutOpen, cartOpen, menuOpen, lookbookItems.length, navigatePublic, route]);
+  }, [lightboxIdx, infoKey, selectedProduct, purchaseRequest, checkoutOpen, cartOpen, menuOpen, lookbookItems.length, navigatePublic, route]);
 
   const scrollToSection = useCallback((id: string) => {
     if (id === 'home') {
@@ -316,6 +356,14 @@ export default function PublicStorefront() {
     [navigatePublic, route.kind]
   );
 
+  const handleRequestPurchase = useCallback(
+    (product: Product, size?: string, qty = 1, variant?: string) => {
+      setSelectedProduct(null);
+      setPurchaseRequest(createPurchaseRequest(product, size, qty, variant));
+    },
+    [],
+  );
+
   const handleSearchClick = useCallback(() => {
     if (route.kind === 'home') {
       scrollToSection('shop');
@@ -338,58 +386,88 @@ export default function PublicStorefront() {
 
   const closeCheckout = useCallback(() => {
     setCheckoutOpen(false);
+    setDirectCheckoutItems(null);
     if (route.kind === 'private' && route.page === 'checkout') navigatePublic('/cart');
   }, [navigatePublic, route]);
+
+  const redirectWithPendingPurchase = useCallback(
+    (
+      product: Product,
+      size: string | undefined,
+      qty: number,
+      variant: string | undefined,
+      mode: 'cart' | 'buy-now',
+    ) => {
+      pendingCartActionRef.current = { product, size, qty, variant, mode };
+      try {
+        window.sessionStorage.setItem(
+          'locapola_pending_cart_action',
+          JSON.stringify({ productId: product.id, size, qty, variant, mode }),
+        );
+      } catch {
+        // The in-memory fallback still covers the current page lifetime.
+      }
+      showToast(
+        mode === 'buy-now'
+          ? 'Silakan masuk dulu untuk melanjutkan pesanan.'
+          : 'Silakan masuk dulu untuk menambah ke tas.',
+      );
+      window.location.href = '/login';
+    },
+    [showToast],
+  );
 
   const handleAddToCart = useCallback(
     (product: Product, size?: string, qty = 1, variant?: string) => {
       if (!authUser) {
-        pendingCartActionRef.current = { product, size, qty, variant };
-        try {
-          window.sessionStorage.setItem(
-            'locapola_pending_cart_action',
-            JSON.stringify({ productId: product.id, size, qty, variant })
-          );
-        } catch {
-          // ignore
-        }
-        showToast('Silakan masuk dulu untuk menambah ke tas.');
-        window.location.href = '/login';
+        redirectWithPendingPurchase(product, size, qty, variant, 'cart');
         return;
       }
-      const chosenSize = size || product.sizes[0] || 'One Size';
-      const chosenVariant = variant || product.variants[0] || '';
+      const newItem = createCartItem(product, size, qty, variant);
+      const key = cartItemKey(newItem);
       setCart((prev) => {
-        const idx = prev.findIndex(
-          (i) => i.id === product.id && i.size === chosenSize && i.variant === chosenVariant
-        );
+        const idx = prev.findIndex((item) => cartItemKey(item) === key);
         if (idx >= 0) {
           const next = [...prev];
-          next[idx] = { ...next[idx], qty: next[idx].qty + qty };
+          next[idx] = { ...next[idx], qty: next[idx].qty + newItem.qty, selected: true };
           return next;
         }
-        return [
-          ...prev,
-          {
-            id: product.id,
-            name: product.name,
-            price: product.price,
-            img: product.img,
-            size: chosenSize,
-            variant: chosenVariant,
-            qty,
-          },
-        ];
+        return [...prev, newItem];
       });
-      const detail = [chosenVariant, chosenSize].filter(Boolean).join(', ');
+      const detail = [newItem.variant, newItem.size].filter(Boolean).join(', ');
       showToast(`${product.name} (${detail}) masuk ke tas`);
     },
-    [showToast, authUser]
+    [showToast, authUser, redirectWithPendingPurchase]
+  );
+
+  const handleBuyNow = useCallback(
+    async (product: Product, size?: string, qty = 1, variant?: string) => {
+      if (!authUser) {
+        redirectWithPendingPurchase(product, size, qty, variant, 'buy-now');
+        return;
+      }
+      if (isSupabaseConfigured && supabase) {
+        const { data } = await supabase.auth.getSession();
+        if (!data.session) {
+          redirectWithPendingPurchase(product, size, qty, variant, 'buy-now');
+          return;
+        }
+      }
+      setDirectCheckoutItems([createCartItem(product, size, qty, variant)]);
+      setPurchaseRequest(null);
+      setCartOpen(false);
+      navigatePublic('/checkout');
+    },
+    [authUser, navigatePublic, redirectWithPendingPurchase]
   );
 
   useEffect(() => {
     handleAddToCartRef.current = handleAddToCart;
   }, [handleAddToCart]);
+
+  useEffect(() => {
+    handleBuyNowRef.current = handleBuyNow;
+  }, [handleBuyNow]);
 
   const handleUpdateQty = useCallback((index: number, delta: number) => {
     setCart((prev) => {
@@ -407,9 +485,25 @@ export default function PublicStorefront() {
     setCart((prev) => prev.filter((_, i) => i !== index));
   }, []);
 
+  const handleToggleCartItem = useCallback((index: number) => {
+    setCart((prev) =>
+      prev.map((item, itemIndex) =>
+        itemIndex === index ? { ...item, selected: !(item.selected !== false) } : item,
+      ),
+    );
+  }, []);
+
+  const handleToggleAllCartItems = useCallback(() => {
+    setCart((prev) => {
+      const allSelected = prev.every((item) => item.selected !== false);
+      return prev.map((item) => ({ ...item, selected: !allSelected }));
+    });
+  }, []);
+
   const handleCheckout = useCallback(async () => {
-    if (cart.length === 0) {
-      showToast('Tas belanja kamu masih kosong.');
+    const itemsToCheckout = getSelectedCartItems(cart);
+    if (itemsToCheckout.length === 0) {
+      showToast('Pilih minimal satu item untuk checkout.');
       return;
     }
     if (isSupabaseConfigured && supabase) {
@@ -420,10 +514,24 @@ export default function PublicStorefront() {
         return;
       }
     }
+    setDirectCheckoutItems(null);
     setCartOpen(false);
     navigatePublic('/checkout');
-  }, [cart.length, navigatePublic, showToast]);
+  }, [cart, navigatePublic, showToast]);
 
+  const handleCompleteOrder = useCallback(
+    (purchasedItems: CartItem[]) => {
+      if (directCheckoutItems) {
+        setDirectCheckoutItems(null);
+        return;
+      }
+      setCart((prev) => removePurchasedCartItems(prev, purchasedItems));
+    },
+    [directCheckoutItems],
+  );
+
+  const selectedCartItems = getSelectedCartItems(cart);
+  const checkoutItems = directCheckoutItems ?? selectedCartItems;
   const totalBagCount = cart.reduce((sum, item) => sum + item.qty, 0);
 
   const loadingCatalog = (
@@ -444,7 +552,7 @@ export default function PublicStorefront() {
       return (
         <ProductPage
           product={product}
-          onAddToCart={handleAddToCart}
+          onPurchase={handleRequestPurchase}
           onOpenSizeGuide={() => setInfoKey('size')}
           onNavigate={navigatePublic}
         />
@@ -462,7 +570,7 @@ export default function PublicStorefront() {
           searchInputRef={searchInputRef}
           onCategoryChange={handleSelectCategoryAndScroll}
           onOpenProduct={handleOpenProduct}
-          onQuickAdd={(product) => handleAddToCart(product)}
+          onQuickAdd={handleRequestPurchase}
           onNavigate={navigatePublic}
         />
       );
@@ -487,7 +595,7 @@ export default function PublicStorefront() {
             onSearchChange={setSearchQuery}
             searchInputRef={searchInputRef}
             onOpenProduct={handleOpenProduct}
-            onQuickAdd={(product) => handleAddToCart(product)}
+            onQuickAdd={handleRequestPurchase}
           />
         )}
 
@@ -526,6 +634,7 @@ export default function PublicStorefront() {
         onSearchClick={handleSearchClick}
         onOpenBag={handleOpenBag}
         onOpenMenu={() => setMenuOpen(true)}
+        menuOpen={menuOpen}
       />
       <NavMenuOverlay
         open={menuOpen}
@@ -552,6 +661,8 @@ export default function PublicStorefront() {
         onClose={closeCart}
         onUpdateQty={handleUpdateQty}
         onRemoveItem={handleRemoveItem}
+        onToggleSelect={handleToggleCartItem}
+        onToggleSelectAll={handleToggleAllCartItems}
         onContinueShopping={() => {
           setCartOpen(false);
           navigatePublic(sectionHref('shop'));
@@ -562,15 +673,28 @@ export default function PublicStorefront() {
       <ProductDetailModal
         product={selectedProduct}
         onClose={() => runViewTransition(() => setSelectedProduct(null))}
-        onAddToCart={handleAddToCart}
+        onPurchase={handleRequestPurchase}
         onOpenSizeGuide={() => setInfoKey('size')}
       />
 
       <CheckoutModal
         open={checkoutOpen}
-        items={cart}
+        items={checkoutItems}
         onClose={closeCheckout}
-        onCompleteOrder={() => setCart([])}
+        onCompleteOrder={handleCompleteOrder}
+      />
+
+      <PurchaseChoiceModal
+        request={purchaseRequest}
+        onClose={() => setPurchaseRequest(null)}
+        onBuyNow={(request) => {
+          setPurchaseRequest(null);
+          void handleBuyNow(request.product, request.size, request.qty, request.variant);
+        }}
+        onAddToCart={(request) => {
+          setPurchaseRequest(null);
+          handleAddToCart(request.product, request.size, request.qty, request.variant);
+        }}
       />
 
       <InfoModal infoKey={infoKey} contentMap={infoContent} onClose={() => setInfoKey(null)} />
