@@ -33,6 +33,7 @@
   --locapola-pumice: #D5D0C7;
   --locapola-ash: #77736C;
   --locapola-graphite: #292723;
+  --locapola-brand: #96526B;
   --locapola-background: #F2F0EA;
   --locapola-foreground: #292723;
   --locapola-ink: #292723;
@@ -303,6 +304,7 @@
 }
 
 .brand-wordmark {
+  color: var(--locapola-brand);
   font-family: "Newsreader", Georgia, serif;
   font-weight: 600;
   letter-spacing: 0.16em;
@@ -406,15 +408,10 @@
   font-variant-numeric: tabular-nums;
 }
 
-.brand-mark {
-  /* Tints the mark image to Graphite #292723 on light surfaces. */
-  filter: brightness(0) saturate(100%) invert(12%) sepia(7%) saturate(500%)
-    hue-rotate(7deg) brightness(95%) contrast(92%);
-}
-
+.brand-mark,
 .brand-mark-on-light {
-  filter: brightness(0) saturate(100%) invert(12%) sepia(7%) saturate(500%)
-    hue-rotate(7deg) brightness(95%) contrast(92%);
+  /* Keep the owner-supplied purple mark unchanged on every surface. */
+  filter: none;
 }
 
 .shell-container {

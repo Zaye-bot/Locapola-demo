@@ -11,6 +11,8 @@ interface CartDrawerProps {
   onClose: () => void;
   onUpdateQty: (index: number, delta: number) => void;
   onRemoveItem: (index: number) => void;
+  onToggleSelect: (index: number) => void;
+  onToggleSelectAll: () => void;
   onContinueShopping: () => void;
   onCheckout: () => void;
 }
@@ -21,6 +23,8 @@ export function CartDrawer({
   onClose,
   onUpdateQty,
   onRemoveItem,
+  onToggleSelect,
+  onToggleSelectAll,
   onContinueShopping,
   onCheckout,
 }: CartDrawerProps) {
@@ -29,9 +33,13 @@ export function CartDrawer({
   useDialogFocus(open && mounted, drawerRef, onClose);
   if (!mounted) return null;
 
-  const { totalQty, subtotal, discount, discountLabel, total } = calculateCartTotals(items);
+  const selectedItems = items.filter((item) => item.selected !== false);
+  const { totalQty, subtotal, discount, discountLabel, total } = calculateCartTotals(selectedItems);
+  const allSelected = items.length > 0 && selectedItems.length === items.length;
   const promoHint =
-    totalQty === 1
+    totalQty === 0
+      ? 'Pilih minimal satu item yang ingin kamu beli.'
+      : totalQty === 1
       ? 'Tambah 1 produk lagi untuk mendapatkan diskon bundle Rp10.000.'
       : totalQty === 2
         ? 'Diskon Rp10.000 diterapkan. Tambah 1 produk lagi untuk diskon Rp20.000.'
@@ -66,6 +74,21 @@ export function CartDrawer({
           </button>
         </div>
 
+        {items.length > 0 && (
+          <div className="flex items-center justify-between gap-3 border-b border-line px-6 py-3 text-xs">
+            <label className="inline-flex items-center gap-2 font-medium text-ink">
+              <input
+                type="checkbox"
+                checked={allSelected}
+                onChange={onToggleSelectAll}
+                className="h-4 w-4 accent-[#96526B]"
+              />
+              Pilih semua
+            </label>
+            <span className="text-muted">{selectedItems.length} dari {items.length} dipilih</span>
+          </div>
+        )}
+
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 py-5">
           {items.length === 0 ? (
             <div className="m-auto flex flex-col items-center gap-3.5 px-4 py-8 text-center text-muted">
@@ -82,8 +105,15 @@ export function CartDrawer({
             items.map((item, idx) => (
               <div
                 key={`${item.id}-${item.variant}-${item.size}`}
-                className="motion-cart-item flex gap-3.5 border-b border-line pb-4"
+                className="motion-cart-item flex items-start gap-2.5 border-b border-line pb-4"
               >
+                <input
+                  type="checkbox"
+                  checked={item.selected !== false}
+                  onChange={() => onToggleSelect(idx)}
+                  aria-label={`Pilih ${item.name}${item.variant ? ` ${item.variant}` : ''} ${item.size}`}
+                  className="mt-3 h-4 w-4 shrink-0 accent-[#96526B]"
+                />
                 <ProductImage
                   src={item.img}
                   alt={item.name}
@@ -92,7 +122,7 @@ export function CartDrawer({
                   className="h-24 w-[4.75rem] shrink-0 rounded-xl bg-surface object-cover object-[center_20%]"
                 />
 
-                <div className="flex flex-1 flex-col gap-1">
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <div className="text-[15px] font-semibold text-ink">{item.name}</div>
                   <div className="text-sm leading-6 text-muted">
                     {item.variant && (
@@ -162,9 +192,10 @@ export function CartDrawer({
           <button
             type="button"
             onClick={onCheckout}
-            className="button-primary w-full"
+            disabled={selectedItems.length === 0}
+            className="button-primary w-full disabled:opacity-50"
           >
-            Lanjut ke Checkout
+            Beli Sekarang{selectedItems.length > 0 ? ` (${totalQty})` : ''}
           </button>
         </div>
       </div>

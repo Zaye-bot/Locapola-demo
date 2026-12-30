@@ -10,7 +10,7 @@ interface CheckoutModalProps {
   open: boolean;
   items: CartItem[];
   onClose: () => void;
-  onCompleteOrder: () => void;
+  onCompleteOrder: (purchasedItems: CartItem[]) => void;
 }
 
 interface OrderReceipt {
@@ -50,6 +50,7 @@ export function CheckoutModal({
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if (items.length === 0) return;
     const orderId = 'LCP-' + Date.now().toString().slice(-6);
     setReceipt({
       orderId,
@@ -74,7 +75,7 @@ export function CheckoutModal({
     setAddress('');
     setCity('');
     setPostal('');
-    onCompleteOrder();
+    onCompleteOrder(items);
     onClose();
   };
 

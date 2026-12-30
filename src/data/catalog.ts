@@ -61,6 +61,8 @@ export interface CartItem {
   size: string;
   variant: string;
   qty: number;
+  /** UI-only checkout selection; never treated as backend order data. */
+  selected?: boolean;
 }
 
 export const BRAND_ASSETS = {

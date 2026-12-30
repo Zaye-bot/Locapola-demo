@@ -14,14 +14,14 @@ import { useDialogFocus } from '../hooks/useDialogFocus';
 interface ProductDetailModalProps {
   product: Product | null;
   onClose: () => void;
-  onAddToCart: (product: Product, size: string, qty: number, variant: string) => void;
+  onPurchase: (product: Product, size: string, qty: number, variant: string) => void;
   onOpenSizeGuide: () => void;
 }
 
 export function ProductDetailModal({
   product,
   onClose,
-  onAddToCart,
+  onPurchase,
   onOpenSizeGuide,
 }: ProductDetailModalProps) {
   const mounted = useExitPresence(product !== null);
@@ -221,13 +221,10 @@ export function ProductDetailModal({
               </div>
               <button
                 type="button"
-                onClick={() => {
-                  onAddToCart(activeProduct, selectedSize, qty, selectedVariant);
-                  onClose();
-                }}
+                onClick={() => onPurchase(activeProduct, selectedSize, qty, selectedVariant)}
                 className="button-primary w-full sm:flex-1"
               >
-                Tambah ke Tas Belanja
+                Pesan
               </button>
             </div>
           </div>

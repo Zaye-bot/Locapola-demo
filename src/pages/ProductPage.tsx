@@ -9,12 +9,12 @@ import { ProductMeta } from '../components/ProductMeta';
 
 interface ProductPageProps {
   product: Product;
-  onAddToCart: (product: Product, size: string, qty: number, variant: string) => void;
+  onPurchase: (product: Product, size: string, qty: number, variant: string) => void;
   onOpenSizeGuide: () => void;
   onNavigate: (path: string) => void;
 }
 
-export function ProductPage({ product, onAddToCart, onOpenSizeGuide, onNavigate }: ProductPageProps) {
+export function ProductPage({ product, onPurchase, onOpenSizeGuide, onNavigate }: ProductPageProps) {
   const [selectedVariant, setSelectedVariant] = useState(product.variants[0] || '');
   const [selectedSize, setSelectedSize] = useState(product.sizes[0] || 'One Size');
   const [qty, setQty] = useState(1);
@@ -185,10 +185,10 @@ export function ProductPage({ product, onAddToCart, onOpenSizeGuide, onNavigate 
                 </div>
                 <button
                   type="button"
-                  onClick={() => onAddToCart(product, selectedSize, qty, selectedVariant)}
+                  onClick={() => onPurchase(product, selectedSize, qty, selectedVariant)}
                   className="button-primary w-full sm:flex-1"
                 >
-                  Tambah ke Tas Belanja
+                  Pesan
                 </button>
               </div>
             </div>
