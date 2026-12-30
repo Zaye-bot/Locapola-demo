@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import type { Product } from '../data/catalog';
 import {
@@ -91,7 +91,7 @@ export function FitAssistant({ product, selectedVariant, onClose, onSelectSize }
 
   return (
     <div
-      className="motion-backdrop fixed inset-0 z-[70] grid place-items-center bg-graphite/55 p-3 backdrop-blur-sm"
+      className="motion-backdrop fixed inset-0 z-[70] grid place-items-center bg-graphite/65 p-3"
       role="dialog"
       aria-modal="true"
       aria-labelledby="fit-assistant-title"
@@ -102,7 +102,7 @@ export function FitAssistant({ product, selectedVariant, onClose, onSelectSize }
       <section
         ref={dialogRef}
         tabIndex={-1}
-        className="motion-dialog relative max-h-[92dvh] w-full max-w-xl overflow-y-auto bg-background px-5 py-7 text-foreground sm:px-9 sm:py-9"
+        className="motion-dialog relative max-h-[92vh] dialog-max-height w-full max-w-xl overflow-y-auto bg-background px-5 py-7 text-foreground sm:px-9 sm:py-9"
       >
         <button type="button" onClick={onClose} aria-label="Tutup Fit Assistant" className="absolute right-4 top-4 grid h-10 w-10 place-items-center text-ink">
           <X size={18} />

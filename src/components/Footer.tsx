@@ -1,15 +1,23 @@
 import { useState, type FormEvent } from 'react';
 import { useParallax } from '../hooks/useParallax';
-import { ArrowUpRight, Instagram, MessageCircle, Music2, ShoppingBag, ShoppingCart } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import {
   BRAND_ASSETS,
   CATEGORIES,
+  SOCIAL_LINKS,
   WHATSAPP_CONTACT,
   type CategoryFilter,
   type InfoModalKey,
   type Product,
+  type SocialLinkId,
 } from '../data/catalog';
 import { categoryPath, sectionHref } from '../lib/routes';
+
+const LINKTREE_URL = 'https://linktr.ee/locapola';
+
+function socialHref(id: SocialLinkId): string {
+  return SOCIAL_LINKS.find((link) => link.id === id)?.href ?? LINKTREE_URL;
+}
 
 interface FooterProps {
   products: Product[];
@@ -170,7 +178,7 @@ export function Footer({
                       event.preventDefault();
                       onSelectCategory(link.id);
                     }}
-                    className="text-chalk/68 transition-all duration-200 hover:translate-x-1 hover:text-chalk"
+                    className="inline-block text-chalk/75 transition-colors hover:text-chalk hover:underline"
                   >
                     {link.label}
                   </a>
@@ -184,69 +192,28 @@ export function Footer({
               INFORMASI &amp; KEBIJAKAN
             </h3>
             <ul className="flex flex-col gap-3 text-sm">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('about')}
-                  className="text-chalk/68 transition-all duration-200 hover:translate-x-1 hover:text-chalk"
-                >
-                  Tentang Locapola
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onOpenInfo('size')}
-                  className="text-chalk/68 transition-all duration-200 hover:translate-x-1 hover:text-chalk"
-                >
-                  Panduan Ukuran
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onOpenInfo('shipping')}
-                  className="text-chalk/68 transition-all duration-200 hover:translate-x-1 hover:text-chalk"
-                >
-                  Informasi Pengiriman
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onOpenInfo('returns')}
-                  className="text-chalk/68 transition-all duration-200 hover:translate-x-1 hover:text-chalk"
-                >
-                  Kebijakan Pengembalian
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onOpenInfo('faq')}
-                  className="text-chalk/68 transition-all duration-200 hover:translate-x-1 hover:text-chalk"
-                >
-                  Tanya Jawab (FAQ)
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onOpenInfo('privacy')}
-                  className="text-chalk/68 transition-all duration-200 hover:translate-x-1 hover:text-chalk"
-                >
-                  Kebijakan Privasi
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onOpenInfo('terms')}
-                  className="text-chalk/68 transition-all duration-200 hover:translate-x-1 hover:text-chalk"
-                >
-                  Syarat &amp; Ketentuan
-                </button>
-              </li>
+              {[
+                { label: 'Tentang Locapola', href: sectionHref('about'), action: () => onNavigate('about') },
+                { label: 'Panduan Ukuran', href: '/#info', action: () => onOpenInfo('size') },
+                { label: 'Informasi Pengiriman', href: '/#info', action: () => onOpenInfo('shipping') },
+                { label: 'Kebijakan Pengembalian', href: '/#info', action: () => onOpenInfo('returns') },
+                { label: 'Tanya Jawab (FAQ)', href: '/#info', action: () => onOpenInfo('faq') },
+                { label: 'Kebijakan Privasi', href: '/#info', action: () => onOpenInfo('privacy') },
+                { label: 'Syarat & Ketentuan', href: '/#info', action: () => onOpenInfo('terms') },
+              ].map((link) => (
+                <li key={link.label}>
+                  <a
+                    href={link.href}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      link.action();
+                    }}
+                    className="inline-block text-chalk/75 transition-colors hover:text-chalk hover:underline"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -261,10 +228,10 @@ export function Footer({
               <div className="flex flex-wrap gap-2.5">
                 {[
                   { label: 'Instagram', href: 'https://linktr.ee/locapola', kind: 'ig' },
-                  { label: 'TikTok', href: 'https://linktr.ee/locapola', kind: 'tiktok' },
+                  { label: 'TikTok', href: socialHref('tiktok-shop'), kind: 'tiktok' },
                   { label: 'Shopee ID', href: 'https://linktr.ee/locapola', kind: 'shopee' },
-                  { label: 'Shopee MY', href: 'https://linktr.ee/locapola', kind: 'shopee' },
-                  { label: 'Shopee SG', href: 'https://linktr.ee/locapola', kind: 'shopee' },
+                  { label: 'Shopee MY', href: socialHref('shopee-my'), kind: 'shopee' },
+                  { label: 'Shopee SG', href: socialHref('shopee-sg'), kind: 'shopee' },
                   { label: 'Lazada', href: 'https://linktr.ee/locapola', kind: 'lazada' },
                 ].map((item) => (
                   <a
@@ -309,8 +276,8 @@ export function Footer({
                 Anda punya pertanyaan? Kami siap membantu.
               </p>
               <div className="mt-2 flex gap-4 text-xs text-chalk/68">
-                <a href="https://linktr.ee/locapola" target="_blank" rel="noopener noreferrer" className="hover:text-chalk">Kontak</a>
-                <a href="https://linktr.ee/locapola" target="_blank" rel="noopener noreferrer" className="hover:text-chalk">Bantuan</a>
+                <a href={WHATSAPP_CONTACT.href} target="_blank" rel="noopener noreferrer" className="inline-block py-2 hover:text-chalk hover:underline">Kontak</a>
+                <a href="/#info" onClick={(event) => { event.preventDefault(); onOpenInfo('support'); }} className="inline-block py-2 hover:text-chalk hover:underline">Bantuan</a>
               </div>
             </div>
 

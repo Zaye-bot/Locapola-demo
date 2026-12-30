@@ -9,7 +9,6 @@ const baseProps = {
   onNavigate: () => {},
   onSearchClick: () => {},
   onOpenBag: () => {},
-  onOpenMenu: () => {},
 };
 
 test('logged-out navbar keeps the login action and uses the Locapola wordmark', () => {
@@ -17,6 +16,8 @@ test('logged-out navbar keeps the login action and uses the Locapola wordmark', 
   assert.match(html, /Masuk atau daftar/);
   assert.match(html, /locapola-logo\.svg/);
   assert.doesNotMatch(html, /href="\/account"/);
+  assert.doesNotMatch(html, /Buka menu navigasi/);
+  assert.doesNotMatch(html, /id="site-menu"/);
 });
 
 test('logged-in navbar replaces login with the account avatar link', () => {
