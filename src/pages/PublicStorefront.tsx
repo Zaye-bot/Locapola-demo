@@ -527,12 +527,12 @@ export default function PublicStorefront() {
   }, [cart, navigatePublic, showToast]);
 
   const handleCompleteOrder = useCallback(
-    (purchasedItems: CartItem[]) => {
+    (purchasedItems?: CartItem[]) => {
       if (directCheckoutItems) {
         setDirectCheckoutItems(null);
         return;
       }
-      setCart((prev) => removePurchasedCartItems(prev, purchasedItems));
+      if (purchasedItems) setCart((prev) => removePurchasedCartItems(prev, purchasedItems));
     },
     [directCheckoutItems],
   );
