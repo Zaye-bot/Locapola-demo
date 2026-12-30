@@ -22,6 +22,7 @@ import { CheckoutModal } from '../components/CheckoutModal';
 import { PurchaseChoiceModal } from '../components/PurchaseChoiceModal';
 import { NavMenuOverlay } from '../components/NavMenuOverlay';
 import { InfoModal, Lightbox, Toast } from '../components/UtilityOverlays';
+import { runViewTransition } from '../lib/viewTransitions';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import {
   cartItemKey,
@@ -31,7 +32,7 @@ import {
   removePurchasedCartItems,
   type PurchaseRequest,
 } from '../lib/cart';
-import { getCurrentUser, onAuthUserChange, type AuthUser } from '../lib/auth';
+import { getCurrentUser, onAuthUserChange, signOut, type AuthUser } from '../lib/auth';
 import { SeoManager } from '../components/SeoManager';
 import { ProductPage } from './ProductPage';
 import { CategoryPage } from './CategoryPage';
@@ -349,7 +350,7 @@ export default function PublicStorefront() {
 
   const handleOpenProduct = useCallback(
     (product: Product) => {
-      if (route.kind === 'home') setSelectedProduct(product);
+      if (route.kind === 'home') runViewTransition(() => setSelectedProduct(product));
       else navigatePublic(productPath(product.id));
     },
     [navigatePublic, route.kind]
@@ -624,6 +625,11 @@ export default function PublicStorefront() {
         bagCount={totalBagCount}
         activeSection={activeSection}
         authUser={authUser}
+        onSignOut={async () => {
+          await signOut();
+          setAuthUser(null);
+          showToast('Kamu sudah keluar.');
+        }}
         onNavigate={handleNavigate}
         onSearchClick={handleSearchClick}
         onOpenBag={handleOpenBag}
@@ -666,7 +672,7 @@ export default function PublicStorefront() {
 
       <ProductDetailModal
         product={selectedProduct}
-        onClose={() => setSelectedProduct(null)}
+        onClose={() => runViewTransition(() => setSelectedProduct(null))}
         onPurchase={handleRequestPurchase}
         onOpenSizeGuide={() => setInfoKey('size')}
       />

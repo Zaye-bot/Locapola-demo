@@ -41,6 +41,11 @@ export interface Product {
   description: string;
   /** Live inventory is unknown for the local fallback catalog. */
   availability?: ProductAvailability;
+  /** Available stock quantity when inventory is verified. */
+  stock?: number;
+  /** Customer rating (0-5) for display. */
+  rating?: number;
+  reviewCount?: number;
   /** Preserve owner-provided image alt text when it is available. */
   imageAlts?: Record<string, string>;
   /** Do not emit a single Offer when variant prices need separate offers. */
@@ -685,14 +690,14 @@ export const INFO_CONTENT: Record<InfoModalKey, { title: string; paragraphs: str
   returns: {
     title: 'Penukaran & Pengembalian',
     paragraphs: [
-      'Permintaan penukaran ukuran atau keluhan produk dapat diajukan melalui kanal layanan pelanggan resmi LOCAPOLA dengan menyertakan nomor pesanan dan dokumentasi unboxing. Ketentuan detail mengikuti kebijakan resmi toko.',
+      'Penukaran ukuran atau keluhan produk bisa diajukan lewat kanal layanan pelanggan resmi LOCAPOLA, dengan menyertakan nomor pesanan dan video unboxing. Ketentuan detail mengikuti kebijakan resmi toko.',
     ],
   },
   faq: {
     title: 'Pertanyaan yang Sering Diajukan',
     paragraphs: [
       'Bagaimana cara memesan? Pilih produk, warna, dan ukuran yang diinginkan, masukkan ke tas belanja, lalu lanjutkan ke halaman checkout.',
-      'Bagaimana status pembayaran di website ini? Checkout menampilkan ringkasan pesanan dalam mode demo. Payment gateway belum terhubung.',
+      'Status pembayaran di website ini? Checkout menampilkan ringkasan pesanan dalam mode demo, payment gateway belum terhubung.',
     ],
   },
   privacy: {
@@ -710,7 +715,7 @@ export const INFO_CONTENT: Record<InfoModalKey, { title: string; paragraphs: str
   support: {
     title: 'Layanan Pelanggan',
     paragraphs: [
-      'Untuk bantuan pemesanan, pertanyaan ukuran, atau konfirmasi stok, silakan hubungi admin resmi LOCAPOLA melalui WhatsApp atau DM Instagram resmi.',
+      'Untuk bantuan pemesanan, pertanyaan ukuran, atau konfirmasi stok, hubungi admin resmi LOCAPOLA lewat WhatsApp atau DM Instagram resmi.',
     ],
   },
 };

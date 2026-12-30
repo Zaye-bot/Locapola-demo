@@ -1,6 +1,14 @@
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
-import { DEMO_IDENTITIES } from '../data/demoData';
-import type { AdminRole, AdminSession, AdminUser } from '../types/admin';
+import type { AdminRole, AdminSession, AdminUser, DemoIdentity } from '../types/admin';
+
+// Lazy-load demo data only in development to keep it out of production bundles.
+let demoIdentitiesPromise: Promise<DemoIdentity[]> | null = null;
+function loadDemoIdentities(): Promise<DemoIdentity[]> {
+  if (!demoIdentitiesPromise) {
+    demoIdentitiesPromise = import('../data/demoData').then((m) => m.DEMO_IDENTITIES);
+  }
+  return demoIdentitiesPromise;
+}
 
 export interface AuthService {
   readonly mode: 'DEMO' | 'SERVER';
@@ -209,6 +217,7 @@ class DemoAuthService implements AuthService {
   }
 
   async signIn(email: string, password: string): Promise<AdminSession> {
+    const DEMO_IDENTITIES = await loadDemoIdentities();
     const normalizedEmail = email.trim().toLowerCase();
     const identity = DEMO_IDENTITIES.find((item) => item.email === normalizedEmail);
     if (!identity || identity.password !== password) {
@@ -251,9 +260,25 @@ const supabaseAuthService = new SupabaseAuthService();
 const demoAuthService = new DemoAuthService();
 
 export function isLiveAuthEnabled(): boolean {
+  // Demo mode is only available in development. In production, Supabase must be configured.
+  if (import.meta.env.PROD && !isSupabaseConfigured) return false;
   return isSupabaseConfigured && Boolean(supabase);
 }
 
 export function getAuthService(): AuthService {
+  if (import.meta.env.PROD && !isSupabaseConfigured) {
+    // In production without Supabase, return a service that always fails.
+    return {
+      mode: 'SERVER' as const,
+      getSession: async () => null,
+      signIn: async () => { throw new AuthError('Supabase belum dikonfigurasi. Hubungi administrator.'); },
+      signInWithOAuth: async () => { throw new AuthError('Supabase belum dikonfigurasi. Hubungi administrator.'); },
+      signInWithOtp: async () => { throw new AuthError('Supabase belum dikonfigurasi. Hubungi administrator.'); },
+      resetPassword: async () => { throw new AuthError('Supabase belum dikonfigurasi. Hubungi administrator.'); },
+      signOut: async () => {},
+      canClaimFirstOwner: async () => false,
+      registerFirstOwner: async () => { throw new AuthError('Supabase belum dikonfigurasi. Hubungi administrator.'); },
+    };
+  }
   return isLiveAuthEnabled() ? supabaseAuthService : demoAuthService;
 }

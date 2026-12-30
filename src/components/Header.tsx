@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { BRAND_ASSETS, NAV_ITEMS } from '../data/catalog';
 import { sectionHref } from '../lib/routes';
 import type { AuthUser } from '../lib/auth';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { AccountAvatar } from './AccountAvatar';
 import { HeaderUtilityIcon } from './HeaderUtilityIcon';
 
@@ -9,6 +11,7 @@ interface HeaderProps {
   bagCount: number;
   activeSection: string;
   authUser?: AuthUser | null;
+  onSignOut?: () => void;
   onNavigate: (id: string) => void;
   onSearchClick: () => void;
   onOpenBag: () => void;
@@ -20,6 +23,7 @@ export function Header({
   bagCount,
   activeSection,
   authUser = null,
+  onSignOut,
   onNavigate,
   onSearchClick,
   onOpenBag,
@@ -27,7 +31,42 @@ export function Header({
   menuOpen = false,
 }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [adminRole, setAdminRole] = useState<string | null>(null);
+  const accountMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!authUser || !isSupabaseConfigured || !supabase) {
+      setAdminRole(null);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      const { data } = await supabase
+        .from('admin_users')
+        .select('role,is_active')
+        .eq('user_id', authUser.id)
+        .maybeSingle();
+      if (cancelled) return;
+      if (data && data.is_active) setAdminRole(String(data.role));
+      else setAdminRole(null);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [authUser]);
   const accountLabel = authUser?.name || authUser?.email || 'akun';
+
+  useEffect(() => {
+    if (!accountMenuOpen) return;
+    const onClick = (e: MouseEvent) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) {
+        setAccountMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onClick);
+    return () => document.removeEventListener('mousedown', onClick);
+  }, [accountMenuOpen]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -101,14 +140,64 @@ export function Header({
 
         <div className="header-utilities flex shrink-0 items-center gap-3 sm:gap-5 lg:gap-6">
           {authUser ? (
-            <a
-              href="/account"
-              aria-label={`Akun ${accountLabel}`}
-              title={accountLabel}
-              className="header-utility"
-            >
-              <AccountAvatar user={authUser} />
-            </a>
+            <div ref={accountMenuRef} className="relative flex items-center gap-1">
+              <a
+                href="/account"
+                aria-label={`Akun ${accountLabel}`}
+                title={accountLabel}
+                className="header-utility"
+              >
+                <AccountAvatar user={authUser} />
+              </a>
+              <button
+                type="button"
+                onClick={() => setAccountMenuOpen((v) => !v)}
+                aria-label="Buka menu akun"
+                aria-expanded={accountMenuOpen}
+                aria-controls="account-menu"
+                aria-haspopup="menu"
+                className="grid h-8 w-6 place-items-center rounded-full text-muted transition-colors hover:bg-surface hover:text-ink"
+              >
+                <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+              {accountMenuOpen && (
+                <div
+                  id="account-menu"
+                  className="absolute right-0 top-full mt-2 w-44 rounded-xl border border-line bg-card py-1 shadow-lg z-50"
+                >
+                  <p className="px-3 py-2 text-xs text-muted truncate">{accountLabel}</p>
+                  <a
+                    href="/account"
+                    onClick={() => setAccountMenuOpen(false)}
+                    className="block px-3 py-2 text-sm text-ink hover:bg-surface"
+                  >
+                    Akun
+                  </a>
+                  {adminRole && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAccountMenuOpen(false);
+                        window.location.assign('/admin');
+                      }}
+                      className="w-full px-3 py-2 text-left text-sm text-ink hover:bg-surface"
+                    >
+                      Developer
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAccountMenuOpen(false);
+                      onSignOut?.();
+                    }}
+                    className="w-full px-3 py-2 text-left text-sm text-ink hover:bg-surface"
+                  >
+                    Keluar
+                  </button>
+                </div>
+              )}
+            </div>
           ) : (
             <a
               href="/login"

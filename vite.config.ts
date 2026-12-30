@@ -55,6 +55,15 @@ export default defineConfig(() => {
     optimizeDeps: {
       include: ['react', 'react-dom', 'react-dom/client', 'lucide-react'],
     },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('demoData')) return 'demo-data';
+          },
+        },
+      },
+    },
     resolve: {
       dedupe: ['react', 'react-dom'],
       alias: {
@@ -62,6 +71,11 @@ export default defineConfig(() => {
       },
     },
     server: {
+      headers: {
+        'X-Content-Type-Options': 'nosniff',
+        'X-Frame-Options': 'DENY',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
+      },
       // Preview hosts are dynamic in the development sandbox.
       allowedHosts: true as const,
       // HMR is disabled in AI Studio via DISABLE_HMR env var.

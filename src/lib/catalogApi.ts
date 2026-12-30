@@ -1,6 +1,6 @@
 import { supabase, isSupabaseConfigured } from './supabase';
 import { mapVariantImagesByVariantId } from './productImages';
-import { getProductAvailability, type InventoryRow } from './inventory';
+import { getProductAvailability, getVerifiedStock, type InventoryRow } from './inventory';
 import type {
   CategoryItem,
   InfoModalKey,
@@ -152,6 +152,7 @@ function mapProduct(
     availability: inventoryVerified
       ? getProductAvailability(variants, inventoryRows)
       : 'unknown',
+    stock: inventoryVerified ? getVerifiedStock(variants, inventoryRows) : undefined,
     imageAlts,
     hasPriceOverrides: variants.some((variant) => variant.price_override_idr != null),
   };

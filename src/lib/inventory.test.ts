@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getAvailableQuantity, getProductAvailability } from './inventory';
+import { getAvailableQuantity, getProductAvailability, getVerifiedStock } from './inventory';
 
 const variants = [
   { id: 'one', is_active: true },
@@ -40,6 +40,30 @@ test('missing inventory rows never become a fabricated stock claim', () => {
     'unknown',
   );
   assert.equal(getProductAvailability(variants, []), 'unknown');
+});
+
+test('verified stock requires every active variant to have a valid row', () => {
+  assert.equal(
+    getVerifiedStock(variants, [
+      { variant_id: 'one', quantity_on_hand: 5, quantity_reserved: 2 },
+      { variant_id: 'two', quantity_on_hand: 3, quantity_reserved: 1 },
+    ]),
+    5,
+  );
+  assert.equal(
+    getVerifiedStock(variants, [
+      { variant_id: 'one', quantity_on_hand: 5, quantity_reserved: 2 },
+    ]),
+    undefined,
+  );
+  assert.equal(
+    getVerifiedStock(variants, [
+      { variant_id: 'one', quantity_on_hand: Number.NaN, quantity_reserved: 0 },
+      { variant_id: 'two', quantity_on_hand: 3, quantity_reserved: 1 },
+    ]),
+    undefined,
+  );
+  assert.equal(getVerifiedStock([{ id: 'old', is_active: false }], []), undefined);
 });
 
 test('inactive variant inventory is ignored', () => {

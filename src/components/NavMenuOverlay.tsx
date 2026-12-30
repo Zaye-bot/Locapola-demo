@@ -43,7 +43,7 @@ export function NavMenuOverlay({
     <div
       aria-hidden={!open}
       inert={!open}
-      className={`motion-backdrop fixed inset-0 z-50 flex justify-end bg-graphite/55 ${open ? '' : 'motion-exit pointer-events-none'}`}
+      className={`motion-backdrop fixed inset-0 z-50 flex justify-end bg-transparent ${open ? '' : 'motion-exit pointer-events-none'}`}
       role="dialog"
       aria-modal="true"
       aria-label="Navigasi situs"

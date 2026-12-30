@@ -33,7 +33,7 @@ export function OverviewPage() {
 
           <div className="grid gap-6 lg:grid-cols-2">
             <Card>
-              <h2 className="mb-3 font-editorial text-xl font-semibold">Pesanan Terbaru</h2>
+              <h2 className="mb-4 font-editorial text-lg font-semibold tracking-tight">Pesanan Terbaru</h2>
               <DataTable>
                 <thead>
                   <tr>
@@ -57,7 +57,7 @@ export function OverviewPage() {
             </Card>
 
             <Card>
-              <h2 className="mb-3 font-editorial text-xl font-semibold">Perubahan Stok Terbaru</h2>
+              <h2 className="mb-4 font-editorial text-lg font-semibold tracking-tight">Perubahan Stok Terbaru</h2>
               <DataTable>
                 <thead>
                   <tr>
