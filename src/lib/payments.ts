@@ -16,9 +16,15 @@ export interface MidtransPayment {
   total: number;
 }
 
+export interface ShippingSelection {
+  cost: number;
+  label: string;
+}
+
 export async function createMidtransPayment(
   items: CartItem[],
-  customer: CheckoutCustomer
+  customer: CheckoutCustomer,
+  shipping?: ShippingSelection,
 ): Promise<MidtransPayment> {
   let response: Response;
   try {
@@ -33,6 +39,8 @@ export async function createMidtransPayment(
           qty: item.qty,
         })),
         customer,
+        shippingCost: shipping?.cost ?? 0,
+        shippingLabel: shipping?.label ?? '',
       }),
     });
   } catch {

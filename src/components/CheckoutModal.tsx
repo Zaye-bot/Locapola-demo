@@ -1,7 +1,8 @@
 import { useRef, useState, type FormEvent } from 'react';
+import { createMidtransPayment, type ShippingSelection } from '../lib/payments';
 import { X } from 'lucide-react';
 import { calculateCartTotals, formatRp, type CartItem } from '../data/catalog';
-import { createMidtransPayment } from '../lib/payments';
+
 import { overlayExitClasses } from '../lib/overlayClasses';
 import { useExitPresence } from '../hooks/useExitPresence';
 import { useDialogFocus } from '../hooks/useDialogFocus';
@@ -10,7 +11,7 @@ interface CheckoutModalProps {
   open: boolean;
   items: CartItem[];
   onClose: () => void;
-  onCompleteOrder: () => void;
+  onCompleteOrder: (purchasedItems?: CartItem[]) => void;
 }
 
 export function CheckoutModal({
@@ -28,12 +29,73 @@ export function CheckoutModal({
   const [postal, setPostal] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
+
+  const [destinationQuery, setDestinationQuery] = useState('');
+  const [destinations, setDestinations] = useState<{ id: string; label: string }[]>([]);
+  const [destinationLoading, setDestinationLoading] = useState(false);
+  const [selectedDestination, setSelectedDestination] = useState<{ id: string; label: string } | null>(null);
+  const [shippingServices, setShippingServices] = useState<
+    { courier: string; courierName: string; service: string; description: string; cost: number; etd: string }[]
+  >([]);
+  const [shippingLoading, setShippingLoading] = useState(false);
+  const [shippingError, setShippingError] = useState<string | null>(null);
+  const [selectedServiceIndex, setSelectedServiceIndex] = useState<number | null>(null);
   const mounted = useExitPresence(open);
   useDialogFocus(open && mounted, dialogRef, onClose);
 
   if (!mounted) return null;
 
-  const { subtotal, discount, discountLabel, total } = calculateCartTotals(items);
+  const { subtotal, discount, discountLabel, total: productTotal } = calculateCartTotals(items);
+  const weightGrams = Math.max(200, items.reduce((sum, item) => sum + item.qty, 0) * 200);
+  const selectedService = selectedServiceIndex !== null ? shippingServices[selectedServiceIndex] : null;
+  const shippingCost = selectedService?.cost ?? 0;
+  const grandTotal = productTotal + shippingCost;
+
+  const searchDestinations = async () => {
+    const query = destinationQuery.trim();
+    if (query.length < 3) {
+      setShippingError('Ketik minimal 3 huruf nama kota/kabupaten.');
+      return;
+    }
+    setDestinationLoading(true);
+    setShippingError(null);
+    try {
+      const response = await fetch(`/api/shipping/destinations?search=${encodeURIComponent(query)}`);
+      const data = (await response.json().catch(() => null)) as { data?: { id: string; label: string }[]; error?: string } | null;
+      if (!response.ok) throw new Error(data?.error || 'Gagal mencari tujuan.');
+      setDestinations(data?.data ?? []);
+      if ((data?.data ?? []).length === 0) setShippingError('Tujuan tidak ditemukan. Coba nama kota lain.');
+    } catch (error) {
+      setShippingError(error instanceof Error ? error.message : 'Gagal mencari tujuan.');
+    } finally {
+      setDestinationLoading(false);
+    }
+  };
+
+  const loadShippingCosts = async (destination: { id: string; label: string }) => {
+    setSelectedDestination(destination);
+    setShippingServices([]);
+    setSelectedServiceIndex(null);
+    setShippingLoading(true);
+    setShippingError(null);
+    try {
+      const response = await fetch('/api/shipping/cost', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ destinationId: destination.id, weightGrams }),
+      });
+      const data = (await response.json().catch(() => null)) as
+        | { data?: { courier: string; courierName: string; service: string; description: string; cost: number; etd: string }[]; error?: string }
+        | null;
+      if (!response.ok) throw new Error(data?.error || 'Gagal menghitung ongkos kirim.');
+      setShippingServices(data?.data ?? []);
+      if ((data?.data ?? []).length === 0) setShippingError('Tidak ada layanan pengiriman tersedia.');
+    } catch (error) {
+      setShippingError(error instanceof Error ? error.message : 'Gagal menghitung ongkos kirim.');
+    } finally {
+      setShippingLoading(false);
+    }
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -41,15 +103,22 @@ export function CheckoutModal({
     setSubmitting(true);
     setPayError(null);
     try {
-      const payment = await createMidtransPayment(items, {
-        name: name.trim(),
-        email: email.trim(),
-        phone: phone.trim(),
-        address: address.trim(),
-        city: city.trim(),
-        postal: postal.trim(),
-      });
-      onCompleteOrder();
+      const shipping: ShippingSelection | undefined = selectedService
+        ? { cost: selectedService.cost, label: `${selectedService.courierName} ${selectedService.service}`.trim() }
+        : undefined;
+      const payment = await createMidtransPayment(
+        items,
+        {
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          address: address.trim(),
+          city: city.trim(),
+          postal: postal.trim(),
+        },
+        shipping,
+      );
+      onCompleteOrder(items);
       window.location.assign(payment.redirectUrl);
     } catch (error) {
       setPayError(error instanceof Error ? error.message : 'Pembayaran tidak dapat dimulai.');
@@ -202,6 +271,63 @@ export function CheckoutModal({
                 </div>
               </div>
 
+              <div className="border border-line bg-background p-4 text-xs leading-[1.5] text-ink">
+                <p className="mb-2 font-semibold uppercase tracking-[0.08em]">Pengiriman (RajaOngkir)</p>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={destinationQuery}
+                    onChange={(e) => setDestinationQuery(e.target.value)}
+                    placeholder="Ketik kota/kabupaten tujuan"
+                    className="field-control flex-1"
+                  />
+                  <button type="button" onClick={searchDestinations} disabled={destinationLoading} className="button-secondary px-3">
+                    {destinationLoading ? 'Mencari...' : 'Cari'}
+                  </button>
+                </div>
+                {destinations.length > 0 && (
+                  <select
+                    className="field-control mt-2 w-full"
+                    value={selectedDestination?.id ?? ''}
+                    onChange={(e) => {
+                      const found = destinations.find((d) => d.id === e.target.value);
+                      if (found) void loadShippingCosts(found);
+                    }}
+                  >
+                    <option value="">Pilih tujuan</option>
+                    {destinations.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.label}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                {shippingLoading && <p className="mt-2 text-muted">Menghitung ongkos kirim...</p>}
+                {shippingServices.length > 0 && (
+                  <div className="mt-2 space-y-1.5">
+                    {shippingServices.map((service, index) => (
+                      <label key={`${service.courier}-${service.service}-${index}`} className="flex items-start gap-2 border border-line bg-card p-2">
+                        <input
+                          type="radio"
+                          name="shippingService"
+                          checked={selectedServiceIndex === index}
+                          onChange={() => setSelectedServiceIndex(index)}
+                        />
+                        <span className="flex-1">
+                          <span className="font-medium">{service.courierName} {service.service}</span>
+                          <span className="block text-[11px] text-muted">
+                            {service.description} {service.etd ? `• Est. ${service.etd}` : ''}
+                          </span>
+                        </span>
+                        <span className="tabular-price font-semibold">{formatRp(service.cost)}</span>
+                      </label>
+                    ))}
+                  </div>
+                )}
+                {shippingError && <p className="mt-2 text-[#7A2E2A]">{shippingError}</p>}
+                <p className="mt-2 text-[11px] text-muted">Berat estimasi: {weightGrams} g. Jika Komerce belum terhubung, isi API key di .env.</p>
+              </div>
+
               <div className="border border-line bg-background px-4 py-3 text-xs leading-[1.5] text-ink">
                 <strong>Pembayaran Midtrans Sandbox</strong>
                 <br />
@@ -261,13 +387,11 @@ export function CheckoutModal({
                 )}
                 <div className="flex justify-between">
                   <span>Ongkos Kirim</span>
-                  <span className="text-right text-xs text-muted">
-                    Dihitung saat konfirmasi
-                  </span>
+                  <span className="tabular-price">{shippingCost > 0 ? formatRp(shippingCost) : 'Pilih layanan'}</span>
                 </div>
                 <div className="flex justify-between border-t border-line pt-3 text-[15px] font-semibold text-ink">
                   <span>Total Pembayaran</span>
-                  <span className="tabular-price">{formatRp(total)}</span>
+                  <span className="tabular-price">{formatRp(grandTotal)}</span>
                 </div>
               </div>
             </div>

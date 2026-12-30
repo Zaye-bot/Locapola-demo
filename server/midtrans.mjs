@@ -71,8 +71,21 @@ function splitName(name) {
   };
 }
 
-export function buildSnapPayload({ orderId, lines, customer, finishUrl, expiryHours = 24 }) {
+export function buildSnapPayload({ orderId, lines, customer, finishUrl, expiryHours = 24, shipping = null }) {
   const totals = calculateTotals(lines);
+  const shippingCost = Number(shipping?.cost) || 0;
+  const shippingLabel = shipping?.label || 'Ongkos kirim';
+  const itemDetails = [...totals.itemDetails];
+  let total = totals.total;
+  if (shippingCost > 0) {
+    itemDetails.push({
+      id: 'SHIPPING-COST',
+      name: String(shippingLabel).slice(0, 50),
+      price: shippingCost,
+      quantity: 1,
+    });
+    total += shippingCost;
+  }
   const name = splitName(customer.name);
   const address = {
     first_name: name.first,
@@ -85,8 +98,8 @@ export function buildSnapPayload({ orderId, lines, customer, finishUrl, expiryHo
   };
 
   return {
-    transaction_details: { order_id: orderId, gross_amount: totals.total },
-    item_details: totals.itemDetails,
+    transaction_details: { order_id: orderId, gross_amount: total },
+    item_details: itemDetails,
     customer_details: {
       first_name: name.first,
       last_name: name.last || undefined,

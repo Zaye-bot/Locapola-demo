@@ -12,6 +12,7 @@ import {
   verifyMidtransSignature,
 } from './midtrans.mjs';
 import { PricingError, priceCartItems } from './supabasePricing.mjs';
+import { calculateShipping, isShippingConfigured, searchDestinations } from './komerceShipping.mjs';
 
 class HttpError extends Error {
   constructor(status, message) {
@@ -105,8 +106,12 @@ export function createApiApp() {
       const serverKey = readServerKey();
       const customer = readCustomer(req.body?.customer);
       const lines = await priceCartItems(req.body?.items);
+      const shippingCost = Number(req.body?.shippingCost);
+      const safeShippingCost = Number.isFinite(shippingCost) && shippingCost >= 0 ? shippingCost : 0;
+      const shippingLabel = typeof req.body?.shippingLabel === 'string' ? req.body.shippingLabel.trim().slice(0, 80) : '';
       const totals = calculateTotals(lines);
-      if (totals.total < 1) {
+      const total = totals.total + safeShippingCost;
+      if (total < 1) {
         throw new HttpError(400, 'Total pembayaran harus lebih dari Rp0.');
       }
 
@@ -118,6 +123,7 @@ export function createApiApp() {
         lines,
         customer,
         finishUrl: `${siteOrigin}/`,
+        shipping: { cost: safeShippingCost, label: shippingLabel || 'Ongkos kirim' },
       });
 
       let snapResponse;
@@ -148,7 +154,7 @@ export function createApiApp() {
         orderId,
         token: typeof snapData.token === 'string' ? snapData.token : null,
         redirectUrl,
-        total: totals.total,
+        total,
       });
     } catch (error) {
       if (error instanceof HttpError || error instanceof PricingError) {
@@ -214,6 +220,37 @@ export function createApiApp() {
         return;
       }
       res.status(500).json({ error: 'Gagal memeriksa status pembayaran.' });
+    }
+  });
+
+  app.get('/api/shipping/destinations', async (req, res) => {
+    try {
+      const query = typeof req.query.search === 'string' ? req.query.search.trim() : '';
+      if (query.length < 3) {
+        res.json({ data: [] });
+        return;
+      }
+      const data = await searchDestinations(query);
+      res.json({ data });
+    } catch (error) {
+      const status = error instanceof HttpError ? error.status : 503;
+      res.status(status).json({ error: error instanceof Error ? error.message : 'Gagal mencari tujuan.' });
+    }
+  });
+
+  app.post('/api/shipping/cost', async (req, res) => {
+    try {
+      const destinationId = typeof req.body?.destinationId === 'string' ? req.body.destinationId.trim() : '';
+      const weightGrams = Number(req.body?.weightGrams);
+      if (!destinationId) throw new HttpError(400, 'Tujuan pengiriman wajib dipilih.');
+      if (!Number.isFinite(weightGrams) || weightGrams < 1) {
+        throw new HttpError(400, 'Berat pengiriman tidak valid.');
+      }
+      const data = await calculateShipping({ destinationId, weightGrams });
+      res.json({ data });
+    } catch (error) {
+      const status = error instanceof HttpError ? error.status : 503;
+      res.status(status).json({ error: error instanceof Error ? error.message : 'Gagal menghitung ongkos kirim.' });
     }
   });
 
