@@ -1,4 +1,5 @@
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
+import { isForcedDemoMode } from './demoMode';
 import type { AdminRole, AdminSession, AdminUser, DemoIdentity } from '../types/admin';
 
 // Lazy-load demo data only in development to keep it out of production bundles.
@@ -259,12 +260,14 @@ const supabaseAuthService = new SupabaseAuthService();
 const demoAuthService = new DemoAuthService();
 
 export function isLiveAuthEnabled(): boolean {
+  if (isForcedDemoMode()) return false;
   // Demo mode is only available in development. In production, Supabase must be configured.
   if (import.meta.env.PROD && !isSupabaseConfigured) return false;
   return isSupabaseConfigured && Boolean(supabase);
 }
 
 export function getAuthService(): AuthService {
+  if (isForcedDemoMode()) return demoAuthService;
   if (import.meta.env.PROD && !isSupabaseConfigured) {
     // In production without Supabase, return a service that always fails.
     return {

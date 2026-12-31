@@ -1,4 +1,5 @@
 import { createDemoDataStore, type DemoDataStore } from '../data/demoData';
+import { isForcedDemoMode } from './demoMode';
 import type {
   AdminSettings,
   AdminUser,
@@ -626,6 +627,7 @@ const supabaseService: AdminDataService | null = isSupabaseConfigured && supabas
   : null;
 
 export function getAdminDataService(): AdminDataService {
+  if (isForcedDemoMode()) return demoService;
   // Supabase is used whenever the browser is configured. Demo data remains
   // available only for local development without a backend connection.
   return supabaseService ?? demoService;
