@@ -641,7 +641,7 @@ export default function PublicStorefront() {
   };
 
   return (
-    <div className="motion-page-enter min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground">
       <SeoManager route={route} products={products} catalogStatus={catalogStatus} />
       <a
         href="#main"
