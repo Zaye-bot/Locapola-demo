@@ -157,6 +157,15 @@ class DemoAdminDataService implements AdminDataService {
     }
     // Mutasi terkontrol di dalam adapter DEMO, keduanya terjadi bersamaan.
     targetVariant.stock = afterStock;
+    try {
+      const key = 'locapola_stock_v1';
+      const raw = window.localStorage.getItem(key);
+      const map = raw ? JSON.parse(raw) : {};
+      map[`${targetProduct.id}|${targetVariant.color}|${targetVariant.size}`] = afterStock;
+      window.localStorage.setItem(key, JSON.stringify(map));
+    } catch {
+      // Ignore storage errors.
+    }
     const movement: StockMovement = {
       id: this.nextId('mov'),
       variantId,

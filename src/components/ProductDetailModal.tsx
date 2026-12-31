@@ -56,9 +56,21 @@ export function ProductDetailModal({
     ? activeVariant?.availability ?? 'unknown'
     : activeProduct.availability;
   const activeStock = activeVariant?.stock;
+  let stockOverride: number | undefined;
+  try {
+    const raw = window.localStorage.getItem('locapola_stock_v1');
+    if (raw) {
+      const map = JSON.parse(raw) as Record<string, number>;
+      stockOverride = map[`${activeProduct.id}|${selectedVariant}|${selectedSize}`];
+    }
+  } catch {
+    stockOverride = undefined;
+  }
+  const effectiveAvailability = stockOverride === 0 ? 'out_of_stock' : activeAvailability;
+  const effectiveStock = stockOverride ?? activeStock;
   const selectionMissing = hasVariantOptions && !activeVariant;
-  const quantityExceedsStock = activeStock !== undefined && qty > activeStock;
-  const selectionUnavailable = selectionMissing || activeAvailability === 'out_of_stock' || quantityExceedsStock;
+  const quantityExceedsStock = effectiveStock !== undefined && qty > effectiveStock;
+  const selectionUnavailable = selectionMissing || effectiveAvailability === 'out_of_stock' || quantityExceedsStock;
 
   return (
     <div
@@ -99,7 +111,7 @@ export function ProductDetailModal({
                 {activeProduct.name}
               </h2>
               <p className="text-sm leading-[1.65] text-foreground/80">{activeProduct.description || activeProduct.deets}</p>
-              <ProductMeta availability={activeAvailability} />
+              <ProductMeta availability={effectiveAvailability} />
               {selectionMissing ? (
                 <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
                   Kombinasi warna dan ukuran ini tidak tersedia. Pilih kombinasi lain.
@@ -246,7 +258,7 @@ export function ProductDetailModal({
               >
                 {selectionMissing
                   ? 'Kombinasi tidak tersedia'
-                  : activeAvailability === 'out_of_stock'
+                  : effectiveAvailability === 'out_of_stock'
                     ? 'Stok habis'
                     : quantityExceedsStock
                       ? 'Jumlah melebihi stok'
