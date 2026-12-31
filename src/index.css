@@ -22,9 +22,9 @@
   --color-ash: #77736C;
   --color-graphite: #292723;
 
-  --font-serif: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-sans: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 :root {
@@ -100,7 +100,7 @@
     background-color: var(--locapola-background);
     color: var(--locapola-foreground);
     transition: background-color 240ms ease, color 240ms ease;
-    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     line-height: 1.5;
   }
 
@@ -124,7 +124,7 @@
   [type="submit"],
   .button-primary,
   .button-secondary {
-    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     font-weight: 400;
   }
   input,
@@ -306,7 +306,7 @@
 
 .brand-wordmark {
   color: var(--locapola-brand);
-  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -402,7 +402,7 @@
 }
 
 .font-editorial {
-  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 .font-hero-display {
