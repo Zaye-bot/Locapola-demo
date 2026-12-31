@@ -100,7 +100,7 @@ export function AdminShell({
       </a>
 
       <div className="flex min-h-screen flex-col md:flex-row">
-        <aside className="flex w-full shrink-0 flex-col border-b border-line bg-surface md:min-h-screen md:w-64 md:border-b-0 md:border-r">
+        <aside className="flex w-full shrink-0 flex-col border-b border-line bg-surface md:sticky md:top-0 md:h-screen md:overflow-y-auto md:w-64 md:border-b-0 md:border-r">
           <div className="flex items-center justify-between gap-2 px-5 py-5 md:block">
             <div>
               <div className="flex items-center gap-2">

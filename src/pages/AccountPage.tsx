@@ -169,29 +169,8 @@ export default function AccountPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_1fr]">
-          <aside className="space-y-6">
-            <div className="rounded-2xl border border-line bg-card p-5">
-              <div className="flex items-center gap-3">
-                <AccountAvatar user={user} className="h-12 w-12" />
-                <div className="min-w-0">
-                  <p className="truncate font-semibold text-ink">{name || user.email}</p>
-                  <p className="truncate text-xs text-muted">{user.email}</p>
-                </div>
-              </div>
-              <div className="mt-4 space-y-2 text-sm">
-                <div className="rounded-xl bg-surface px-3 py-2">
-                  <p className="text-xs text-muted">Total Pembelian</p>
-                  <p className="font-semibold text-ink">{orders.length}</p>
-                </div>
-                {memberSince && (
-                  <div className="rounded-xl bg-surface px-3 py-2">
-                    <p className="text-xs text-muted">Bergabung</p>
-                    <p className="font-semibold text-ink">{memberSince}</p>
-                  </div>
-                )}
-              </div>
-            </div>
-
+          <aside className="flex min-h-screen flex-col space-y-6 md:sticky md:top-0 md:h-screen md:overflow-y-auto">
+            <div className="space-y-6">
             <div className="rounded-2xl border border-line bg-card p-5">
               <div className="mb-3 flex items-center gap-2">
                 <Package className="h-5 w-5 text-ink" />
@@ -247,6 +226,29 @@ export default function AccountPage() {
                   )}
                 </ul>
               )}
+            </div>
+            </div>
+
+            <div className="mt-auto rounded-2xl border border-line bg-card p-5">
+              <div className="flex items-center gap-3">
+                <AccountAvatar user={user} className="h-12 w-12" />
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-ink">{name || user.email}</p>
+                  <p className="truncate text-xs text-muted">{user.email}</p>
+                </div>
+              </div>
+              <div className="mt-4 space-y-2 text-sm">
+                <div className="rounded-xl bg-surface px-3 py-2">
+                  <p className="text-xs text-muted">Total Pembelian</p>
+                  <p className="font-semibold text-ink">{orders.length}</p>
+                </div>
+                {memberSince && (
+                  <div className="rounded-xl bg-surface px-3 py-2">
+                    <p className="text-xs text-muted">Bergabung</p>
+                    <p className="font-semibold text-ink">{memberSince}</p>
+                  </div>
+                )}
+              </div>
             </div>
           </aside>
 
