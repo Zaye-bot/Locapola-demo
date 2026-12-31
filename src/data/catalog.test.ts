@@ -137,7 +137,6 @@ test('detail images use explicit mappings and a labeled generic front fallback',
     getProductDetailImage(viola, 'Blue Stripe'),
     '/images/variants/Viola%20Top/Viola%20Top-Blue%20Stripe.webp'
   );
-  );
 });
 
 test('Poppy uses the eight explicitly mapped collage photos', () => {
