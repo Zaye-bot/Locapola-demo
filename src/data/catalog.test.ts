@@ -114,7 +114,7 @@ test('detail images use explicit mappings and a labeled generic front fallback',
   assert.ok(leody);
   assert.deepEqual(leody.variants, []);
   assert.equal(leody.variantImages, undefined);
-  assert.equal(getProductDetailImage(leody, ''), '/images/leodyoneset.png');
+  assert.equal(getProductDetailImage(leody, ''), '/images/variants/Leody%20Oneset/Leody%20Oneset.webp');
 
   const camelia = PRODUCTS.find((product) => product.id === 'camelia-blouse');
   assert.ok(camelia);

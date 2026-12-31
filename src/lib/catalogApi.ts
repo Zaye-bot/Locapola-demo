@@ -192,6 +192,7 @@ const IMAGE_PATH_REWRITES: Record<string, string> = {
   '/images/asterblousebutter.png': '/images/variants/Aster%20Blouse/Aster%20Blouse-Butter.webp',
   '/images/asterblousesoftblue.png':
     '/images/variants/Aster%20Blouse/Aster%20Blouse-Soft%20Blue.webp',
+  '/images/leodyoneset.png': '/images/variants/Leody%20Oneset/Leody%20Oneset.webp',
 };
 
 export function mapProduct(
