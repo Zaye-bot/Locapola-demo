@@ -315,17 +315,17 @@ export const PRODUCTS: Product[] = [
     newArrival: true,
     images: [
       '/images/polkadarkchoco.png',
-      '/images/polkawhiteblack.png',
-      '/images/polkaoat.png',
-      '/images/polkahazelnut.png',
+      '/images/variants/Polka%20Jacket/Polka%20Jacket-White%20Black.webp',
+      '/images/variants/Polka%20Jacket/Polka%20Jacket-Oat.webp',
+      '/images/variants/Polka%20Jacket/Polka%20Jacket-Hazelnut.webp',
     ],
     img: '/images/polkadarkchoco.png',
     imgBack: '',
     variantImages: {
       'dark choco': '/images/polkadarkchoco.png',
-      'white-black': '/images/polkawhiteblack.png',
-      oat: '/images/polkaoat.png',
-      hazelnut: '/images/polkahazelnut.png',
+      'white-black': '/images/variants/Polka%20Jacket/Polka%20Jacket-White%20Black.webp',
+      oat: '/images/variants/Polka%20Jacket/Polka%20Jacket-Oat.webp',
+      hazelnut: '/images/variants/Polka%20Jacket/Polka%20Jacket-Hazelnut.webp',
     },
     variants: ['dark choco', 'white-black', 'oat', 'hazelnut'],
     swatchColors: {

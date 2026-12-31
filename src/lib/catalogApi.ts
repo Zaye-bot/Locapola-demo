@@ -161,6 +161,10 @@ const IMAGE_PATH_REWRITES: Record<string, string> = {
     '/images/variants/Petal%20Blouse/Petal%20Blouse-%20Mahogany.webp',
   '/images/petaloat.png': '/images/variants/Petal%20Blouse/Petal%20Blouse-Oat.webp',
   '/images/petalblack.png': '/images/variants/Petal%20Blouse/Petal%20Blouse-Hitam.webp',
+  '/images/polkawhiteblack.png':
+    '/images/variants/Polka%20Jacket/Polka%20Jacket-White%20Black.webp',
+  '/images/polkaoat.png': '/images/variants/Polka%20Jacket/Polka%20Jacket-Oat.webp',
+  '/images/polkahazelnut.png': '/images/variants/Polka%20Jacket/Polka%20Jacket-Hazelnut.webp',
 };
 
 export function mapProduct(
