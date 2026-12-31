@@ -140,6 +140,14 @@ const IMAGE_PATH_REWRITES: Record<string, string> = {
   '/images/variants/ivy-mahogany.jpg':
     '/images/variants/Ivy%20Pleats%20Pants/Ivy%20Pleats%20Pants-Brown.webp',
   '/images/ivyblack.png': '/images/variants/Ivy%20Pleats%20Pants/Ivy%20Pleats%20Pants-Black.webp',
+  '/images/variants/kenanga-sage-green.jpg':
+    '/images/variants/Kenanga%20Tunik/Kenanga%20Tunik-Sage.webp',
+  '/images/variants/kenanga-soft-pink.jpg':
+    '/images/variants/Kenanga%20Tunik/Kenanga%20Tunik-Soft%20Pink.webp',
+  '/images/variants/kenanga-rose-pink.jpg':
+    '/images/variants/Kenanga%20Tunik/Kenanga%20Tunik-Rose%20Pink.webp',
+  '/images/variants/kenanga-ivory.jpg':
+    '/images/variants/Kenanga%20Tunik/Kenanga%20Tunik-Ivory.webp',
 };
 
 export function mapProduct(
