@@ -193,7 +193,7 @@ export default function AccountPage() {
             <section className="rounded-2xl border border-line bg-card p-5">
               <div className="mb-4 flex items-center gap-2">
                 <Package className="h-5 w-5 text-ink" />
-                <h2 className="font-semibold text-ink">Riwayat Pembelian</h2>
+                <h2 className="font-semibold text-ink">Lacak Pesanan & Riwayat Pembelian</h2>
               </div>
               {orders.length === 0 ? (
                 <p className="text-sm text-muted">Belum ada pembelian.</p>
