@@ -183,6 +183,15 @@ const IMAGE_PATH_REWRITES: Record<string, string> = {
     '/images/variants/Poppy%20Smock%20Top/Poppy%20Smock%20Top-Floral%20Blue.webp',
   '/images/variants/poppy-polka-brown.jpg':
     '/images/variants/Poppy%20Smock%20Top/Poppy%20Smock%20Top-Polka%20Brown.webp',
+  '/images/asterblousemahogany.png':
+    '/images/variants/Aster%20Blouse/Aster%20Blouse-Mahogany.webp',
+  '/images/asterblousebrokenwhite.png':
+    '/images/variants/Aster%20Blouse/Aster%20Blouse-Broken%20White.webp',
+  '/images/asterblousebabypink.png':
+    '/images/variants/Aster%20Blouse/Aster%20Blouse-Baby%20Pink.webp',
+  '/images/asterblousebutter.png': '/images/variants/Aster%20Blouse/Aster%20Blouse-Butter.webp',
+  '/images/asterblousesoftblue.png':
+    '/images/variants/Aster%20Blouse/Aster%20Blouse-Soft%20Blue.webp',
 };
 
 export function mapProduct(
@@ -268,6 +277,21 @@ export function mapProduct(
       if (images.some((img) => img.storage_key === src)) continue;
       const fileLabel = decodeURIComponent(src.split('/').pop() ?? '')
         .replace(/^Mariposa Oneset-/, '')
+        .replace(/\.webp$/i, '');
+      images.push({
+        variant_id: null,
+        storage_key: src,
+        alt_text: `${localProduct.name} - ${fileLabel}`,
+        sort_order: images.length,
+        is_primary: false,
+      });
+    }
+  }
+  if (row.slug === 'aster-blouse' && localProduct) {
+    for (const src of localProduct.images) {
+      if (images.some((img) => img.storage_key === src)) continue;
+      const fileLabel = decodeURIComponent(src.split('/').pop() ?? '')
+        .replace(/^Aster Blouse-/, '')
         .replace(/\.webp$/i, '');
       images.push({
         variant_id: null,
