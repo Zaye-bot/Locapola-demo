@@ -165,6 +165,9 @@ const IMAGE_PATH_REWRITES: Record<string, string> = {
     '/images/variants/Polka%20Jacket/Polka%20Jacket-White%20Black.webp',
   '/images/polkaoat.png': '/images/variants/Polka%20Jacket/Polka%20Jacket-Oat.webp',
   '/images/polkahazelnut.png': '/images/variants/Polka%20Jacket/Polka%20Jacket-Hazelnut.webp',
+  '/images/violatopbluestripe.png':
+    '/images/variants/Viola%20Top/Viola%20Top-Blue%20Stripe.webp',
+  '/images/violatopivory.png': '/images/variants/Viola%20Top/Viola%20Top-Ivory.webp',
   '/images/variants/poppy-butter-cream.jpg':
     '/images/variants/Poppy%20Smock%20Top/Poppy%20Smock%20Top-Butter%20Cream.webp',
   '/images/variants/poppy-polka-white.jpg':

@@ -228,16 +228,16 @@ export const PRODUCTS: Product[] = [
     images: [
       '/images/variants/viola-plaid-brown.png',
       '/images/violatopdenim.png',
-      '/images/violatopbluestripe.png',
-      '/images/violatopivory.png',
+      '/images/variants/Viola%20Top/Viola%20Top-Blue%20Stripe.webp',
+      '/images/variants/Viola%20Top/Viola%20Top-Ivory.webp',
     ],
     img: '/images/variants/viola-plaid-brown.png',
     imgBack: '',
     variantImages: {
       'Plaid Brown': '/images/variants/viola-plaid-brown.png',
       Denim: '/images/violatopdenim.png',
-      'Blue Stripe': '/images/violatopbluestripe.png',
-      Ivory: '/images/violatopivory.png',
+      'Blue Stripe': '/images/variants/Viola%20Top/Viola%20Top-Blue%20Stripe.webp',
+      Ivory: '/images/variants/Viola%20Top/Viola%20Top-Ivory.webp',
     },
     variants: ['Plaid Brown', 'Denim', 'Blue Stripe', 'Ivory'],
     swatchColors: {
