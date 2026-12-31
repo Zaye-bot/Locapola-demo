@@ -25,6 +25,7 @@ import {
 import { getFitDataStatus, type FitProduct } from '../../fit/recommendation';
 import { PRODUCTS } from '../../data/catalog';
 import { saveFitProduct as storeFitProduct } from '../../fit/productFitData';
+import { setStockOverride } from '../../lib/stock';
 
 export class PermissionError extends Error {
   constructor(message = 'Anda tidak memiliki izin untuk aksi ini.') {
@@ -157,15 +158,7 @@ class DemoAdminDataService implements AdminDataService {
     }
     // Mutasi terkontrol di dalam adapter DEMO, keduanya terjadi bersamaan.
     targetVariant.stock = afterStock;
-    try {
-      const key = 'locapola_stock_v1';
-      const raw = window.localStorage.getItem(key);
-      const map = raw ? JSON.parse(raw) : {};
-      map[`${targetProduct.id}|${targetVariant.color}|${targetVariant.size}`] = afterStock;
-      window.localStorage.setItem(key, JSON.stringify(map));
-    } catch {
-      // Ignore storage errors.
-    }
+    setStockOverride(targetProduct.id, targetVariant.color, targetVariant.size, afterStock);
     const movement: StockMovement = {
       id: this.nextId('mov'),
       variantId,

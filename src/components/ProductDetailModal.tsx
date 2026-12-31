@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Minus, Plus, X } from 'lucide-react';
 import { findProductVariant, formatIdr, type Product } from '../data/catalog';
+import { getStockOverride } from '../lib/stock';
 import {
   canShowProductDetailBack,
   getProductDetailImage,
@@ -56,16 +57,7 @@ export function ProductDetailModal({
     ? activeVariant?.availability ?? 'unknown'
     : activeProduct.availability;
   const activeStock = activeVariant?.stock;
-  let stockOverride: number | undefined;
-  try {
-    const raw = window.localStorage.getItem('locapola_stock_v1');
-    if (raw) {
-      const map = JSON.parse(raw) as Record<string, number>;
-      stockOverride = map[`${activeProduct.id}|${selectedVariant}|${selectedSize}`];
-    }
-  } catch {
-    stockOverride = undefined;
-  }
+  const stockOverride = getStockOverride(activeProduct.id, selectedVariant, selectedSize);
   const effectiveAvailability = stockOverride === 0 ? 'out_of_stock' : activeAvailability;
   const effectiveStock = stockOverride ?? activeStock;
   const selectionMissing = hasVariantOptions && !activeVariant;

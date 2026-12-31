@@ -10,6 +10,7 @@ import {
   type Product,
 } from '../data/catalog';
 import { fetchCatalogData, buildLookbookItems } from '../lib/catalogApi';
+import { seedDemoStock } from '../lib/stock';
 import { Header } from '../components/Header';
 import { Hero } from '../components/Hero';
 import { ProductCatalog } from '../components/ProductCatalog';
@@ -93,6 +94,10 @@ export default function PublicStorefront() {
     setToastMsg(msg);
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     toastTimerRef.current = window.setTimeout(() => setToastMsg(null), 2400);
+  }, []);
+
+  useEffect(() => {
+    seedDemoStock();
   }, []);
 
   useEffect(() => {
