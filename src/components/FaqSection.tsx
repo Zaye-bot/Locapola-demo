@@ -11,7 +11,7 @@ const FAQ_ITEMS = [
   {
     question: 'Bagaimana cara memilih ukuran yang tepat?',
     answer:
-      'Setiap halaman produk mencantumkan tabel ukuran dan detail lingkar dada, pinggang, pinggul, serta panjang dalam sentimeter. Bandingkan dengan ukuran tubuhmu, atau buka tombol Panduan Ukuran di halaman produk. Toleransi pengukuran manual sekitar 1–2 cm.',
+      'Setiap halaman produk mencantumkan detail ukuran lingkar dada, pinggang, pinggul, serta panjang dalam sentimeter. Bandingkan dengan ukuran tubuhmu. Toleransi pengukuran manual sekitar 1–2 cm.',
   },
   {
     question: 'Kapan pesanan dikirim dan berapa lama pengirimannya?',

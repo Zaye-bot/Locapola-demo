@@ -16,14 +16,12 @@ interface ProductDetailModalProps {
   product: Product | null;
   onClose: () => void;
   onPurchase: (product: Product, size: string, qty: number, variant: string, variantId?: string) => void;
-  onOpenSizeGuide: () => void;
 }
 
 export function ProductDetailModal({
   product,
   onClose,
   onPurchase,
-  onOpenSizeGuide,
 }: ProductDetailModalProps) {
   const mounted = useExitPresence(product !== null);
   const [lastProduct, setLastProduct] = useState<Product | null>(product);
@@ -160,17 +158,10 @@ export function ProductDetailModal({
               )}
 
               <div className="mt-1">
-                <div className="mb-2 flex items-center justify-between gap-2">
+                <div className="mb-2">
                   <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
                     Ukuran
                   </span>
-                  <button
-                    type="button"
-                    onClick={onOpenSizeGuide}
-                    className="text-xs text-muted underline hover:text-ink"
-                  >
-                    Panduan Ukuran
-                  </button>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {activeProduct.sizes.map((size) => {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Minus, Plus, Ruler } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react';
 import { findProductVariant, formatIdr, formatRp, type Product } from '../data/catalog';
 import { Breadcrumb } from '../components/Breadcrumb';
 import { categoryPath, productPath } from '../lib/routes';
@@ -16,7 +16,6 @@ interface ProductPageProps {
   product: Product;
   products: Product[];
   onPurchase: (product: Product, size: string, qty: number, variant: string, variantId?: string) => void;
-  onOpenSizeGuide: () => void;
   onNavigate: (path: string) => void;
 }
 
@@ -24,7 +23,6 @@ export function ProductPage({
   product,
   products,
   onPurchase,
-  onOpenSizeGuide,
   onNavigate,
 }: ProductPageProps) {
   const [selectedVariant, setSelectedVariant] = useState(product.variants[0] || '');
@@ -320,18 +318,10 @@ export function ProductPage({
               )}
 
               <div>
-                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <div className="mb-2">
                   <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
                     Ukuran
                   </span>
-                  <button
-                    type="button"
-                    onClick={onOpenSizeGuide}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-ink hover:bg-surface"
-                  >
-                    <Ruler className="h-3.5 w-3.5" aria-hidden="true" strokeWidth={1.6} />
-                    Panduan Ukuran
-                  </button>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {product.sizes.map((size) => (

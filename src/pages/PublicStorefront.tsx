@@ -533,7 +533,6 @@ export default function PublicStorefront() {
           product={product}
           products={products}
           onPurchase={handleRequestPurchase}
-          onOpenSizeGuide={() => setInfoKey('size')}
           onNavigate={navigatePublic}
         />
       );
