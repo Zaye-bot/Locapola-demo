@@ -49,10 +49,6 @@ export function Hero() {
           <br />
           BLOOM
         </h1>
-
-        <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-chalk/90">
-          LOCAPOLA — KOLEKSI SEHARI-HARI
-        </div>
       </div>
     </section>
   );
