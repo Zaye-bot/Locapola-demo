@@ -48,6 +48,26 @@ export function CheckoutModal({
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (items.length === 0) return;
+    try {
+      const orderId = `ORD-${Date.now()}`;
+      const saved = JSON.parse(window.localStorage.getItem('locapola_orders_v1') || '[]');
+      const next = Array.isArray(saved) ? saved : [];
+      next.unshift({
+        id: orderId,
+        createdAt: new Date().toISOString(),
+        items: items.map((item) => ({
+          name: item.name,
+          qty: item.qty,
+          price: item.price,
+          variant: item.variant,
+          size: item.size,
+        })),
+        total,
+      });
+      window.localStorage.setItem('locapola_orders_v1', JSON.stringify(next));
+    } catch {
+      // ignore storage errors
+    }
     setReceipt({
       name: name.trim(),
       email: email.trim(),

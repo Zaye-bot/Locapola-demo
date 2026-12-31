@@ -31,7 +31,7 @@ export function OverviewPage() {
             <StatCard label="Stok Rendah" value={data.lowStockVariantCount} hint="Jumlah stok sama atau kurang dari batas" />
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="space-y-6">
             <Card>
               <h2 className="mb-4 font-editorial text-lg font-semibold tracking-tight">Pesanan Terbaru</h2>
               <DataTable>
