@@ -270,7 +270,7 @@ export function RightDrawer({
     <div
       aria-hidden={!open}
       inert={!open}
-      className={`motion-backdrop fixed inset-0 z-50 flex justify-end bg-graphite/50 ${open ? '' : 'motion-exit pointer-events-none'}`}
+      className={`motion-backdrop fixed inset-0 z-50 flex justify-end bg-graphite/50 md:left-64 ${open ? '' : 'motion-exit pointer-events-none'}`}
     >
       {!full && <div className="absolute inset-0" onClick={onClose} aria-hidden="true" />}
       <div

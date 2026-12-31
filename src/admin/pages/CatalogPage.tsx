@@ -100,7 +100,7 @@ export function CatalogPage({ isDemo = false, autoCreate = false }: { isDemo?: b
               disabled={isDemo}
               onClick={() => {
                 setPageFeedback({});
-                navigateAdmin('/admin/catalog/new');
+                setCreateOpen(true);
               }}
             >
               + Tambah produk
