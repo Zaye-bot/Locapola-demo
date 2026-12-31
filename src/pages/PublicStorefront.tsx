@@ -65,6 +65,28 @@ function loadCart(): CartItem[] {
   }
 }
 
+function buildDemoProducts(): Product[] {
+  return PRODUCTS.map((product) => {
+    const colors = product.variants.length > 0 ? product.variants : ['Default'];
+    const variantOptions = colors.flatMap((color, colorIndex) =>
+      product.sizes.map((size, sizeIndex) => ({
+        id: `demo-var-${product.id}-${colorIndex}-${sizeIndex}`,
+        color,
+        size,
+        price: product.price,
+        availability: 'in_stock' as const,
+        stock: 999,
+      })),
+    );
+    return {
+      ...product,
+      availability: 'in_stock',
+      stock: 999,
+      variantOptions,
+    };
+  });
+}
+
 export default function PublicStorefront() {
   const [pathname, setPathname] = useState(() => normalizePathname(window.location.pathname));
   const route = useMemo(() => parsePublicRoute(pathname), [pathname]);
@@ -176,6 +198,14 @@ export default function PublicStorefront() {
   }, []);
 
   useEffect(() => {
+    if (isForcedDemoMode()) {
+      const demoProducts = buildDemoProducts();
+      setProducts(demoProducts);
+      setInfoContent(INFO_CONTENT);
+      setLookbookItems(buildLookbookItems(demoProducts));
+      setCatalogStatus('ready');
+      return;
+    }
     let cancelled = false;
     (async () => {
       try {
