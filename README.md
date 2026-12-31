@@ -12,8 +12,6 @@ Miskomunikasi dengan pihak konveksi soal produksi baju, baik salah ukuran maupun
 ### 2. Biaya Admin Marketplace
 Biaya admin marketplace naik setiap tahun. Harga jual harus ikut naik mengikuti kenaikan admin.
 
-### 3. Social Media
-Interaksi dengan followers masih kurang dan posting konten belum terlalu aktif. Pelanggan kesulitan menemukan informasi produk lengkap di satu tempat.
 
 ## Solusi
 
@@ -32,11 +30,6 @@ Website ini dibangun untuk mengatasi ketiga masalah di atas.
 - Integrasi WhatsApp untuk komunikasi langsung
 - Link ke Shopee Malaysia, Shopee Singapore, dan TikTok Shop tetap tersedia
 
-### 3. Konten dan Interaksi
-- Halaman informasi (Tentang, Pengiriman, Retur, FAQ, Dukungan)
-- Katalog produk lengkap dengan deskripsi, ukuran, dan gambar
-- SEO optimization agar mudah ditemukan di Google
-- Social media links
 
 ## Fitur
 
