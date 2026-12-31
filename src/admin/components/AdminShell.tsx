@@ -107,7 +107,7 @@ export function AdminShell({
           <div className="fixed inset-0 z-40 bg-graphite/50 md:hidden" onClick={() => setMobileOpen(false)} aria-hidden="true" />
         )}
         <aside className={`fixed inset-y-0 left-0 z-50 w-64 shrink-0 flex-col border-r border-line bg-surface transition-transform md:static md:translate-x-0 md:sticky md:top-0 md:h-screen md:overflow-y-auto md:w-64 md:border-b-0 ${mobileOpen ? 'flex translate-x-0' : '-translate-x-full hidden md:flex'}`}>
-          <div className="flex items-center justify-between gap-2 px-5 py-5 md:block">
+          <div className="flex flex-col items-start gap-2 px-5 py-5 md:block">
             <div>
               <div className="flex items-center gap-2">
                 <img
@@ -122,6 +122,8 @@ export function AdminShell({
             </div>
             <a
               href="/"
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1 rounded-lg border border-line bg-card/70 px-2.5 py-1.5 text-[11px] text-ink hover:bg-card md:mt-4"
             >
               <ExternalLink size={12} /> Lihat Website
