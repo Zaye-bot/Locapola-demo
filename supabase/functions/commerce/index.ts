@@ -1,4 +1,4 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -397,12 +397,19 @@ function normalizePaymentStatus(value: unknown): string | null {
   const status = scalar(value);
   if (status === null || !String(status).trim()) return null;
   const normalized = String(status).trim().toUpperCase();
+  if (normalized === 'AWAITING_PAYMENT') return 'PENDING';
   return KNOWN_PAYMENT_STATUSES.has(normalized) ? normalized : null;
 }
 
 const PAID_PAYMENT_STATUSES = new Set(['PAID', 'SETTLED', 'SUCCESS', 'COMPLETED', 'CAPTURED']);
 const FAILED_PAYMENT_STATUSES = new Set(['FAILED', 'CANCELLED', 'CANCELED', 'REJECTED']);
-const FINISHED_PAYMENT_STATUSES = new Set([...PAID_PAYMENT_STATUSES, ...FAILED_PAYMENT_STATUSES, 'EXPIRED']);
+const REFUNDED_PAYMENT_STATUSES = new Set(['REFUNDED', 'REFUND']);
+const FINISHED_PAYMENT_STATUSES = new Set([
+  ...PAID_PAYMENT_STATUSES,
+  ...FAILED_PAYMENT_STATUSES,
+  ...REFUNDED_PAYMENT_STATUSES,
+  'EXPIRED',
+]);
 const KNOWN_PAYMENT_STATUSES = new Set(['PENDING', ...FINISHED_PAYMENT_STATUSES]);
 
 function mergePaymentStatus(current: unknown, incoming: unknown): string {
@@ -412,6 +419,9 @@ function mergePaymentStatus(current: unknown, incoming: unknown): string {
   const incomingStatus = normalizePaymentStatus(incoming);
   if (!incomingStatus) return currentStatus;
   if (typeof current === 'string' && current.trim() && !normalizePaymentStatus(current)) return currentStatus;
+  // Refund is completed by the verified return/refund RPC, never by a delayed
+  // provider poll or a customer-controlled status request.
+  if (REFUNDED_PAYMENT_STATUSES.has(currentStatus)) return currentStatus;
   if (PAID_PAYMENT_STATUSES.has(currentStatus) && !PAID_PAYMENT_STATUSES.has(incomingStatus)) return currentStatus;
   if (FINISHED_PAYMENT_STATUSES.has(currentStatus) && incomingStatus === 'PENDING') return currentStatus;
   return incomingStatus;
@@ -425,7 +435,16 @@ function paymentDetails(payload: JsonRecord) {
     : data?.transaction && typeof data.transaction === 'object'
       ? data.transaction
       : {};
-  const paymentToken = scalar(data?.token) ?? scalar(nested?.token);
+  const firstScalar = (keys: string[]): string | number | null => {
+    for (const source of [data, nested, payload] as JsonRecord[]) {
+      for (const key of keys) {
+        const value = scalar(source?.[key]);
+        if (value !== null && String(value).trim()) return value;
+      }
+    }
+    return null;
+  };
+  const paymentToken = scalar(data?.token) ?? scalar(nested?.token) ?? scalar(payload?.token);
   const paymentId = scalar(data?.payment_id)
     ?? scalar(data?.transaction_id)
     ?? scalar(data?.id)
@@ -433,6 +452,8 @@ function paymentDetails(payload: JsonRecord) {
     ?? scalar(nested?.payment_id)
     ?? scalar(nested?.transaction_id)
     ?? scalar(nested?.id)
+    ?? scalar(payload?.payment_id)
+    ?? scalar(payload?.transaction_id)
     ?? null;
   const qrString = scalar(data?.qr_string)
     ?? scalar(data?.qris_string)
@@ -453,7 +474,7 @@ function paymentDetails(payload: JsonRecord) {
     : null;
   const paymentUrl = safePaymentUrl(hostedUrl, mode) || safePaymentUrl(tokenPage, mode);
   const rawStatus = data?.payment_status ?? data?.status
-    ?? nested?.payment_status ?? nested?.status;
+    ?? nested?.payment_status ?? nested?.status ?? payload?.payment_status ?? payload?.status;
   const status = normalizePaymentStatus(rawStatus);
   const statusInvalid = rawStatus != null && String(rawStatus).trim() !== '' && status === null;
   const vaNumber = scalar(data?.va_number)
@@ -461,10 +482,22 @@ function paymentDetails(payload: JsonRecord) {
     ?? scalar(data?.virtual_account)
     ?? scalar(nested?.va_number)
     ?? scalar(nested?.virtual_account_number)
+    ?? scalar(payload?.va_number)
     ?? null;
+  const orderIdValue = firstScalar(['order_id', 'merchant_order_id']);
+  const orderId = orderIdValue === null ? null : String(orderIdValue).trim();
+  const amountValue = firstScalar(['amount', 'total']);
+  const parsedAmount = amountValue === null ? null : Number(amountValue);
+  const amount = parsedAmount !== null && Number.isSafeInteger(parsedAmount) && parsedAmount >= 0
+    ? parsedAmount
+    : null;
+  const amountInvalid = amountValue !== null && amount === null;
   return {
     data,
     paymentId: paymentId === null ? null : String(paymentId),
+    orderId: orderId || null,
+    amount,
+    amountInvalid,
     qrString: qrString === null ? null : String(qrString),
     paymentUrl,
     status,
@@ -473,9 +506,71 @@ function paymentDetails(payload: JsonRecord) {
   };
 }
 
+function validateProviderDetails(
+  details: ReturnType<typeof paymentDetails>,
+  expected: {
+    orderNumber: string;
+    paymentId?: string;
+    amount: number;
+    requireOrderBinding?: boolean;
+    previousPaymentData?: JsonRecord;
+  },
+): void {
+  if (details.statusInvalid || details.amountInvalid) {
+    throw new HttpError('Payment API mengembalikan data pembayaran yang tidak valid.', 502, true);
+  }
+  if (details.status && REFUNDED_PAYMENT_STATUSES.has(details.status)) {
+    // Refund completion is recorded by the verified admin return/refund RPC.
+    // A provider polling response must not bypass that inventory/audit flow.
+    throw new HttpError('Status refund hanya dapat dicatat melalui verifikasi retur admin.', 502, true);
+  }
+  if (details.paymentId && expected.paymentId && details.paymentId !== expected.paymentId) {
+    throw new HttpError('Payment API mengembalikan payment_id yang tidak cocok.', 502, true);
+  }
+  if (details.orderId && details.orderId !== expected.orderNumber) {
+    throw new HttpError('Payment API mengembalikan order_id yang tidak cocok.', 502, true);
+  }
+  if (details.amount !== null && details.amount !== expected.amount) {
+    throw new HttpError('Payment API mengembalikan nominal yang tidak cocok.', 502, true);
+  }
+
+  const paid = details.status !== null && PAID_PAYMENT_STATUSES.has(details.status);
+  const previousPaymentId = scalar(expected.previousPaymentData?.paymentId);
+  const previousOrderId = scalar(expected.previousPaymentData?.orderId);
+  const previousAmount = nonNegativeInteger(expected.previousPaymentData?.amount, MAX_ORDER_INTEGER);
+  const hasVerifiedBinding = expected.paymentId !== undefined
+    && previousPaymentId === expected.paymentId
+    && previousOrderId === expected.orderNumber
+    && previousAmount === expected.amount;
+  const completePaidProof = Boolean(
+    details.paymentId &&
+    (expected.paymentId === undefined || details.paymentId === expected.paymentId) &&
+    details.orderId === expected.orderNumber &&
+    details.amount !== null
+  );
+  // A status-only PAID response is not proof of payment. It is acceptable only
+  // when the original create response already verified this exact binding.
+  if (paid && !completePaidProof && !hasVerifiedBinding) {
+    throw new HttpError('Payment API tidak mengembalikan bukti pembayaran yang lengkap.', 502, true);
+  }
+  // When repairing a missing local payment_id, the status URL alone cannot
+  // prove which local order owns the supplier-supplied ID. Require the
+  // provider's own order reference and amount instead of trusting the browser.
+  const storedBindingCanRepairPaid = paid && hasVerifiedBinding;
+  if (expected.requireOrderBinding && !storedBindingCanRepairPaid && (
+    details.orderId !== expected.orderNumber ||
+    details.amount === null ||
+    (expected.paymentId !== undefined && details.paymentId !== expected.paymentId)
+  )) {
+    throw new HttpError('Payment API tidak dapat mengikat transaksi ke pesanan ini.', 502, true);
+  }
+}
+
 function safePaymentData(details: ReturnType<typeof paymentDetails>): JsonRecord {
   return {
     paymentId: details.paymentId,
+    orderId: details.orderId,
+    amount: details.amount,
     qrString: details.qrString,
     paymentUrl: details.paymentUrl,
     vaNumber: details.vaNumber,
@@ -549,6 +644,8 @@ async function createPayment(req: Request, admin: ReturnType<typeof adminClient>
     payment_type: isQris ? 'qris' : 'bank_transfer',
     payment_channel_code: isQris ? null : channelCode,
     payment_status: 'PENDING',
+    // The database reserves stock atomically when checkout items are inserted.
+    reservation_required: true,
   };
   const { data: inserted, error: insertError } = await admin.from('orders').insert(order).select('id').single();
   if (insertError || !inserted) throw new HttpError('Pesanan tidak dapat disimpan.', 502);
@@ -592,8 +689,9 @@ async function createPayment(req: Request, admin: ReturnType<typeof adminClient>
   }
   const details = paymentDetails(provider);
   if (details.statusInvalid) {
-    throw new HttpError('Provider mengembalikan status pembayaran yang tidak dikenal.', 502);
+    throw new HttpError('Provider mengembalikan status pembayaran yang tidak dikenal.', 502, true);
   }
+  validateProviderDetails(details, { orderNumber, amount });
   if (!details.paymentId) {
     // A provider transaction may exist even when its response is incomplete.
     // Keep it pending for reconciliation rather than falsely marking it paid/failed.
@@ -630,39 +728,92 @@ async function paymentStatus(req: Request, admin: ReturnType<typeof adminClient>
   const body = await req.json().catch(() => ({})) as JsonRecord;
   const orderNumber = text(body.orderNumber, 100);
   const accessToken = text(body.accessToken, 200);
+  const requestedPaymentId = text(body.paymentId, 200);
   if (!orderNumber) throw new HttpError('Nomor pesanan tidak valid.');
   if (!user && !accessToken) throw new HttpError('Token akses pesanan tamu tidak tersedia.', 401);
 
   let order: JsonRecord | null = null;
+  const orderColumns = 'id,user_id,order_number,total,payment_id,payment_status,payment_data';
   if (user) {
-    const { data, error } = await admin.from('orders').select('id,user_id,payment_id,payment_status').eq('order_number', orderNumber).eq('user_id', user.id).maybeSingle();
+    const { data, error } = await admin.from('orders').select(orderColumns).eq('order_number', orderNumber).eq('user_id', user.id).maybeSingle();
     if (error) throw new HttpError('Pesanan tidak dapat dibaca.', 502);
     order = data;
   }
   // A guest can resume status after signing in, but only with the original token.
   if (!order && accessToken) {
-    const { data, error } = await admin.from('orders').select('id,user_id,payment_id,payment_status').eq('order_number', orderNumber).eq('access_token_hash', await hashGuestToken(accessToken)).maybeSingle();
+    const { data, error } = await admin.from('orders').select(orderColumns).eq('order_number', orderNumber).eq('access_token_hash', await hashGuestToken(accessToken)).maybeSingle();
     if (error) throw new HttpError('Pesanan tidak dapat dibaca.', 502);
     order = data;
   }
   if (!order) throw new HttpError('Pesanan tidak ditemukan atau token tidak valid.', 404);
-  if (!order.payment_id) return json({ orderNumber, status: order.payment_status, paymentId: null });
-  const provider = await paymentFetch(`/api/v1/user/payment/status/${encodeURIComponent(order.payment_id)}`);
+  const storedPaymentId = order.payment_id === null || order.payment_id === undefined
+    ? null
+    : String(order.payment_id);
+  if (storedPaymentId && requestedPaymentId && requestedPaymentId !== storedPaymentId) {
+    throw new HttpError('Payment ID yang dikirim tidak cocok dengan pesanan.', 409);
+  }
+  const paymentId = storedPaymentId || requestedPaymentId || null;
+  if (!paymentId) {
+    // The documented status endpoint requires payment_id. Do not invent an
+    // order_id lookup or present an unverified local paid state as provider proof.
+    const localStatus = normalizePaymentStatus(order.payment_status);
+    const terminalWithoutPaymentId = localStatus && (
+      FAILED_PAYMENT_STATUSES.has(localStatus) ||
+      REFUNDED_PAYMENT_STATUSES.has(localStatus) ||
+      localStatus === 'EXPIRED'
+    ) ? localStatus : null;
+    return json({
+      orderNumber,
+      status: terminalWithoutPaymentId || 'PENDING',
+      paymentId: null,
+      reconciliationRequired: terminalWithoutPaymentId === null,
+    });
+  }
+  const expectedAmount = nonNegativeInteger(order.total, MAX_ORDER_INTEGER);
+  if (expectedAmount === null) throw new HttpError('Total pesanan tidak valid untuk rekonsiliasi.', 502);
+  const provider = await paymentFetch(`/api/v1/user/payment/status/${encodeURIComponent(paymentId)}`);
   const details = paymentDetails(provider);
   if (details.statusInvalid) {
-    throw new HttpError('Provider mengembalikan status pembayaran yang tidak dikenal.', 502);
+    throw new HttpError('Provider mengembalikan status pembayaran yang tidak dikenal.', 502, true);
   }
+  if (!details.status) {
+    throw new HttpError('Payment API tidak mengembalikan status pembayaran.', 502, true);
+  }
+  const previousData = order.payment_data && typeof order.payment_data === 'object' && !Array.isArray(order.payment_data)
+    ? order.payment_data as JsonRecord
+    : {};
+  validateProviderDetails(details, {
+    orderNumber,
+    paymentId,
+    amount: expectedAmount,
+    // A browser-supplied ID can repair a missing local ID when the provider
+    // response explicitly binds it, or when a stored verified create binding
+    // authorizes a sparse paid response.
+    requireOrderBinding: !storedPaymentId,
+    previousPaymentData: previousData,
+  });
   const status = mergePaymentStatus(order.payment_status, details.status);
-  const update: JsonRecord = { payment_status: status, updated_at: new Date().toISOString() };
-  if (details.status) {
-    update.payment_data = safePaymentData(details);
-    if (details.qrString) update.payment_qr_string = details.qrString;
-    if (details.paymentUrl) update.payment_url = details.paymentUrl;
-  }
+  const update: JsonRecord = {
+    payment_status: status,
+    payment_data: {
+      ...previousData,
+      paymentId: details.paymentId || paymentId,
+      orderId: details.orderId || previousData.orderId || null,
+      amount: details.amount ?? previousData.amount ?? null,
+      qrString: details.qrString || previousData.qrString || null,
+      paymentUrl: details.paymentUrl || previousData.paymentUrl || null,
+      vaNumber: details.vaNumber || previousData.vaNumber || null,
+      status,
+    },
+    updated_at: new Date().toISOString(),
+  };
+  if (!storedPaymentId) update.payment_id = paymentId;
+  if (details.qrString) update.payment_qr_string = details.qrString;
+  if (details.paymentUrl) update.payment_url = details.paymentUrl;
   const { error: updateError } = await admin.from('orders').update(update).eq('id', order.id);
   if (updateError) throw new HttpError('Status pembayaran tidak dapat disimpan.', 502);
   // Never forward the raw provider payload to the browser.
-  return json({ orderNumber, status, paymentId: order.payment_id });
+  return json({ orderNumber, status, paymentId });
 }
 
 Deno.serve(async (req) => {

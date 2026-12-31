@@ -3,6 +3,8 @@ import {
   validateProductCreateInput,
   type SiteProductCreateInput,
 } from './siteValidation';
+import { mapLiveFitProduct } from '../../fit/productFitData';
+import type { FitProduct } from '../../fit/recommendation';
 
 export type { SiteProductCreateInput } from './siteValidation';
 
@@ -37,6 +39,7 @@ export interface SiteProduct {
   categoryName: string;
   images: SiteImage[];
   variants: SiteVariant[];
+  fitProduct?: FitProduct | null;
 }
 
 export interface SiteCategory {
@@ -106,7 +109,7 @@ type ProductRow = {
   base_price_idr: number;
   status: string;
   category_id: string | null;
-  category: { id: string; name: string } | { id: string; name: string }[] | null;
+  category: { id: string; name: string; slug?: string } | { id: string; name: string; slug?: string }[] | null;
   product_images: SiteImage[] | null;
   product_variants: Array<{
     id: string;
@@ -115,10 +118,21 @@ type ProductRow = {
     sort_order: number;
     is_active: boolean;
   }> | null;
+  product_fit_assistant?: {
+    category: string;
+    enabled: boolean;
+    sizes: unknown;
+  } | Array<{
+    category: string;
+    enabled: boolean;
+    sizes: unknown;
+  }> | null;
 };
 
 function mapProduct(row: ProductRow): SiteProduct {
   const category = Array.isArray(row.category) ? row.category[0] : row.category;
+  const categoryName = category?.name ?? '';
+  const productCategory = category?.slug?.trim() || categoryName || 'Tops';
   const images = [...(row.product_images ?? [])].sort((a, b) => a.sort_order - b.sort_order);
   return {
     id: row.id,
@@ -129,7 +143,7 @@ function mapProduct(row: ProductRow): SiteProduct {
     price: Number(row.base_price_idr),
     status: row.status === 'published' ? 'published' : row.status === 'archived' ? 'archived' : 'draft',
     categoryId: row.category_id,
-    categoryName: category?.name ?? '',
+    categoryName,
     images,
     variants: [...(row.product_variants ?? [])]
       .filter((variant) => variant.is_active)
@@ -140,6 +154,7 @@ function mapProduct(row: ProductRow): SiteProduct {
         sizeName: variant.size_name,
         sortOrder: variant.sort_order,
       })),
+    fitProduct: mapLiveFitProduct(row.slug, productCategory, row.product_fit_assistant, false),
   };
 }
 
@@ -157,7 +172,7 @@ export async function listSiteProducts(): Promise<SiteProduct[]> {
   const { data, error } = await client()
     .from('products')
     .select(
-      'id,slug,name,description,measurement_spec,base_price_idr,status,category_id,category:categories(id,name),product_images(id,variant_id,storage_key,is_primary,sort_order),product_variants(id,color_name,size_name,sort_order,is_active)'
+      'id,slug,name,description,measurement_spec,base_price_idr,status,category_id,category:categories(id,name,slug),product_images(id,variant_id,storage_key,is_primary,sort_order),product_variants(id,color_name,size_name,sort_order,is_active),product_fit_assistant(category,enabled,sizes)'
     )
     .order('name', { ascending: true });
   if (error) throw friendlyError(error, 'Gagal memuat katalog.');
@@ -351,16 +366,11 @@ export async function updateSiteContent(
   const cleanBody = body.trim();
   if (!cleanTitle || cleanTitle.length > 120) throw new Error('Judul wajib diisi (maksimal 120 karakter).');
   if (!cleanBody || cleanBody.length > 4000) throw new Error('Isi teks wajib diisi (maksimal 4000 karakter).');
-  const db = client();
-  const { data: userData } = await db.auth.getUser();
-  const { error } = await db
-    .from('content_blocks')
-    .update({
-      title: cleanTitle,
-      body: cleanBody,
-      updated_by: userData.user?.id ?? null,
-      ...(typeof isPublished === 'boolean' ? { is_published: isPublished } : {}),
-    })
-    .eq('key', key);
+  const { error } = await client().rpc('admin_update_content', {
+    p_key: key,
+    p_title: cleanTitle,
+    p_body: cleanBody,
+    p_is_published: typeof isPublished === 'boolean' ? isPublished : null,
+  });
   if (error) throw friendlyError(error, 'Gagal menyimpan teks website.');
 }

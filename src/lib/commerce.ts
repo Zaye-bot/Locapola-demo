@@ -74,6 +74,7 @@ export interface PaymentStatusResult {
   orderNumber: string;
   status: string;
   paymentId: string | null;
+  reconciliationRequired?: boolean;
 }
 
 export function isQrisPaymentMethod(method: Pick<PaymentMethod, 'paymentType'>): boolean {
@@ -145,11 +146,16 @@ export function createPaymentOrder(input: PaymentOrderInput): Promise<PaymentRes
   return invoke<PaymentResult>('commerce', { action: 'create', ...input });
 }
 
-export async function checkPaymentStatus(orderNumber: string, accessToken?: string | null): Promise<PaymentStatusResult> {
+export async function checkPaymentStatus(
+  orderNumber: string,
+  accessToken?: string | null,
+  paymentId?: string | null,
+): Promise<PaymentStatusResult> {
   const result = await invoke<PaymentStatusResult>('commerce', {
     action: 'status',
     orderNumber,
     ...(accessToken ? { accessToken } : {}),
+    ...(paymentId ? { paymentId } : {}),
   });
   const status = normalizePaymentStatus(result.status);
   if (!status) throw new Error('Server tidak mengembalikan status pembayaran yang valid.');

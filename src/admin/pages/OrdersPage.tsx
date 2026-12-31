@@ -4,10 +4,11 @@ import { useAsyncData } from '../lib/useAsyncData';
 import { formatDateTime, formatIDR } from '../lib/format';
 import { ALLOWED_ORDER_TRANSITIONS, ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS } from '../lib/orderRules';
 import type { AdminUser, OrderRecord, OrderStatus } from '../types/admin';
-import { Badge, Button, DataTable, InlineAlert, LoadingState, RightDrawer, PageHeader, Td, Th } from '../components/ui';
+import { Badge, Button, DataTable, InlineAlert, LoadingState, Modal, PageHeader, Td, Th } from '../components/ui';
 
 export function OrdersPage({ actor }: { actor: AdminUser }) {
   const service = getAdminDataService();
+  const isDemo = service.mode === 'DEMO';
   const { data, loading, error, reload } = useAsyncData(() => service.listOrders());
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ error?: string; success?: string }>({});
@@ -20,23 +21,10 @@ export function OrdersPage({ actor }: { actor: AdminUser }) {
     setBusy(true);
     try {
       await service.transitionOrderStatus(order.id, next, actor);
-      setFeedback({ success: `${order.orderNumber} -> ${ORDER_STATUS_LABELS[next]}` });
+      setFeedback({ success: `${order.orderNumber} -> ${ORDER_STATUS_LABELS[next]}${isDemo ? ' (DEMO)' : ''}` });
       reload();
     } catch (err) {
       setFeedback({ error: err instanceof Error ? err.message : 'Transisi ditolak.' });
-    } finally {
-      setBusy(false);
-    }
-  };
-  const markPaid = async (order: OrderRecord) => {
-    setFeedback({});
-    setBusy(true);
-    try {
-      await service.updatePaymentStatus(order.id, 'Paid', actor);
-      setFeedback({ success: `${order.orderNumber} -> Dibayar` });
-      reload();
-    } catch (err) {
-      setFeedback({ error: err instanceof Error ? err.message : 'Gagal mengubah status pembayaran.' });
     } finally {
       setBusy(false);
     }
@@ -46,7 +34,7 @@ export function OrdersPage({ actor }: { actor: AdminUser }) {
     <div>
       <PageHeader
         title="Pesanan"
-        subtitle="Lihat detail pesanan dan ubah statusnya sesuai tahapan. Status pembayaran bisa ditandai dibayar secara manual."
+        subtitle="Lihat detail pesanan dan ubah statusnya sesuai tahapan. Status pembayaran tidak bisa diubah manual."
       />
       <InlineAlert {...feedback} />
       {loading && <LoadingState />}
@@ -81,7 +69,7 @@ export function OrdersPage({ actor }: { actor: AdminUser }) {
         </DataTable>
       )}
 
-      <RightDrawer open={selected !== null} title={selected ? `Pesanan ${selected.orderNumber}` : ''} onClose={() => setSelectedId(null)}>
+      <Modal open={selected !== null} title={selected ? `Pesanan ${selected.orderNumber}` : ''} onClose={() => setSelectedId(null)}>
         {selected && (
           <div className="space-y-4 text-sm">
             <div className="grid grid-cols-2 gap-3 rounded-xl bg-surface/60 p-3 text-xs">
@@ -124,20 +112,13 @@ export function OrdersPage({ actor }: { actor: AdminUser }) {
                   </Button>
                 ))}
               </div>
-              {selected.paymentStatus !== 'Paid' && (
-                <div className="mt-2">
-                  <Button variant="secondary" disabled={busy} onClick={() => markPaid(selected)}>
-                    Tandai Dibayar
-                  </Button>
-                </div>
-              )}
               <p className="mt-2 text-[11px] text-muted">
-                Harga dan total tidak bisa diubah di halaman ini.
+                Harga dan total tidak bisa diubah di halaman ini. Status pembayaran hanya berubah setelah pembayaran terverifikasi.
               </p>
             </div>
           </div>
         )}
-      </RightDrawer>
+      </Modal>
     </div>
   );
 }

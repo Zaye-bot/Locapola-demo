@@ -1,4 +1,5 @@
 import type { ProductAvailability } from '../lib/inventory';
+import type { FitProduct } from '../fit/recommendation';
 
 export type CategoryFilter = 'All' | 'Tops' | 'Outerwear' | 'Bottoms';
 export type SortMode = 'featured' | 'price-asc' | 'price-desc' | 'newest';
@@ -52,6 +53,8 @@ export interface Product {
   hasPriceOverrides?: boolean;
   /** Exact active color/size rows when supplied by the live catalog. */
   variantOptions?: ProductVariantOption[];
+  /** Public Fit data for live rows; null explicitly disables the local fallback. */
+  fitProduct?: FitProduct | null;
 }
 
 export interface LookbookItem {

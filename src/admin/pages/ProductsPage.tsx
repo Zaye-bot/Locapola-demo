@@ -13,6 +13,7 @@ const STATUS_LABELS: Record<ProductRecord['status'], string> = {
 
 export function ProductsPage({ actor }: { actor: AdminUser }) {
   const service = getAdminDataService();
+  const isDemo = service.mode === 'DEMO';
   const { data, loading, error, reload } = useAsyncData(() => service.listProducts());
   const [query, setQuery] = useState('');
   const [feedback, setFeedback] = useState<{ error?: string; success?: string }>({});
@@ -23,7 +24,7 @@ export function ProductsPage({ actor }: { actor: AdminUser }) {
     setBusyId(product.id);
     try {
       await service.setProductStatus(product.id, status, actor);
-      setFeedback({ success: `Status ${product.name} diperbarui pada data contoh.` });
+      setFeedback({ success: `Status ${product.name} diperbarui${isDemo ? ' pada data contoh' : ''}.` });
       reload();
     } catch (err) {
       setFeedback({ error: err instanceof Error ? err.message : 'Gagal mengubah status.' });
@@ -39,8 +40,10 @@ export function ProductsPage({ actor }: { actor: AdminUser }) {
   return (
     <div>
       <PageHeader
-        title="Data Produk (Contoh)"
-        subtitle="Halaman latihan untuk status produk. Gunakan menu Produk & Foto untuk mengubah data website yang sebenarnya."
+        title={isDemo ? 'Data Produk (Contoh)' : 'Status Produk'}
+        subtitle={isDemo
+          ? 'Halaman latihan untuk status produk. Gunakan menu Produk & Foto untuk mengubah data website yang sebenarnya.'
+          : 'Tinjau status produk yang tersimpan. Gunakan menu Produk & Foto untuk mengubah detail dan gambar.'}
       />
       <InlineAlert {...feedback} />
       <Card className="mb-5 flex flex-wrap items-center gap-3">
@@ -52,7 +55,7 @@ export function ProductsPage({ actor }: { actor: AdminUser }) {
           aria-label="Cari produk"
           className={`${inputClass} max-w-sm`}
         />
-        <span className="text-xs text-muted">{filtered.length} produk contoh</span>
+        <span className="text-xs text-muted">{filtered.length} {isDemo ? 'produk contoh' : 'produk'}</span>
       </Card>
 
       {loading && <LoadingState />}

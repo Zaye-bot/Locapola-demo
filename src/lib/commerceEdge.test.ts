@@ -108,8 +108,9 @@ function providerPayload(
 function makeProvider(
   calls: Array<RecordValue>,
   createResponse: RecordValue = {},
-  statusResponse: RecordValue = { payment_id: 'pay-1', status: 'PAID' },
+  statusResponse?: RecordValue,
   createMeta: RecordValue = { code: 200, status: 'success' },
+  bindCreateResponse = false,
 ) {
   return async (input: string | URL | Request, init?: RequestInit) => {
     const url = String(input);
@@ -132,9 +133,22 @@ function makeProvider(
       } });
     }
     if (url.endsWith('/api/v1/user/payment/create')) {
-      return providerPayload({ payment_id: 'pay-1', qr_string: 'qr-data', status: 'PENDING', ...createResponse }, createMeta);
+      const response: RecordValue = { payment_id: 'pay-1', qr_string: 'qr-data', status: 'PENDING', ...createResponse };
+      if (bindCreateResponse) {
+        response.order_id = body?.order_id;
+        response.amount = body?.amount;
+      }
+      return providerPayload(response, createMeta);
     }
-    if (url.includes('/api/v1/user/payment/status/')) return providerPayload(statusResponse);
+    if (url.includes('/api/v1/user/payment/status/')) {
+      const createCall = calls.find((call) => call.url.endsWith('/api/v1/user/payment/create'));
+      return providerPayload(statusResponse ?? {
+        payment_id: 'pay-1',
+        order_id: createCall?.body?.order_id,
+        amount: createCall?.body?.amount,
+        status: 'PAID',
+      });
+    }
     throw new Error(`Unexpected provider URL ${url}`);
   };
 }
@@ -190,6 +204,7 @@ test('commerce handler resolves exact variant and creates a guest order with ser
   assert.equal(admin.state.orders[0].discount, 10000);
   assert.equal(admin.state.orders[0].total, 240000);
   assert.equal(admin.state.orders[0].user_id, null);
+  assert.equal(admin.state.orders[0].reservation_required, true);
   assert.equal(admin.state.orderItems[0].variant_id, 'variant-1');
   assert.equal(admin.state.orderItems[0].unit_price, 120000);
   assert.equal(calls.find((call) => call.url.endsWith('/payment/create'))!.body.customer.email, 'buyer@example.com');
@@ -231,6 +246,102 @@ test('commerce handler authorizes guest status only with the original token', as
   assert.equal(right.status, 200);
   assert.equal(right.body.status, 'PAID');
   assert.equal(admin.state.orders[0].payment_status, 'PAID');
+});
+
+test('commerce handler rejects an incomplete paid status response', async () => {
+  const admin = new FakeAdmin(baseState());
+  const handler = await loadCommerce(admin, makeProvider([], {}, {
+    payment_id: 'pay-1', status: 'PAID',
+  }) as typeof fetch);
+  const created = await invoke(handler, orderInput, '');
+  const result = await invoke(handler, {
+    action: 'status', orderNumber: created.body.orderNumber, accessToken: created.body.accessToken,
+  }, '');
+  assert.equal(result.status, 502);
+  assert.equal(admin.state.orders[0].payment_status, 'PENDING');
+});
+
+test('commerce handler accepts sparse paid status after a verified create binding', async () => {
+  const admin = new FakeAdmin(baseState());
+  const calls: Array<RecordValue> = [];
+  const handler = await loadCommerce(admin, makeProvider(
+    calls, {}, { payment_id: 'pay-1', status: 'PAID' }, undefined, true,
+  ) as typeof fetch);
+  const created = await invoke(handler, orderInput, '');
+  assert.equal(created.status, 200);
+  assert.equal(admin.state.orders[0].payment_data.orderId, created.body.orderNumber);
+  assert.equal(admin.state.orders[0].payment_data.amount, 240000);
+  const result = await invoke(handler, {
+    action: 'status', orderNumber: created.body.orderNumber, accessToken: created.body.accessToken,
+  }, '');
+  assert.equal(result.status, 200, JSON.stringify(result.body));
+  assert.equal(result.body.status, 'PAID');
+  assert.equal(admin.state.orders[0].payment_status, 'PAID');
+});
+
+test('commerce handler uses a stored verified binding to repair a missing payment_id', async () => {
+  const admin = new FakeAdmin(baseState());
+  const calls: Array<RecordValue> = [];
+  const handler = await loadCommerce(admin, makeProvider(calls, {}, undefined, undefined, true) as typeof fetch);
+  const created = await invoke(handler, orderInput, '');
+  assert.equal(created.status, 200, JSON.stringify(created.body));
+  admin.state.orders[0].payment_id = null;
+  const recoveryHandler = await loadCommerce(admin, makeProvider(calls, {}, {
+    payment_id: 'pay-1', status: 'PAID',
+  }) as typeof fetch);
+  const result = await invoke(recoveryHandler, {
+    action: 'status', orderNumber: created.body.orderNumber,
+    accessToken: created.body.accessToken, paymentId: 'pay-1',
+  }, '');
+  assert.equal(result.status, 200, JSON.stringify(result.body));
+  assert.equal(result.body.status, 'PAID');
+  assert.equal(admin.state.orders[0].payment_id, 'pay-1');
+  assert.equal(admin.state.orders[0].payment_status, 'PAID');
+  assert.equal(admin.state.orders[0].payment_data.orderId, created.body.orderNumber);
+  assert.equal(admin.state.orders[0].payment_data.amount, 240000);
+});
+
+test('commerce handler rejects sparse paid status when the stored binding is stale', async () => {
+  const admin = new FakeAdmin(baseState());
+  const calls: Array<RecordValue> = [];
+  const handler = await loadCommerce(admin, makeProvider(calls, {}, undefined, undefined, true) as typeof fetch);
+  const created = await invoke(handler, orderInput, '');
+  assert.equal(created.status, 200, JSON.stringify(created.body));
+  admin.state.orders[0].payment_data.amount = 1;
+  const recoveryHandler = await loadCommerce(admin, makeProvider(calls, {}, {
+    payment_id: 'pay-1', status: 'PAID',
+  }) as typeof fetch);
+  const result = await invoke(recoveryHandler, {
+    action: 'status', orderNumber: created.body.orderNumber, accessToken: created.body.accessToken,
+  }, '');
+  assert.equal(result.status, 502);
+  assert.equal(admin.state.orders[0].payment_status, 'PENDING');
+});
+
+test('commerce handler rejects an incomplete paid create response', async () => {
+  const admin = new FakeAdmin(baseState());
+  const handler = await loadCommerce(admin, makeProvider([], {
+    payment_id: 'pay-1', status: 'PAID',
+  }) as typeof fetch);
+  const result = await invoke(handler, orderInput, '');
+  assert.equal(result.status, 502);
+  assert.equal(admin.state.orders[0].payment_status, 'PENDING');
+  assert.equal(admin.state.orders[0].payment_id ?? null, null);
+});
+
+test('commerce handler does not let polling record a refund', async () => {
+  const admin = new FakeAdmin(baseState());
+  const calls: Array<RecordValue> = [];
+  const statusResponse: RecordValue = { payment_id: 'pay-1', status: 'REFUNDED' };
+  const handler = await loadCommerce(admin, makeProvider(calls, {}, statusResponse) as typeof fetch);
+  const created = await invoke(handler, orderInput, '');
+  statusResponse.order_id = created.body.orderNumber;
+  statusResponse.amount = 240000;
+  const result = await invoke(handler, {
+    action: 'status', orderNumber: created.body.orderNumber, accessToken: created.body.accessToken,
+  }, '');
+  assert.equal(result.status, 502);
+  assert.equal(admin.state.orders[0].payment_status, 'PENDING');
 });
 
 test('commerce handler does not store an unknown provider status', async () => {
@@ -299,4 +410,154 @@ test('commerce handler uses the verified user session and never creates a guest 
   assert.equal(result.body.accessToken, null);
   assert.equal(admin.state.orders[0].user_id, 'user-1');
   assert.equal(admin.state.orders[0].access_token_hash, null);
+});
+
+test('commerce handler recovers a legacy awaiting-payment status from provider evidence', async () => {
+  const admin = new FakeAdmin(baseState());
+  const handler = await loadCommerce(admin, makeProvider([]) as typeof fetch);
+  const created = await invoke(handler, orderInput, '');
+  admin.state.orders[0].payment_status = 'AWAITING_PAYMENT';
+  const result = await invoke(handler, {
+    action: 'status', orderNumber: created.body.orderNumber, accessToken: created.body.accessToken,
+  }, '');
+  assert.equal(result.status, 200);
+  assert.equal(result.body.status, 'PAID');
+  assert.equal(admin.state.orders[0].payment_status, 'PAID');
+});
+
+test('commerce handler repairs a missing local payment_id only with provider order binding', async () => {
+  const admin = new FakeAdmin(baseState());
+  const calls: Array<RecordValue> = [];
+  const handler = await loadCommerce(admin, makeProvider(calls) as typeof fetch);
+  const created = await invoke(handler, orderInput, '');
+  assert.equal(created.status, 200);
+  admin.state.orders[0].payment_id = null;
+  const recoveryProvider = makeProvider(calls, {}, {
+    payment_id: 'pay-1', order_id: created.body.orderNumber, amount: 240000, status: 'PAID',
+  });
+  const recoveryHandler = await loadCommerce(admin, recoveryProvider as typeof fetch);
+  const result = await invoke(recoveryHandler, {
+    action: 'status', orderNumber: created.body.orderNumber,
+    accessToken: created.body.accessToken, paymentId: 'pay-1',
+  }, '');
+  assert.equal(result.status, 200, JSON.stringify(result.body));
+  assert.equal(result.body.status, 'PAID');
+  assert.equal(result.body.paymentId, 'pay-1');
+  assert.equal(admin.state.orders[0].payment_id, 'pay-1');
+  assert.equal(admin.state.orders[0].payment_status, 'PAID');
+});
+
+test('commerce handler rejects an unbound payment_id recovery response', async () => {
+  const admin = new FakeAdmin(baseState());
+  const handler = await loadCommerce(admin, makeProvider([], {}, {
+    payment_id: 'pay-1', status: 'PAID',
+  }) as typeof fetch);
+  const created = await invoke(handler, orderInput, '');
+  admin.state.orders[0].payment_id = null;
+  const result = await invoke(handler, {
+    action: 'status', orderNumber: created.body.orderNumber,
+    accessToken: created.body.accessToken, paymentId: 'pay-1',
+  }, '');
+  assert.equal(result.status, 502);
+  assert.equal(admin.state.orders[0].payment_status, 'PENDING');
+  assert.equal(admin.state.orders[0].payment_id, null);
+});
+
+test('commerce handler marks a missing payment_id as reconciliation required without provider lookup', async () => {
+  const admin = new FakeAdmin(baseState());
+  const calls: Array<RecordValue> = [];
+  const handler = await loadCommerce(admin, makeProvider(calls) as typeof fetch);
+  const created = await invoke(handler, orderInput, '');
+  admin.state.orders[0].payment_id = null;
+  const before = calls.length;
+  const result = await invoke(handler, {
+    action: 'status', orderNumber: created.body.orderNumber, accessToken: created.body.accessToken,
+  }, '');
+  assert.equal(result.status, 200);
+  assert.equal(result.body.reconciliationRequired, true);
+  assert.equal(result.body.paymentId, null);
+  assert.equal(calls.length, before);
+  assert.equal(admin.state.orders[0].payment_status, 'PENDING');
+});
+
+test('commerce handler preserves a terminal non-paid state without a payment_id', async () => {
+  const admin = new FakeAdmin(baseState());
+  const calls: Array<RecordValue> = [];
+  const handler = await loadCommerce(admin, makeProvider(calls) as typeof fetch);
+  const created = await invoke(handler, orderInput, '');
+  admin.state.orders[0].payment_id = null;
+  admin.state.orders[0].payment_status = 'FAILED';
+  const before = calls.length;
+  const result = await invoke(handler, {
+    action: 'status', orderNumber: created.body.orderNumber, accessToken: created.body.accessToken,
+  }, '');
+  assert.equal(result.status, 200);
+  assert.equal(result.body.status, 'FAILED');
+  assert.equal(result.body.reconciliationRequired, false);
+  assert.equal(calls.length, before);
+  assert.equal(admin.state.orders[0].payment_status, 'FAILED');
+});
+
+test('commerce handler does not confirm a local paid state without a payment_id', async () => {
+  const admin = new FakeAdmin(baseState());
+  const calls: Array<RecordValue> = [];
+  const handler = await loadCommerce(admin, makeProvider(calls) as typeof fetch);
+  const created = await invoke(handler, orderInput, '');
+  admin.state.orders[0].payment_id = null;
+  admin.state.orders[0].payment_status = 'PAID';
+  const before = calls.length;
+  const result = await invoke(handler, {
+    action: 'status', orderNumber: created.body.orderNumber, accessToken: created.body.accessToken,
+  }, '');
+  assert.equal(result.status, 200);
+  assert.equal(result.body.status, 'PENDING');
+  assert.equal(result.body.reconciliationRequired, true);
+  assert.equal(admin.state.orders[0].payment_status, 'PAID');
+  assert.equal(calls.length, before);
+});
+
+test('commerce handler rejects a status response without a status', async () => {
+  const admin = new FakeAdmin(baseState());
+  const handler = await loadCommerce(admin, makeProvider([], {}, { payment_id: 'pay-1' }) as typeof fetch);
+  const created = await invoke(handler, orderInput, '');
+  const result = await invoke(handler, {
+    action: 'status', orderNumber: created.body.orderNumber, accessToken: created.body.accessToken,
+  }, '');
+  assert.equal(result.status, 502);
+  assert.equal(admin.state.orders[0].payment_status, 'PENDING');
+});
+
+test('commerce handler rejects mismatched provider order identity', async () => {
+  const admin = new FakeAdmin(baseState());
+  const handler = await loadCommerce(admin, makeProvider([], {}, {
+    payment_id: 'pay-1', order_id: 'LCP-other', amount: 240000, status: 'PAID',
+  }) as typeof fetch);
+  const created = await invoke(handler, orderInput, '');
+  const result = await invoke(handler, {
+    action: 'status', orderNumber: created.body.orderNumber, accessToken: created.body.accessToken,
+  }, '');
+  assert.equal(result.status, 502);
+  assert.equal(admin.state.orders[0].payment_status, 'PENDING');
+});
+
+test('commerce handler rejects mismatched provider amount', async () => {
+  const admin = new FakeAdmin(baseState());
+  const handler = await loadCommerce(admin, makeProvider([], {}, {
+    payment_id: 'pay-1', amount: 1, status: 'PAID',
+  }) as typeof fetch);
+  const created = await invoke(handler, orderInput, '');
+  const result = await invoke(handler, {
+    action: 'status', orderNumber: created.body.orderNumber, accessToken: created.body.accessToken,
+  }, '');
+  assert.equal(result.status, 502);
+  assert.equal(admin.state.orders[0].payment_status, 'PENDING');
+});
+
+test('commerce handler does not bind a create response to another order', async () => {
+  const admin = new FakeAdmin(baseState());
+  const handler = await loadCommerce(admin, makeProvider([], { order_id: 'LCP-other' }) as typeof fetch);
+  const result = await invoke(handler, orderInput, '');
+  assert.equal(result.status, 502);
+  assert.equal(admin.state.orders[0].payment_status, 'PENDING');
+  assert.equal(admin.state.orders[0].payment_id ?? null, null);
 });

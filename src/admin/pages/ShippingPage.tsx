@@ -5,7 +5,7 @@ import { useAsyncData } from '../lib/useAsyncData';
 import { formatDateTime } from '../lib/format';
 import { ORDER_STATUS_LABELS } from '../lib/orderRules';
 import type { AdminUser, OrderRecord } from '../types/admin';
-import { Badge, Button, Card, DataTable, Field, InlineAlert, LoadingState, RightDrawer, PageHeader, Td, Th, inputClass } from '../components/ui';
+import { Badge, Button, Card, DataTable, Field, InlineAlert, LoadingState, Modal, PageHeader, Td, Th, inputClass } from '../components/ui';
 
 const SHIPPING_STATUS_LABELS: Record<OrderRecord['shippingStatus'], string> = {
   'Not Shipped': 'Belum Dikirim',
@@ -16,6 +16,7 @@ const SHIPPING_STATUS_LABELS: Record<OrderRecord['shippingStatus'], string> = {
 
 export function ShippingPage({ actor }: { actor: AdminUser }) {
   const service = getAdminDataService();
+  const isDemo = service.mode === 'DEMO';
   const { data, loading, error, reload } = useAsyncData(async () => ({
     orders: await service.listOrders(),
     methods: await service.listShippingMethods(),
@@ -32,7 +33,7 @@ export function ShippingPage({ actor }: { actor: AdminUser }) {
     setBusy(true);
     try {
       await service.updateShippingStatus(order.id, shippingStatus, tracking, actor);
-        setFeedback({ success: `${order.orderNumber}: status ${SHIPPING_STATUS_LABELS[shippingStatus]} dicatat.` });
+        setFeedback({ success: `${order.orderNumber}: status ${SHIPPING_STATUS_LABELS[shippingStatus]} dicatat${isDemo ? ' pada data DEMO' : ''}.` });
       setSelectedId(null);
       setTracking('');
       reload();
@@ -64,7 +65,9 @@ export function ShippingPage({ actor }: { actor: AdminUser }) {
                 <div key={method.id} className="rounded-xl border border-line bg-surface/40 p-3">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-sm font-medium text-ink">{method.name}</p>
-                    <Badge tone="warning">Belum Terhubung</Badge>
+                    <Badge tone={method.integrated ? 'positive' : 'warning'}>
+                      {method.integrated ? 'Terintegrasi' : 'Belum Terhubung'}
+                    </Badge>
                   </div>
                   <p className="mt-1 text-xs text-muted">{method.note}</p>
                 </div>
@@ -119,7 +122,7 @@ export function ShippingPage({ actor }: { actor: AdminUser }) {
         </div>
       )}
 
-      <RightDrawer open={selected !== null} title={selected ? `Pengiriman ${selected.orderNumber}` : ''} onClose={() => setSelectedId(null)}>
+      <Modal open={selected !== null} title={selected ? `Pengiriman ${selected.orderNumber}` : ''} onClose={() => setSelectedId(null)}>
         {selected && (
           <div className="space-y-4">
             <div className="rounded-xl bg-surface/60 p-3 text-xs text-muted">
@@ -136,7 +139,7 @@ export function ShippingPage({ actor }: { actor: AdminUser }) {
             </div>
           </div>
         )}
-      </RightDrawer>
+      </Modal>
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { useAsyncData } from '../lib/useAsyncData';
 import { formatDateTime, formatIDR } from '../lib/format';
 import { ORDER_STATUS_LABELS } from '../lib/orderRules';
 import type { AdminUser, OrderRecord, ReturnCase } from '../types/admin';
-import { Badge, Button, Card, DataTable, Field, InlineAlert, LoadingState, RightDrawer, PageHeader, Td, Th, inputClass } from '../components/ui';
+import { Badge, Button, Card, DataTable, Field, InlineAlert, LoadingState, Modal, PageHeader, Td, Th, inputClass } from '../components/ui';
 
 const INSPECTION_LABELS: Record<ReturnCase['inspectionStatus'], string> = {
   Pending: 'Menunggu Pemeriksaan',
@@ -20,6 +20,7 @@ const REFUND_LABELS: Record<ReturnCase['refundStatus'], string> = {
 
 export function ReturnsPage({ actor }: { actor: AdminUser }) {
   const service = getAdminDataService();
+  const isDemo = service.mode === 'DEMO';
   const { data, loading, error, reload } = useAsyncData(async () => ({
     returns: await service.listReturns(),
     orders: await service.listOrders(),
@@ -37,7 +38,7 @@ export function ReturnsPage({ actor }: { actor: AdminUser }) {
     setBusy(true);
     try {
       await action();
-      setFeedback({ success: `${successMessage}` });
+      setFeedback({ success: `${successMessage}${isDemo ? ' (DEMO)' : ''}` });
       reload();
       return true;
     } catch (err) {
@@ -153,7 +154,7 @@ export function ReturnsPage({ actor }: { actor: AdminUser }) {
         </div>
       )}
 
-      <RightDrawer open={selectedCase !== null} title={selectedCase ? `Retur ${selectedCase.orderNumber}` : ''} onClose={() => setSelectedCaseId(null)}>
+      <Modal open={selectedCase !== null} title={selectedCase ? `Retur ${selectedCase.orderNumber}` : ''} onClose={() => setSelectedCaseId(null)}>
         {selectedCase && (
           <div className="space-y-4 text-sm">
             <div className="rounded-xl bg-surface/60 p-3 text-xs">
@@ -201,16 +202,18 @@ export function ReturnsPage({ actor }: { actor: AdminUser }) {
             <div className="space-y-3 rounded-xl border border-line p-3">
               <p className="text-xs font-semibold text-ink">Tahap 3 · Catat Pengembalian Dana</p>
               <p className="text-[11px] text-muted">
-                Pada mode contoh, pengembalian dana hanya dicatat manual. Di website nyata, status harus mengikuti verifikasi pembayaran.
+                {isDemo
+                  ? 'Pada mode contoh, pengembalian dana hanya dicatat manual tanpa verifikasi gateway.'
+                  : 'Referensi dicatat sebagai catatan internal; verifikasi pembayaran tetap dilakukan di backend.'}
               </p>
               {selectedCase.refundStatus === 'None' && (
                 <>
-                  <Field label="Catatan pengembalian dana" hint="Opsional; bukan bukti transfer nyata.">
-                    <input value={reference} onChange={(e) => setReference(e.target.value)} maxLength={80} className={inputClass} placeholder="Contoh: catatan internal" />
+                  <Field label="Referensi pengembalian dana" hint="Wajib; catatan internal, bukan bukti transfer otomatis.">
+                    <input value={reference} onChange={(e) => setReference(e.target.value)} maxLength={80} className={inputClass} placeholder="Contoh: referensi transfer" />
                   </Field>
                   <Button
                     variant="secondary"
-                    disabled={busy || selectedCase.inspectionStatus !== 'Approved'}
+                    disabled={busy || selectedCase.inspectionStatus !== 'Approved' || !reference.trim()}
                     onClick={() => markRefund(selectedCase)}
                   >
                     Catat Pengembalian Dana
@@ -223,7 +226,7 @@ export function ReturnsPage({ actor }: { actor: AdminUser }) {
             </div>
           </div>
         )}
-      </RightDrawer>
+      </Modal>
     </div>
   );
 }

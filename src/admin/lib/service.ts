@@ -24,22 +24,12 @@ import {
 } from './orderRules';
 import { getFitDataStatus, type FitProduct } from '../../fit/recommendation';
 import { PRODUCTS } from '../../data/catalog';
-import { saveFitProduct as storeFitProduct } from '../../fit/productFitData';
-import { setStockOverride } from '../../lib/stock';
+import { fitCategoryForProductCategory, saveFitProduct as storeFitProduct } from '../../fit/productFitData';
+import { isSupabaseConfigured, supabase } from '../../lib/supabase';
+import { SupabaseAdminDataService } from './supabaseService';
+import { DomainError, PermissionError } from './errors';
 
-export class PermissionError extends Error {
-  constructor(message = 'Anda tidak memiliki izin untuk aksi ini.') {
-    super(message);
-    this.name = 'PermissionError';
-  }
-}
-
-export class DomainError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'DomainError';
-  }
-}
+export { DomainError, PermissionError } from './errors';
 
 export interface AdminDataService {
   readonly mode: 'DEMO' | 'SUPABASE';
@@ -52,14 +42,13 @@ export interface AdminDataService {
   listOrders(): Promise<OrderRecord[]>;
   transitionOrderStatus(orderId: string, nextStatus: OrderStatus, actor: AdminUser): Promise<OrderRecord>;
   updateShippingStatus(orderId: string, shippingStatus: OrderRecord['shippingStatus'], manualTracking: string, actor: AdminUser): Promise<OrderRecord>;
-  updatePaymentStatus(orderId: string, paymentStatus: OrderRecord['paymentStatus'], actor: AdminUser): Promise<OrderRecord>;
   listReturns(): Promise<ReturnCase[]>;
   inspectReturn(caseId: string, decision: 'Approved' | 'Rejected', note: string, actor: AdminUser): Promise<ReturnCase>;
   restockReturn(caseId: string, actor: AdminUser): Promise<ReturnCase>;
   markRefundProcessed(caseId: string, reference: string, actor: AdminUser): Promise<ReturnCase>;
   listCustomers(): Promise<CustomerRecord[]>;
   listContent(): Promise<ContentBlock[]>;
-  updateContent(id: string, title: string, body: string, actor: AdminUser): Promise<ContentBlock>;
+  updateContent(id: string, title: string, body: string, actor: AdminUser, isPublished?: boolean): Promise<ContentBlock>;
   listShippingMethods(): Promise<ShippingMethod[]>;
   listAdmins(): Promise<AdminUser[]>;
   setAdminStatus(adminId: string, status: AdminUser['status'], actor: AdminUser): Promise<AdminUser>;
@@ -81,9 +70,10 @@ const VALID_REASONS = new Set<StockMovementReason>([
 
 const MAX_STOCK_DELTA = 1000;
 
-class DemoAdminDataService implements AdminDataService {
+export class DemoAdminDataService implements AdminDataService {
   readonly mode = 'DEMO' as const;
   private store: DemoDataStore = createDemoDataStore();
+  private stockIdempotency = new Map<string, string>();
 
   private assert(actor: AdminUser, permission: keyof PermissionSet): void {
     if (!hasPermission(actor.role, permission)) {
@@ -159,7 +149,6 @@ class DemoAdminDataService implements AdminDataService {
     }
     // Mutasi terkontrol di dalam adapter DEMO, keduanya terjadi bersamaan.
     targetVariant.stock = afterStock;
-    setStockOverride(targetProduct.id, targetVariant.color, targetVariant.size, afterStock);
     const movement: StockMovement = {
       id: this.nextId('mov'),
       variantId,
@@ -208,8 +197,8 @@ class DemoAdminDataService implements AdminDataService {
     if (!catalogueProduct) throw new DomainError('Produk tidak ditemukan di katalog.');
     const productRecord = this.store.products.find((item) => item.id === product.productId);
     if (!productRecord) throw new DomainError('Produk admin tidak ditemukan.');
-    const expectedCategory = catalogueProduct.category === 'Bottoms' ? 'pants' : 'tops';
-    if (product.category !== expectedCategory) {
+    const expectedCategory = fitCategoryForProductCategory(catalogueProduct.category);
+    if (!expectedCategory || product.category !== expectedCategory) {
       throw new DomainError('Kategori Fit Assistant tidak sesuai dengan produk katalog.');
     }
     if (!product.productId || !Array.isArray(product.sizes) || product.sizes.length === 0) {
@@ -283,7 +272,7 @@ class DemoAdminDataService implements AdminDataService {
       'product.fit.measurements.update',
       'product',
       product.productId,
-      `Data Fit Assistant diperbarui untuk ${product.productId}`,
+      `Data Fit Assistant diperbarui untuk ${product.productId} (DEMO)`,
       actor,
       { sizeCount: product.sizes.length },
     );
@@ -308,7 +297,22 @@ class DemoAdminDataService implements AdminDataService {
 
   async adjustStock(input: AdjustStockInput, actor: AdminUser): Promise<StockMovement> {
     this.assert(actor, 'canManageStock');
+    if (input.note && (input.note.length > 500 || /[\r\n\t]/.test(input.note))) {
+      throw new DomainError('Catatan perubahan stok tidak valid.');
+    }
+    if (input.idempotencyKey !== undefined
+      && (!input.idempotencyKey.trim() || input.idempotencyKey.length > 200 || /[\r\n\t]/.test(input.idempotencyKey))) {
+      throw new DomainError('Kunci idempotency perubahan stok tidak valid.');
+    }
+    const existingId = input.idempotencyKey === undefined
+      ? undefined
+      : this.stockIdempotency.get(input.idempotencyKey);
+    if (existingId) {
+      const existing = this.store.movements.find((movement) => movement.id === existingId);
+      if (existing) return existing;
+    }
     const movement = this.applyStockChange(input.variantId, input.delta, input.reason, input.note, actor);
+    if (input.idempotencyKey !== undefined) this.stockIdempotency.set(input.idempotencyKey, movement.id);
     this.audit(
       'stock.adjust',
       'variant',
@@ -350,7 +354,7 @@ class DemoAdminDataService implements AdminDataService {
             orderId: order.id,
             orderNumber: order.orderNumber,
             customerName: order.customerName,
-            reason: 'Permintaan retur dari pelanggan',
+            reason: 'Permintaan retur dari pelanggan (DEMO)',
             items: order.items,
             requestedAt: order.updatedAt,
             inspectionStatus: 'Pending',
@@ -388,6 +392,9 @@ class DemoAdminDataService implements AdminDataService {
     this.assert(actor, 'canManageShipping');
     const order = this.store.orders.find((o) => o.id === orderId);
     if (!order) throw new DomainError('Order tidak ditemukan.');
+    if (!['Not Shipped', 'Packed', 'Shipped', 'Delivered'].includes(shippingStatus)) {
+      throw new DomainError('Status pengiriman tidak valid.');
+    }
     if (order.status !== 'Processing' && order.status !== 'Shipped') {
       throw new DomainError('Status pengiriman hanya dapat diubah pada order Diproses atau Dikirim.');
     }
@@ -410,20 +417,6 @@ class DemoAdminDataService implements AdminDataService {
     return order;
   }
 
-  async updatePaymentStatus(orderId: string, paymentStatus: OrderRecord['paymentStatus'], actor: AdminUser): Promise<OrderRecord> {
-    this.assert(actor, 'canManageOrders');
-    const order = this.store.orders.find((o) => o.id === orderId);
-    if (!order) throw new DomainError('Order tidak ditemukan.');
-    const previous = order.paymentStatus;
-    order.paymentStatus = paymentStatus;
-    order.updatedAt = new Date().toISOString();
-    this.audit('order.payment_status', 'order', order.id, `${order.orderNumber}: ${previous} -> ${paymentStatus}`, actor, {
-      before: previous,
-      after: paymentStatus,
-    });
-    return order;
-  }
-
   async listReturns(): Promise<ReturnCase[]> {
     return this.store.returns;
   }
@@ -432,6 +425,9 @@ class DemoAdminDataService implements AdminDataService {
     this.assert(actor, 'canManageOrders');
     const returnCase = this.store.returns.find((r) => r.id === caseId);
     if (!returnCase) throw new DomainError('Kasus retur tidak ditemukan.');
+    if (!['Approved', 'Rejected'].includes(decision)) {
+      throw new DomainError('Keputusan inspeksi tidak valid.');
+    }
     if (returnCase.inspectionStatus !== 'Pending') {
       throw new DomainError('Inspeksi sudah dilakukan pada kasus retur ini.');
     }
@@ -482,12 +478,12 @@ class DemoAdminDataService implements AdminDataService {
       throw new DomainError('Refund hanya dapat dicatat setelah order berstatus Retur Diterima.');
     }
     const ref = reference.trim();
-    if (ref.length > 80 || /[\r\n\t]/.test(ref)) {
-      throw new DomainError('Referensi refund tidak valid (maks. 80 karakter).');
+    if (!ref || ref.length > 80 || /[\r\n\t]/.test(ref)) {
+      throw new DomainError('Referensi refund wajib diisi (maks. 80 karakter).');
     }
     // DEMO: tidak ada verifikasi gateway nyata, hanya pencatatan manual.
     returnCase.refundStatus = 'Refunded';
-    returnCase.refundReference = ref || 'DEMO-UNVERIFIED';
+    returnCase.refundReference = ref;
     returnCase.refundedAt = new Date().toISOString();
     order.paymentStatus = 'Refunded';
     order.status = 'Refunded';
@@ -503,20 +499,30 @@ class DemoAdminDataService implements AdminDataService {
   }
 
   async listContent(): Promise<ContentBlock[]> {
-    return this.store.content;
+    return this.store.content.map((block) => ({
+      ...block,
+      isPublished: block.isPublished ?? true,
+    }));
   }
 
-  async updateContent(id: string, title: string, body: string, actor: AdminUser): Promise<ContentBlock> {
+  async updateContent(
+    id: string,
+    title: string,
+    body: string,
+    actor: AdminUser,
+    isPublished?: boolean,
+  ): Promise<ContentBlock> {
     this.assert(actor, 'canManageContent');
     const block = this.store.content.find((c) => c.id === id);
     if (!block) throw new DomainError('Blok konten tidak ditemukan.');
     const cleanTitle = title.trim();
     const cleanBody = body.trim();
-    if (!cleanTitle || cleanTitle.length > 120 || !cleanBody || cleanBody.length > 1000) {
-      throw new DomainError('Judul (1-120) atau isi (1-1000) konten tidak valid.');
+    if (!cleanTitle || cleanTitle.length > 120 || !cleanBody || cleanBody.length > 4000) {
+      throw new DomainError('Judul (1-120) atau isi (1-4000) konten tidak valid.');
     }
     block.title = cleanTitle;
     block.body = cleanBody;
+    if (typeof isPublished === 'boolean') block.isPublished = isPublished;
     block.updatedAt = new Date().toISOString();
     block.updatedBy = actor.name;
     this.audit('content.update', 'content', id, `Konten ${block.section} diperbarui`, actor);
@@ -559,32 +565,41 @@ class DemoAdminDataService implements AdminDataService {
     this.assert(actor, 'canManageSettings');
     const storeName = patch.storeName?.trim() ?? this.store.settings.storeName;
     const supportEmail = patch.supportEmail?.trim() ?? this.store.settings.supportEmail;
+    const supportPhone = patch.supportPhone?.trim() ?? this.store.settings.supportPhone;
     const lowStockThreshold = patch.lowStockThreshold ?? this.store.settings.lowStockThreshold;
     if (!storeName || storeName.length > 80) throw new DomainError('Nama toko tidak valid.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportEmail)) throw new DomainError('Email support tidak valid.');
+    if (supportPhone.length > 30 || /[\r\n\t]/.test(supportPhone)) {
+      throw new DomainError('Telepon support tidak valid (maks. 30 karakter).');
+    }
     if (!Number.isInteger(lowStockThreshold) || lowStockThreshold < 0 || lowStockThreshold > 1000) {
       throw new DomainError('Ambang stok rendah harus 0-1000.');
     }
-    // Flag integrasi & modul promo tidak dapat dinyalakan dari UI DEMO.
+    // Integration flags remain read-only in both adapters. Preserve their
+    // current values instead of silently resetting a previously set flag.
     this.store.settings = {
       ...this.store.settings,
       storeName,
       supportEmail,
+      supportPhone,
       lowStockThreshold,
-      promotionModuleEnabled: false,
-      paymentGatewayIntegrated: false,
-      shippingProviderIntegrated: false,
       updatedAt: new Date().toISOString(),
       updatedBy: actor.name,
     };
-    this.audit('settings.update', 'settings', 'global', 'Pengaturan toko diperbarui', actor);
+    this.audit('settings.update', 'settings', 'global', 'Pengaturan toko diperbarui (DEMO)', actor);
     return this.store.settings;
   }
 }
 
 const demoService = new DemoAdminDataService();
+const supabaseService: AdminDataService | null = isSupabaseConfigured && supabase
+  ? new SupabaseAdminDataService(supabase)
+  : null;
 
 export function getAdminDataService(): AdminDataService {
-  // Titik pergantian ke adapter SUPABASE setelah skema & RLS disetujui.
-  return demoService;
+  // Supabase is used whenever the browser is configured. Demo data remains
+  // available only for local development without a backend connection.
+  return supabaseService ?? demoService;
 }
+
+export { SupabaseAdminDataService } from './supabaseService';

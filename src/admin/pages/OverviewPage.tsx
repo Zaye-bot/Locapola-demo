@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { getAdminDataService } from '../lib/service';
 import { useAsyncData } from '../lib/useAsyncData';
 import { formatDateTime, formatDelta, formatIDR, STOCK_REASON_LABELS } from '../lib/format';
@@ -7,18 +6,16 @@ import { Badge, Card, DataTable, LoadingState, PageHeader, StatCard, Td, Th } fr
 
 export function OverviewPage() {
   const service = getAdminDataService();
-  const { data, loading, error, reload } = useAsyncData(() => service.getOverview());
-  useEffect(() => {
-    const handler = () => reload();
-    window.addEventListener('locapola:stock-changed', handler);
-    return () => window.removeEventListener('locapola:stock-changed', handler);
-  }, [reload]);
+  const isDemo = service.mode === 'DEMO';
+  const { data, loading, error } = useAsyncData(() => service.getOverview());
 
   return (
     <div>
       <PageHeader
         title="Beranda"
-        subtitle="Ringkasan toko Locapola. Data di halaman ini masih berupa contoh."
+        subtitle={isDemo
+          ? 'Ringkasan toko Locapola. Data di halaman ini masih berupa contoh (DEMO).'
+          : 'Ringkasan pesanan, stok, dan aktivitas toko dari database.'}
       />
       <Card className="mb-6 border-dashed bg-surface/40">
         <p className="text-xs leading-relaxed text-muted">
@@ -32,12 +29,12 @@ export function OverviewPage() {
         <div className="space-y-6">
           <div className="motion-stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard label="Total Omzet" value={data.totalRevenue} formatValue={formatIDR} hint="Pesanan yang sudah dibayar atau dikembalikan" />
-            <StatCard label="Total Pesanan" value={data.orderCount} hint="Semua pesanan contoh" />
+            <StatCard label="Total Pesanan" value={data.orderCount} hint={isDemo ? 'Semua pesanan contoh' : 'Semua pesanan yang tersimpan'} />
             <StatCard label="Perlu Diproses" value={data.pendingOrders} hint="Menunggu pembayaran atau sudah dibayar" />
             <StatCard label="Stok Rendah" value={data.lowStockVariantCount} hint="Jumlah stok sama atau kurang dari batas" />
           </div>
 
-          <div className="space-y-6">
+          <div className="grid gap-6 lg:grid-cols-2">
             <Card>
               <h2 className="mb-4 font-editorial text-lg font-semibold tracking-tight">Pesanan Terbaru</h2>
               <DataTable>

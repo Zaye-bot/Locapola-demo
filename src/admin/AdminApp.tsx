@@ -34,10 +34,8 @@ import { SettingsPage } from './pages/SettingsPage';
 const PAGE_PERMISSIONS: Record<AdminPageKey, keyof PermissionSet> = {
   dashboard: 'canViewDashboard',
   catalog: 'canManageProducts',
-  'catalog-create': 'canManageProducts',
   products: 'canManageProducts',
   stock: 'canManageStock',
-  'stock-edit': 'canManageStock',
   orders: 'canManageOrders',
   returns: 'canManageOrders',
   customers: 'canManageCustomers',
@@ -128,14 +126,12 @@ export default function AdminApp() {
       case 'dashboard': return <OverviewPage />;
       case 'products': return <ProductsPage actor={user} />;
       case 'stock': return <StockPage actor={user} />;
-      case 'stock-edit': return <StockPage actor={user} autoEditVariant={new URLSearchParams(window.location.search).get('variant') ?? undefined} />;
       case 'orders': return <OrdersPage actor={user} />;
       case 'returns': return <ReturnsPage actor={user} />;
       case 'customers': return <CustomersPage />;
       case 'shipping': return <ShippingPage actor={user} />;
-      case 'catalog': return <CatalogPage isDemo={session.mode === 'DEMO'} />;
-      case 'catalog-create': return <CatalogPage isDemo={session.mode === 'DEMO'} autoCreate />;
-      case 'content': return <ContentPage isDemo={session.mode === 'DEMO'} />;
+      case 'catalog': return <CatalogPage isDemo={session.mode === 'DEMO'} actor={user} />;
+      case 'content': return <ContentPage isDemo={session.mode === 'DEMO'} actor={user} />;
       case 'promotions': return <PromotionsPage />;
       case 'admins': return <AdminUsersPage actor={user} />;
       case 'audit': return <AuditLogPage />;
@@ -147,7 +143,7 @@ export default function AdminApp() {
     <AdminShell
       user={user}
       activePage={page}
-      isDemo={false}
+      isDemo={shouldShowDemoDataBanner(page, session.mode, getAdminDataService().mode)}
       onNavigate={navigate}
       onSignOut={handleSignOut}
     >

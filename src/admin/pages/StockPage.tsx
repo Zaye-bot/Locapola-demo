@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { navigateAdmin } from '../lib/router';
+import { useState } from 'react';
 import { getAdminDataService } from '../lib/service';
 import { useAsyncData } from '../lib/useAsyncData';
 import { formatDateTime, formatDelta, formatIDR, STOCK_REASON_LABELS } from '../lib/format';
@@ -8,14 +7,12 @@ import {
   Badge,
   Button,
   Card,
-  HoldToConfirm,
   DataTable,
   Field,
   InlineAlert,
   LoadingState,
   Modal,
   PageHeader,
-  RightDrawer,
   Td,
   Th,
   inputClass,
@@ -30,8 +27,9 @@ const REASONS: StockMovementReason[] = [
 ];
 
 
-export function StockPage({ actor, autoEditVariant }: { actor: AdminUser; autoEditVariant?: string }) {
+export function StockPage({ actor }: { actor: AdminUser }) {
   const service = getAdminDataService();
+  const isDemo = service.mode === 'DEMO';
   const { data, loading, error, reload } = useAsyncData(async () => ({
     products: await service.listProducts(),
     movements: await service.listStockMovements(),
@@ -45,10 +43,6 @@ export function StockPage({ actor, autoEditVariant }: { actor: AdminUser; autoEd
   const [note, setNote] = useState('');
   const [feedback, setFeedback] = useState<{ error?: string; success?: string }>({});
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    if (autoEditVariant) setSelectedVariantId(autoEditVariant);
-  }, [autoEditVariant]);
 
   const variants = (data?.products ?? []).flatMap((product) =>
     product.variants.map((variant) => ({ product, variant }))
@@ -72,13 +66,12 @@ export function StockPage({ actor, autoEditVariant }: { actor: AdminUser; autoEd
         actor
       );
       setFeedback({
-        success: `Tercatat: ${movement.productName} (${movement.variantLabel}) ${formatDelta(movement.delta)} · ${movement.beforeStock} → ${movement.afterStock}`,
+        success: `${isDemo ? 'Tercatat di DEMO: ' : 'Tersimpan: '}${movement.productName} (${movement.variantLabel}) ${formatDelta(movement.delta)} · ${movement.beforeStock} → ${movement.afterStock}`,
       });
       setSelectedVariantId(null);
       setDelta('1');
       setNote('');
       reload();
-      window.dispatchEvent(new Event('locapola:stock-changed'));
     } catch (err) {
       setFeedback({ error: err instanceof Error ? err.message : 'Gagal mengubah stok.' });
     } finally {
@@ -95,7 +88,7 @@ export function StockPage({ actor, autoEditVariant }: { actor: AdminUser; autoEd
           <Button
             onClick={() => {
               setFeedback({});
-              if (variants[0]?.variant.id) setSelectedVariantId(variants[0].variant.id);
+              setSelectedVariantId(variants[0]?.variant.id ?? null);
             }}
           >
             Ubah Stok
@@ -190,14 +183,10 @@ export function StockPage({ actor, autoEditVariant }: { actor: AdminUser; autoEd
         </div>
       )}
 
-      <RightDrawer
+      <Modal
         open={selected !== null}
         title="Ubah Stok"
-        full={!!autoEditVariant}
-        onClose={() => {
-          setSelectedVariantId(null);
-          if (autoEditVariant) navigateAdmin('/admin/stock');
-        }}
+        onClose={() => setSelectedVariantId(null)}
       >
         {selected && (
           <div className="space-y-4">
@@ -239,11 +228,11 @@ export function StockPage({ actor, autoEditVariant }: { actor: AdminUser; autoEd
             </p>
             <div className="flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setSelectedVariantId(null)}>Batal</Button>
-              <HoldToConfirm label={saving ? 'Menyimpan…' : 'Simpan Perubahan'} disabled={saving} onConfirm={submit} />
+              <Button onClick={submit} disabled={saving}>{saving ? 'Menyimpan…' : 'Simpan Perubahan'}</Button>
             </div>
           </div>
         )}
-      </RightDrawer>
+      </Modal>
     </div>
   );
 }

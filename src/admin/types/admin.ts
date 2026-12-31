@@ -1,4 +1,4 @@
-﻿export type AdminRole = 'Owner' | 'Admin' | 'Staff';
+export type AdminRole = 'Owner' | 'Admin' | 'Staff';
 
 export type OrderStatus =
   | 'Pending Payment'
@@ -177,6 +177,7 @@ export interface ContentBlock {
   body: string;
   updatedAt: string;
   updatedBy: string;
+  isPublished?: boolean;
 }
 
 export interface ShippingMethod {
@@ -184,7 +185,7 @@ export interface ShippingMethod {
   name: string;
   estimatedDays: string;
   note: string;
-  integrated: false;
+  integrated: boolean;
 }
 
 export interface AdminSettings {
@@ -193,9 +194,9 @@ export interface AdminSettings {
   supportPhone: string;
   currency: 'IDR';
   lowStockThreshold: number;
-  promotionModuleEnabled: false;
-  paymentGatewayIntegrated: false;
-  shippingProviderIntegrated: false;
+  promotionModuleEnabled: boolean;
+  paymentGatewayIntegrated: boolean;
+  shippingProviderIntegrated: boolean;
   updatedAt: string;
   updatedBy: string;
 }
@@ -216,6 +217,8 @@ export interface AdjustStockInput {
   delta: number;
   reason: StockMovementReason;
   note?: string;
+  /** Optional caller-supplied key for safe retries of the same adjustment. */
+  idempotencyKey?: string;
 }
 
 export interface DemoIdentity {

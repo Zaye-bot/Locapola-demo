@@ -23,9 +23,11 @@ export const FAILED_PAYMENT_STATUSES = new Set([
   'CANCELED',
   'REJECTED',
 ]);
+export const REFUNDED_PAYMENT_STATUSES = new Set(['REFUNDED', 'REFUND']);
 export const FINISHED_PAYMENT_STATUSES = new Set([
   ...PAID_PAYMENT_STATUSES,
   ...FAILED_PAYMENT_STATUSES,
+  ...REFUNDED_PAYMENT_STATUSES,
   'EXPIRED',
 ]);
 const KNOWN_PAYMENT_STATUSES = new Set(['PENDING', ...FINISHED_PAYMENT_STATUSES]);
@@ -124,6 +126,7 @@ export function normalizePaymentStatus(value: unknown): string | null {
   const status = scalar(value);
   if (status === null || !String(status).trim()) return null;
   const normalized = String(status).trim().toUpperCase();
+  if (normalized === 'AWAITING_PAYMENT') return 'PENDING';
   return KNOWN_PAYMENT_STATUSES.has(normalized) ? normalized : null;
 }
 
@@ -145,6 +148,8 @@ export function mergePaymentStatus(current: unknown, incoming: unknown): string 
   const incomingStatus = normalizePaymentStatus(incoming);
   if (!incomingStatus) return currentStatus;
   if (typeof current === 'string' && current.trim() && !normalizePaymentStatus(current)) return currentStatus;
+  // Refund completion belongs to the verified return/refund RPC, not polling.
+  if (REFUNDED_PAYMENT_STATUSES.has(currentStatus)) return currentStatus;
   if (PAID_PAYMENT_STATUSES.has(currentStatus) && !PAID_PAYMENT_STATUSES.has(incomingStatus)) {
     return currentStatus;
   }

@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useAsyncData } from '../lib/useAsyncData';
 import { formatDateTime } from '../lib/format';
-import { contentSectionLabel, listSiteContent, updateSiteContent } from '../lib/siteApi';
-import type { SiteContentBlock } from '../lib/siteApi';
+import { contentSectionLabel } from '../lib/siteApi';
+import { getAdminDataService } from '../lib/service';
+import type { AdminUser, ContentBlock } from '../types/admin';
 import { appendContentParagraph } from '../lib/siteValidation';
 import {
   Badge,
@@ -18,12 +19,13 @@ import {
 
 type Feedback = { error?: string; success?: string };
 
-export function ContentPage({ isDemo = false }: { isDemo?: boolean }) {
+export function ContentPage({ isDemo = false, actor }: { isDemo?: boolean; actor?: AdminUser }) {
+  const service = getAdminDataService();
   const { data, loading, error, reload } = useAsyncData(async () => {
-    if (isDemo) return [] as SiteContentBlock[];
-    return listSiteContent();
+    if (isDemo) return [] as ContentBlock[];
+    return service.listContent();
   }, [isDemo]);
-  const [editing, setEditing] = useState<SiteContentBlock | null>(null);
+  const [editing, setEditing] = useState<ContentBlock | null>(null);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [paragraph, setParagraph] = useState('');
@@ -31,13 +33,13 @@ export function ContentPage({ isDemo = false }: { isDemo?: boolean }) {
   const [feedback, setFeedback] = useState<Feedback>({});
   const [busy, setBusy] = useState(false);
 
-  const startEdit = (block: SiteContentBlock) => {
+  const startEdit = (block: ContentBlock) => {
     setFeedback({});
     setEditing(block);
     setTitle(block.title);
     setBody(block.body);
     setParagraph('');
-    setPublished(block.is_published);
+    setPublished(block.isPublished ?? true);
   };
 
   const addParagraph = () => {
@@ -54,14 +56,18 @@ export function ContentPage({ isDemo = false }: { isDemo?: boolean }) {
 
   const save = async () => {
     if (!editing) return;
+    if (!actor) {
+      setFeedback({ error: 'Sesi admin tidak tersedia. Masuk kembali untuk menyimpan perubahan.' });
+      return;
+    }
     setFeedback({});
     setBusy(true);
     try {
-      await updateSiteContent(editing.key, title, body, published);
+      await service.updateContent(editing.id, title, body, actor, published);
       setFeedback({
         success: published
-          ? `Teks "${contentSectionLabel(editing.key)}" tersimpan dan tampil di website.`
-          : `Draft "${contentSectionLabel(editing.key)}" tersimpan dan belum tampil di website.`,
+          ? `Teks "${contentSectionLabel(editing.id)}" tersimpan dan tampil di website.`
+          : `Draft "${contentSectionLabel(editing.id)}" tersimpan dan belum tampil di website.`,
       });
       setEditing(null);
       reload();
@@ -97,13 +103,13 @@ export function ContentPage({ isDemo = false }: { isDemo?: boolean }) {
       {!loading && !error && (data ?? []).length > 0 && (
         <div className="grid gap-4 md:grid-cols-2">
           {(data ?? []).map((block) => (
-            <div key={block.key} className="rounded-2xl border border-line bg-card/80 p-5 shadow-[0_6px_16px_rgba(41,39,35,0.08)]">
+            <div key={block.id} className="rounded-2xl border border-line bg-card/80 p-5 shadow-[0_6px_16px_rgba(41,39,35,0.08)]">
               <div className="mb-2 flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-semibold text-plum">{contentSectionLabel(block.key)}</p>
+                  <p className="text-xs font-semibold text-plum">{contentSectionLabel(block.id)}</p>
                   <div className="mt-2">
-                    <Badge tone={block.is_published ? 'positive' : 'warning'}>
-                      {block.is_published ? 'Tampil' : 'Draft'}
+                    <Badge tone={block.isPublished ? 'positive' : 'warning'}>
+                      {block.isPublished ? 'Tampil' : 'Draft'}
                     </Badge>
                   </div>
                 </div>
@@ -121,7 +127,7 @@ export function ContentPage({ isDemo = false }: { isDemo?: boolean }) {
         <div className="mt-6">
           <div className="space-y-4 rounded-2xl border border-line bg-card/80 p-6 shadow-[0_6px_16px_rgba(41,39,35,0.08)]">
             <div>
-              <h2 className="font-editorial text-2xl">Ubah {contentSectionLabel(editing.key)}</h2>
+              <h2 className="font-editorial text-2xl">Ubah {contentSectionLabel(editing.id)}</h2>
               <p className="mt-1 text-xs text-muted">Perubahan hanya berlaku pada bagian informasi ini, bukan membuat section baru.</p>
             </div>
             <Field label="Judul">
