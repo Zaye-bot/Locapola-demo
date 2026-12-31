@@ -52,6 +52,7 @@ export interface AdminDataService {
   listOrders(): Promise<OrderRecord[]>;
   transitionOrderStatus(orderId: string, nextStatus: OrderStatus, actor: AdminUser): Promise<OrderRecord>;
   updateShippingStatus(orderId: string, shippingStatus: OrderRecord['shippingStatus'], manualTracking: string, actor: AdminUser): Promise<OrderRecord>;
+  updatePaymentStatus(orderId: string, paymentStatus: OrderRecord['paymentStatus'], actor: AdminUser): Promise<OrderRecord>;
   listReturns(): Promise<ReturnCase[]>;
   inspectReturn(caseId: string, decision: 'Approved' | 'Rejected', note: string, actor: AdminUser): Promise<ReturnCase>;
   restockReturn(caseId: string, actor: AdminUser): Promise<ReturnCase>;
@@ -405,6 +406,20 @@ class DemoAdminDataService implements AdminDataService {
       before: previous,
       after: shippingStatus,
       tracking: tracking || null,
+    });
+    return order;
+  }
+
+  async updatePaymentStatus(orderId: string, paymentStatus: OrderRecord['paymentStatus'], actor: AdminUser): Promise<OrderRecord> {
+    this.assert(actor, 'canManageOrders');
+    const order = this.store.orders.find((o) => o.id === orderId);
+    if (!order) throw new DomainError('Order tidak ditemukan.');
+    const previous = order.paymentStatus;
+    order.paymentStatus = paymentStatus;
+    order.updatedAt = new Date().toISOString();
+    this.audit('order.payment_status', 'order', order.id, `${order.orderNumber}: ${previous} -> ${paymentStatus}`, actor, {
+      before: previous,
+      after: paymentStatus,
     });
     return order;
   }

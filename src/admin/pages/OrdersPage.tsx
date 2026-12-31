@@ -28,12 +28,25 @@ export function OrdersPage({ actor }: { actor: AdminUser }) {
       setBusy(false);
     }
   };
+  const markPaid = async (order: OrderRecord) => {
+    setFeedback({});
+    setBusy(true);
+    try {
+      await service.updatePaymentStatus(order.id, 'Paid', actor);
+      setFeedback({ success: `${order.orderNumber} -> Dibayar` });
+      reload();
+    } catch (err) {
+      setFeedback({ error: err instanceof Error ? err.message : 'Gagal mengubah status pembayaran.' });
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <div>
       <PageHeader
         title="Pesanan"
-        subtitle="Lihat detail pesanan dan ubah statusnya sesuai tahapan. Status pembayaran tidak bisa diubah manual."
+        subtitle="Lihat detail pesanan dan ubah statusnya sesuai tahapan. Status pembayaran bisa ditandai dibayar secara manual."
       />
       <InlineAlert {...feedback} />
       {loading && <LoadingState />}
@@ -111,8 +124,15 @@ export function OrdersPage({ actor }: { actor: AdminUser }) {
                   </Button>
                 ))}
               </div>
+              {selected.paymentStatus !== 'Paid' && (
+                <div className="mt-2">
+                  <Button variant="secondary" disabled={busy} onClick={() => markPaid(selected)}>
+                    Tandai Dibayar
+                  </Button>
+                </div>
+              )}
               <p className="mt-2 text-[11px] text-muted">
-                Harga dan total tidak bisa diubah di halaman ini. Status pembayaran hanya berubah setelah pembayaran terverifikasi.
+                Harga dan total tidak bisa diubah di halaman ini.
               </p>
             </div>
           </div>
