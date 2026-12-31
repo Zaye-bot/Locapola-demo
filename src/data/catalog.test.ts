@@ -93,16 +93,18 @@ test('detail images use explicit mappings and a labeled generic front fallback',
   const ivy = PRODUCTS.find((product) => product.id === 'ivy-pleats-pants');
   assert.ok(ivy);
 
+  const ivyPath = (color: string) =>
+    `/images/variants/Ivy%20Pleats%20Pants/Ivy%20Pleats%20Pants-${color}.webp`;
   assert.deepEqual(ivy.variantImages, {
-    Ivory: '/images/ivyivory.png',
-    Beige: '/images/ivybeige.png',
-    Mahogany: '/images/variants/ivy-mahogany.jpg',
-    Black: '/images/ivyblack.png',
+    Ivory: ivyPath('Ivory'),
+    Beige: ivyPath('Beige'),
+    Mahogany: ivyPath('Brown'),
+    Black: ivyPath('Black'),
   });
-  assert.equal(getProductDetailImage(ivy, 'Ivory'), '/images/ivyivory.png');
-  assert.equal(getProductDetailImage(ivy, 'Beige'), '/images/ivybeige.png');
-  assert.equal(getProductDetailImage(ivy, 'Mahogany'), '/images/variants/ivy-mahogany.jpg');
-  assert.equal(getProductDetailImage(ivy, 'Black'), '/images/ivyblack.png');
+  assert.equal(getProductDetailImage(ivy, 'Ivory'), ivyPath('Ivory'));
+  assert.equal(getProductDetailImage(ivy, 'Beige'), ivyPath('Beige'));
+  assert.equal(getProductDetailImage(ivy, 'Mahogany'), ivyPath('Brown'));
+  assert.equal(getProductDetailImage(ivy, 'Black'), ivyPath('Black'));
   assert.equal(getProductDetailImage(ivy, 'Unknown'), ivy.img);
   assert.equal(isGenericDetailImageFallback(ivy, 'Unknown'), true);
   assert.equal(getProductDetailImage(ivy, 'Black', 'back'), '');
@@ -116,14 +118,17 @@ test('detail images use explicit mappings and a labeled generic front fallback',
 
   const camelia = PRODUCTS.find((product) => product.id === 'camelia-blouse');
   assert.ok(camelia);
-  assert.equal(camelia.img, '/images/variants/camelia-porcelain.jpg');
+  assert.equal(camelia.img, '/images/variants/Camelia%20Blouse/Camelia%20Blouse-Porcelain.webp');
   assert.deepEqual(camelia.variants, ['Porcelain', 'Dusty Pink', 'Espresso']);
 
   const kenanga = PRODUCTS.find((product) => product.id === 'kenanga-tunik');
   assert.ok(kenanga);
   assert.deepEqual(kenanga.variants, ['Sage Green', 'Soft Pink', 'Rose Pink', 'Ivory']);
-  assert.equal(kenanga.img, '/images/variants/kenanga-sage-green.jpg');
-  assert.equal(getProductDetailImage(kenanga, 'Rose Pink'), '/images/variants/kenanga-rose-pink.jpg');
+  assert.equal(kenanga.img, '/images/variants/Kenanga%20Tunik/Kenanga%20Tunik-Sage.webp');
+  assert.equal(
+    getProductDetailImage(kenanga, 'Rose Pink'),
+    '/images/variants/Kenanga%20Tunik/Kenanga%20Tunik-Rose%20Pink.webp'
+  );
 
   const viola = PRODUCTS.find((product) => product.id === 'viola-top');
   assert.ok(viola);

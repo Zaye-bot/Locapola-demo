@@ -123,6 +123,36 @@ export function mapInventoryRows(rows: ReadonlyArray<Record<string, unknown>>): 
   });
 }
 
+const IMAGE_PATH_REWRITES: Record<string, string> = {
+  '/images/variants/camelia-porcelain.jpg':
+    '/images/variants/Camelia%20Blouse/Camelia%20Blouse-Porcelain.webp',
+  '/images/variants/camelia-dusty-pink.jpg':
+    '/images/variants/Camelia%20Blouse/Camelia%20Blouse-Dusty%20Pink.webp',
+  '/images/variants/camelia-espresso.jpg':
+    '/images/variants/Camelia%20Blouse/Camelia%20Blouse-Espresso.webp',
+  '/images/variants/dahlia-oat.jpg':
+    '/images/variants/Dahlia%20Oneset/Dahlia%20Oneset-Oneset%20Oat.webp',
+  '/images/variants/dahlia-cream.jpg':
+    '/images/variants/Dahlia%20Oneset/Dahlia%20Oneset-Oneset%20Cream.webp',
+  '/images/variants/dahlia-dark-brown.jpg':
+    '/images/variants/Dahlia%20Oneset/Dahlia%20Oneset-Oneset%20Dark%20Brown.webp',
+  '/images/variants/dahlia-brown.jpg':
+    '/images/variants/Dahlia%20Oneset/Dahlia%20Oneset-Oneset%20Brown.webp',
+  '/images/ivyivory.png': '/images/variants/Ivy%20Pleats%20Pants/Ivy%20Pleats%20Pants-Ivory.webp',
+  '/images/ivybeige.png': '/images/variants/Ivy%20Pleats%20Pants/Ivy%20Pleats%20Pants-Beige.webp',
+  '/images/variants/ivy-mahogany.jpg':
+    '/images/variants/Ivy%20Pleats%20Pants/Ivy%20Pleats%20Pants-Brown.webp',
+  '/images/ivyblack.png': '/images/variants/Ivy%20Pleats%20Pants/Ivy%20Pleats%20Pants-Black.webp',
+  '/images/variants/kenanga-sage-green.jpg':
+    '/images/variants/Kenanga%20Tunik/Kenanga%20Tunik-Sage.webp',
+  '/images/variants/kenanga-soft-pink.jpg':
+    '/images/variants/Kenanga%20Tunik/Kenanga%20Tunik-Soft%20Pink.webp',
+  '/images/variants/kenanga-rose-pink.jpg':
+    '/images/variants/Kenanga%20Tunik/Kenanga%20Tunik-Rose%20Pink.webp',
+  '/images/variants/kenanga-ivory.jpg':
+    '/images/variants/Kenanga%20Tunik/Kenanga%20Tunik-Ivory.webp',
+};
+
 export function mapProduct(
   row: ProductRow,
   inventoryRows: ReadonlyArray<InventoryRow>,
@@ -141,6 +171,10 @@ export function mapProduct(
     });
   const images = [...(row.product_images ?? [])]
     .filter((img) => Boolean(img.storage_key?.trim()))
+    .map((img) => ({
+      ...img,
+      storage_key: IMAGE_PATH_REWRITES[img.storage_key] ?? img.storage_key,
+    }))
     .sort((a, b) => a.sort_order - b.sort_order);
   const imageAlts: Record<string, string> = {};
   for (const image of images) {
@@ -182,6 +216,21 @@ export function mapProduct(
   });
 
   const localProduct = PRODUCTS.find((item) => item.id === row.slug);
+  if (row.slug === 'dahlia-oneset' && localProduct) {
+    for (const src of localProduct.images) {
+      if (images.some((img) => img.storage_key === src)) continue;
+      const fileLabel = decodeURIComponent(src.split('/').pop() ?? '')
+        .replace(/^Dahlia Oneset-/, '')
+        .replace(/\.webp$/i, '');
+      images.push({
+        variant_id: null,
+        storage_key: src,
+        alt_text: `${localProduct.name} - ${fileLabel}`,
+        sort_order: images.length,
+        is_primary: false,
+      });
+    }
+  }
   const dbDescription = row.description?.trim() ?? '';
 
   return {
