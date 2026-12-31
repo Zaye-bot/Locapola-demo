@@ -157,6 +157,10 @@ const IMAGE_PATH_REWRITES: Record<string, string> = {
     '/images/variants/Mariposa%20Oneset/Mariposa%20Oneset-Nude.webp',
   '/images/variants/mariposa-black.jpg':
     '/images/variants/Mariposa%20Oneset/Mariposa%20Oneset-Hitam.webp',
+  '/images/locapola-petal-mahogany.jpg':
+    '/images/variants/Petal%20Blouse/Petal%20Blouse-%20Mahogany.webp',
+  '/images/petaloat.png': '/images/variants/Petal%20Blouse/Petal%20Blouse-Oat.webp',
+  '/images/petalblack.png': '/images/variants/Petal%20Blouse/Petal%20Blouse-Hitam.webp',
 };
 
 export function mapProduct(
