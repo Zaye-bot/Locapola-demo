@@ -6,7 +6,6 @@ export function Hero() {
   const imgRef = useRef<HTMLImageElement | null>(null);
   useParallaxImage(imgRef);
   return (
-<<<<<<< HEAD
     <section
       id="home"
       className="relative flex min-h-[32rem] items-center justify-center overflow-hidden bg-surface sm:min-h-[36rem] lg:min-h-[calc(100vh-7rem)]"
