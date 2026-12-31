@@ -78,14 +78,16 @@ export function Header({
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const dark = tone === 'down';
+  const dark = tone === 'down' || tone === 'top';
 
   return (
     <header
       id="siteHeader"
       className={`sticky top-0 z-40 border-b transition-colors duration-300 ${
         dark
-          ? 'site-header--dark'
+          ? tone === 'top'
+            ? 'site-header--dark !bg-transparent !border-transparent'
+            : 'site-header--dark'
           : tone === 'up'
             ? 'glass border-line/85'
             : 'border-transparent bg-background/95'
