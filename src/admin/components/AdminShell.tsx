@@ -178,7 +178,7 @@ export function AdminShell({
                 <DemoBanner />
               </div>
             )}
-            <div key={activePage} className="motion-page-enter">
+            <div key={activePage}>
               {children}
             </div>
           </main>
