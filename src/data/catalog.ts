@@ -50,12 +50,50 @@ export interface Product {
   imageAlts?: Record<string, string>;
   /** Do not emit a single Offer when variant prices need separate offers. */
   hasPriceOverrides?: boolean;
+  /** Exact active color/size rows when supplied by the live catalog. */
+  variantOptions?: ProductVariantOption[];
 }
 
 export interface LookbookItem {
   src: string;
   cap: string;
   productId: string;
+}
+
+export interface ProductVariantOption {
+  id: string;
+  color: string;
+  size: string;
+  price: number;
+  availability: ProductAvailability;
+  stock?: number;
+}
+
+function variantLabel(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+/**
+ * Resolve the exact live color/size row. An omitted color is only safe for a
+ * Default row or a product with one active color; otherwise it stays ambiguous.
+ */
+export function findProductVariant(
+  product: Pick<Product, 'variantOptions'>,
+  size: string,
+  variant = '',
+  variantId?: string,
+): ProductVariantOption | undefined {
+  const options = product.variantOptions ?? [];
+  const colors = new Set(options.map((option) => variantLabel(option.color)));
+  return options.find((option) => {
+    const colorMatches = variant
+      ? variantLabel(option.color) === variantLabel(variant)
+      : variantId
+        ? true
+        : variantLabel(option.color) === 'default' || colors.size === 1;
+    const idMatches = !variantId || option.id === variantId;
+    return idMatches && colorMatches && variantLabel(option.size) === variantLabel(size);
+  });
 }
 
 export interface CartItem {
@@ -65,6 +103,8 @@ export interface CartItem {
   img: string;
   size: string;
   variant: string;
+  /** Exact live catalog row; legacy saved cart items may not have one. */
+  variantId?: string;
   qty: number;
   /** UI-only checkout selection; never treated as backend order data. */
   selected?: boolean;
@@ -145,8 +185,8 @@ export const PROMOTIONS = {
     buy3Discount: 20000,
   },
   paymentGateway: {
-    provider: 'Midtrans',
-    modeLabel: 'Midtrans Sandbox (Snap)'
+    provider: 'Komerce Payment',
+    modeLabel: 'QRIS / Virtual Account via Supabase; fallback demo saat konfigurasi tidak tersedia',
   },
 };
 
@@ -684,7 +724,7 @@ export const INFO_CONTENT: Record<InfoModalKey, { title: string; paragraphs: str
   shipping: {
     title: 'Informasi Pengiriman',
     paragraphs: [
-      'Pesanan dikirim dari Indonesia melalui jasa ekspedisi reguler atau instan. Estimasi waktu pengiriman dan biaya ongkos kirim dihitung berdasarkan alamat tujuan saat proses checkout.',
+      'Pesanan dikirim melalui JNE, POS Indonesia, atau TIKI. Estimasi waktu dan biaya ongkos kirim dihitung dari kota asal, kota tujuan, berat paket, serta layanan kurir yang dipilih saat checkout.',
     ],
   },
   returns: {
@@ -697,13 +737,13 @@ export const INFO_CONTENT: Record<InfoModalKey, { title: string; paragraphs: str
     title: 'Pertanyaan yang Sering Diajukan',
     paragraphs: [
       'Bagaimana cara memesan? Pilih produk, warna, dan ukuran yang diinginkan, masukkan ke tas belanja, lalu lanjutkan ke halaman checkout.',
-      'Status pembayaran di website ini? Checkout diarahkan ke halaman Midtrans Sandbox. Status pembayaran mengikuti notifikasi resmi Midtrans.',
+      'Status pembayaran di website ini? Dengan konfigurasi Supabase, checkout memakai RajaOngkir untuk ongkir dan Komerce Payment untuk QRIS atau virtual account. Tanpa konfigurasi, ringkasan pesanan demo tetap ditampilkan.',
     ],
   },
   privacy: {
     title: 'Kebijakan Privasi',
     paragraphs: [
-      'Data nama, nomor WhatsApp, email, dan alamat pengiriman yang kamu masukkan saat checkout hanya digunakan untuk memproses ringkasan pesanan di sesi ini dan tidak dibagikan ke pihak ketiga.',
+      'Data nama, nomor WhatsApp, email, dan alamat pengiriman digunakan untuk memproses pesanan, ongkir, dan pembayaran melalui Supabase serta provider yang dipilih. API key provider tetap disimpan di sisi server.',
     ],
   },
   terms: {
@@ -745,12 +785,13 @@ export function formatIdr(n: number): string {
 export function calculateCartTotals(cart: CartItem[]) {
   const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-  const discount =
+  const bundleDiscount =
     totalQty >= 3
       ? PROMOTIONS.bundle.buy3Discount
       : totalQty === 2
         ? PROMOTIONS.bundle.buy2Discount
         : 0;
+  const discount = Math.min(bundleDiscount, subtotal);
   const discountLabel =
     totalQty >= 3
       ? 'Diskon Bundle (Buy 3+)'

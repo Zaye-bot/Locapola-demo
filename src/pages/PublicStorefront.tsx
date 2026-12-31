@@ -3,6 +3,7 @@ import {
   INFO_CONTENT,
   LOOKBOOK_ITEMS,
   PRODUCTS,
+  findProductVariant,
   type CartItem,
   type CategoryFilter,
   type InfoModalKey,
@@ -19,15 +20,16 @@ import { Footer } from '../components/Footer';
 import { CartDrawer } from '../components/CartDrawer';
 import { ProductDetailModal } from '../components/ProductDetailModal';
 import { CheckoutModal } from '../components/CheckoutModal';
+import { CommerceCheckoutModal } from '../components/CommerceCheckoutModal';
 import { PurchaseChoiceModal } from '../components/PurchaseChoiceModal';
 import { InfoModal, Lightbox, Toast } from '../components/UtilityOverlays';
 import { runViewTransition } from '../lib/viewTransitions';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import {
-  cartItemKey,
   createCartItem,
   createPurchaseRequest,
   getSelectedCartItems,
+  isSameCartLine,
   removePurchasedCartItems,
   type PurchaseRequest,
 } from '../lib/cart';
@@ -48,14 +50,6 @@ import {
 
 const CART_KEY = 'locapola_cart_v1';
 const SECTION_IDS = ['home', 'collection', 'about', 'contact'];
-
-type PendingPurchaseAction = {
-  product: Product;
-  size?: string;
-  qty?: number;
-  variant?: string;
-  mode?: 'cart' | 'buy-now';
-};
 
 function loadCart(): CartItem[] {
   try {
@@ -78,8 +72,6 @@ export default function PublicStorefront() {
   const [catalogError, setCatalogError] = useState<string | null>(null);
 
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
-  const pendingCartActionRef = useRef<PendingPurchaseAction | null>(null);
-
   const [cart, setCart] = useState<CartItem[]>(loadCart);
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -96,11 +88,6 @@ export default function PublicStorefront() {
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
-  const handleAddToCartRef = useRef<(product: Product, size?: string, qty?: number, variant?: string) => void>(() => {});
-  const handleBuyNowRef = useRef<
-    (product: Product, size?: string, qty?: number, variant?: string) => void | Promise<void>
-  >(() => {});
-
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
@@ -175,49 +162,6 @@ export default function PublicStorefront() {
   }, []);
 
   useEffect(() => {
-    if (!authUser) return;
-    let pending = pendingCartActionRef.current;
-    if (!pending) {
-      try {
-        const raw = window.sessionStorage.getItem('locapola_pending_cart_action');
-        if (raw) {
-          const parsed = JSON.parse(raw) as {
-            productId: string;
-            size?: string;
-            qty?: number;
-            variant?: string;
-            mode?: 'cart' | 'buy-now';
-          };
-          const product = products.find((p) => p.id === parsed.productId);
-          if (product) {
-            pending = {
-              product,
-              size: parsed.size,
-              qty: parsed.qty,
-              variant: parsed.variant,
-              mode: parsed.mode === 'buy-now' ? 'buy-now' : 'cart',
-            };
-          }
-        }
-      } catch {
-        // ignore
-      }
-    }
-    if (!pending) return;
-    pendingCartActionRef.current = null;
-    try {
-      window.sessionStorage.removeItem('locapola_pending_cart_action');
-    } catch {
-      // ignore
-    }
-    const { product, size, qty, variant, mode = 'cart' } = pending;
-    window.setTimeout(() => {
-      if (mode === 'buy-now') void handleBuyNowRef.current?.(product, size, qty, variant);
-      else handleAddToCartRef.current?.(product, size, qty, variant);
-    }, 0);
-  }, [authUser, products]);
-
-  useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
@@ -251,6 +195,35 @@ export default function PublicStorefront() {
       // ignore storage quota errors
     }
   }, [cart]);
+
+  useEffect(() => {
+    if (products.length === 0) return;
+    setCart((prev) => {
+      let changed = false;
+      const next = prev.map((item) => {
+        const product = products.find((candidate) => candidate.id === item.id);
+        if (!product) return item;
+        const option = findProductVariant(product, item.size, item.variant, item.variantId);
+        // Keep an unavailable legacy line visible instead of silently changing it.
+        if (product.variantOptions?.length && !option) return item;
+        const refreshed = createCartItem(product, item.size, item.qty, item.variant, item.variantId);
+        if (
+          item.price === refreshed.price && item.variantId === refreshed.variantId &&
+          item.name === refreshed.name && item.variant === refreshed.variant
+        ) return item;
+        changed = true;
+        return {
+          ...item,
+          name: refreshed.name,
+          price: refreshed.price,
+          img: refreshed.img,
+          variant: refreshed.variant,
+          variantId: refreshed.variantId,
+        };
+      });
+      return changed ? next : prev;
+    });
+  }, [products]);
 
   useEffect(() => {
     const anyOverlayOpen =
@@ -364,9 +337,9 @@ export default function PublicStorefront() {
   );
 
   const handleRequestPurchase = useCallback(
-    (product: Product, size?: string, qty = 1, variant?: string) => {
+    (product: Product, size?: string, qty = 1, variant?: string, variantId?: string) => {
       setSelectedProduct(null);
-      setPurchaseRequest(createPurchaseRequest(product, size, qty, variant));
+      setPurchaseRequest(createPurchaseRequest(product, size, qty, variant, variantId));
     },
     [],
   );
@@ -397,46 +370,20 @@ export default function PublicStorefront() {
     if (route.kind === 'private' && route.page === 'checkout') navigatePublic('/cart');
   }, [navigatePublic, route]);
 
-  const redirectWithPendingPurchase = useCallback(
-    (
-      product: Product,
-      size: string | undefined,
-      qty: number,
-      variant: string | undefined,
-      mode: 'cart' | 'buy-now',
-    ) => {
-      pendingCartActionRef.current = { product, size, qty, variant, mode };
-      try {
-        window.sessionStorage.setItem(
-          'locapola_pending_cart_action',
-          JSON.stringify({ productId: product.id, size, qty, variant, mode }),
-        );
-      } catch {
-        // The in-memory fallback still covers the current page lifetime.
-      }
-      showToast(
-        mode === 'buy-now'
-          ? 'Silakan masuk dulu untuk melanjutkan pesanan.'
-          : 'Silakan masuk dulu untuk menambah ke tas.',
-      );
-      window.location.href = '/login';
-    },
-    [showToast],
-  );
-
   const handleAddToCart = useCallback(
-    (product: Product, size?: string, qty = 1, variant?: string) => {
-      if (!authUser) {
-        redirectWithPendingPurchase(product, size, qty, variant, 'cart');
-        return;
-      }
-      const newItem = createCartItem(product, size, qty, variant);
-      const key = cartItemKey(newItem);
+    (product: Product, size?: string, qty = 1, variant?: string, variantId?: string) => {
+      const newItem = createCartItem(product, size, qty, variant, variantId);
       setCart((prev) => {
-        const idx = prev.findIndex((item) => cartItemKey(item) === key);
+        const idx = prev.findIndex((item) => isSameCartLine(item, newItem));
         if (idx >= 0) {
           const next = [...prev];
-          next[idx] = { ...next[idx], qty: next[idx].qty + newItem.qty, selected: true };
+          next[idx] = {
+            ...next[idx],
+            ...newItem,
+            variantId: newItem.variantId,
+            qty: next[idx].qty + newItem.qty,
+            selected: true,
+          };
           return next;
         }
         return [...prev, newItem];
@@ -444,37 +391,18 @@ export default function PublicStorefront() {
       const detail = [newItem.variant, newItem.size].filter(Boolean).join(', ');
       showToast(`${product.name} (${detail}) masuk ke tas`);
     },
-    [showToast, authUser, redirectWithPendingPurchase]
+    [showToast]
   );
 
   const handleBuyNow = useCallback(
-    async (product: Product, size?: string, qty = 1, variant?: string) => {
-      if (!authUser) {
-        redirectWithPendingPurchase(product, size, qty, variant, 'buy-now');
-        return;
-      }
-      if (isSupabaseConfigured && supabase) {
-        const { data } = await supabase.auth.getSession();
-        if (!data.session) {
-          redirectWithPendingPurchase(product, size, qty, variant, 'buy-now');
-          return;
-        }
-      }
-      setDirectCheckoutItems([createCartItem(product, size, qty, variant)]);
+    (product: Product, size?: string, qty = 1, variant?: string, variantId?: string) => {
+      setDirectCheckoutItems([createCartItem(product, size, qty, variant, variantId)]);
       setPurchaseRequest(null);
       setCartOpen(false);
       navigatePublic('/checkout');
     },
-    [authUser, navigatePublic, redirectWithPendingPurchase]
+    [navigatePublic]
   );
-
-  useEffect(() => {
-    handleAddToCartRef.current = handleAddToCart;
-  }, [handleAddToCart]);
-
-  useEffect(() => {
-    handleBuyNowRef.current = handleBuyNow;
-  }, [handleBuyNow]);
 
   const handleUpdateQty = useCallback((index: number, delta: number) => {
     setCart((prev) => {
@@ -507,19 +435,11 @@ export default function PublicStorefront() {
     });
   }, []);
 
-  const handleCheckout = useCallback(async () => {
+  const handleCheckout = useCallback(() => {
     const itemsToCheckout = getSelectedCartItems(cart);
     if (itemsToCheckout.length === 0) {
       showToast('Pilih minimal satu item untuk checkout.');
       return;
-    }
-    if (isSupabaseConfigured && supabase) {
-      const { data } = await supabase.auth.getSession();
-      if (!data.session) {
-        showToast('Silakan masuk dulu untuk melanjutkan pesanan.');
-        window.location.href = '/login';
-        return;
-      }
     }
     setDirectCheckoutItems(null);
     setCartOpen(false);
@@ -696,23 +616,31 @@ export default function PublicStorefront() {
         onOpenSizeGuide={() => setInfoKey('size')}
       />
 
-      <CheckoutModal
-        open={checkoutOpen}
-        items={checkoutItems}
-        onClose={closeCheckout}
-        onCompleteOrder={handleCompleteOrder}
-      />
+      {isSupabaseConfigured ? (
+        <CommerceCheckoutModal
+          open={checkoutOpen}
+          items={checkoutItems}
+          onClose={closeCheckout}
+          onCompleteOrder={handleCompleteOrder}
+        />
+      ) : (
+        <CheckoutModal
+          open={checkoutOpen}
+          items={checkoutItems}
+          onClose={closeCheckout}
+        />
+      )}
 
       <PurchaseChoiceModal
         request={purchaseRequest}
         onClose={() => setPurchaseRequest(null)}
         onBuyNow={(request) => {
           setPurchaseRequest(null);
-          void handleBuyNow(request.product, request.size, request.qty, request.variant);
+          void handleBuyNow(request.product, request.size, request.qty, request.variant, request.variantId);
         }}
         onAddToCart={(request) => {
           setPurchaseRequest(null);
-          handleAddToCart(request.product, request.size, request.qty, request.variant);
+          handleAddToCart(request.product, request.size, request.qty, request.variant, request.variantId);
         }}
       />
 

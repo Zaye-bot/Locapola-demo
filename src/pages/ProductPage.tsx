@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
-import { formatIdr, type Product } from '../data/catalog';
+import { findProductVariant, formatIdr, type Product } from '../data/catalog';
 import { Breadcrumb } from '../components/Breadcrumb';
 import { categoryPath } from '../lib/routes';
 import { canShowProductDetailBack, getProductDetailImage, isGenericDetailImageFallback, type ProductDetailView } from '../lib/productImages';
@@ -9,7 +9,7 @@ import { ProductMeta } from '../components/ProductMeta';
 
 interface ProductPageProps {
   product: Product;
-  onPurchase: (product: Product, size: string, qty: number, variant: string) => void;
+  onPurchase: (product: Product, size: string, qty: number, variant: string, variantId?: string) => void;
   onOpenSizeGuide: () => void;
   onNavigate: (path: string) => void;
 }
@@ -31,6 +31,16 @@ export function ProductPage({ product, onPurchase, onOpenSizeGuide, onNavigate }
   const showBackControl = canShowProductDetailBack(product, selectedVariant);
   const genericFallback = isGenericDetailImageFallback(product, selectedVariant, viewMode);
   const activeMeasurement = product.measurements[selectedSize];
+  const activeVariant = findProductVariant(product, selectedSize, selectedVariant);
+  const hasVariantOptions = Boolean(product.variantOptions?.length);
+  const activePrice = activeVariant?.price ?? product.price;
+  const activeAvailability = hasVariantOptions
+    ? activeVariant?.availability ?? 'unknown'
+    : product.availability;
+  const activeStock = activeVariant?.stock;
+  const selectionMissing = hasVariantOptions && !activeVariant;
+  const quantityExceedsStock = activeStock !== undefined && qty > activeStock;
+  const selectionUnavailable = selectionMissing || activeAvailability === 'out_of_stock' || quantityExceedsStock;
 
   return (
     <>
@@ -98,11 +108,18 @@ export function ProductPage({ product, onPurchase, onOpenSizeGuide, onNavigate }
                 <h1 className="font-editorial mt-2 text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.02em] text-ink sm:text-[3.25rem]">
                   {product.name}
                 </h1>
-                <p className="tabular-price mt-4 text-xl font-semibold text-ink">{formatIdr(product.price)}</p>
+                <p className="tabular-price mt-4 text-xl font-semibold text-ink">{formatIdr(activePrice)}</p>
               </div>
 
               <p className="text-sm leading-[1.65] text-foreground/76">{product.description || product.deets}</p>
-              <ProductMeta availability={product.availability} />
+              <ProductMeta availability={activeAvailability} />
+              {selectionMissing ? (
+                <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                  Kombinasi warna dan ukuran ini tidak tersedia. Pilih kombinasi lain.
+                </p>
+              ) : activeStock !== undefined ? (
+                <p className="text-xs text-muted">Stok varian tersedia: {activeStock}</p>
+              ) : null}
 
               {product.variants.length > 0 && (
                 <div>
@@ -119,6 +136,7 @@ export function ProductPage({ product, onPurchase, onOpenSizeGuide, onNavigate }
                           aria-checked={active}
                           onClick={() => {
                             setSelectedVariant(variant);
+                            setQty(1);
                             setViewMode('front');
                           }}
                           className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm ${active ? 'border-ink bg-ink text-on-ink' : 'border-line bg-card text-ink hover:border-ink'}`}
@@ -147,7 +165,7 @@ export function ProductPage({ product, onPurchase, onOpenSizeGuide, onNavigate }
                     <button
                       key={size}
                       type="button"
-                      onClick={() => setSelectedSize(size)}
+                      onClick={() => { setSelectedSize(size); setQty(1); }}
                       className={`rounded-xl border px-3.5 py-2 text-[13px] font-semibold ${selectedSize === size ? 'border-ink bg-ink text-on-ink' : 'border-line bg-card text-ink hover:border-ink'}`}
                     >
                       {size}
@@ -178,17 +196,24 @@ export function ProductPage({ product, onPurchase, onOpenSizeGuide, onNavigate }
                       <Minus className="h-3.5 w-3.5" />
                     </button>
                     <span className="tabular-price min-w-[1.75rem] text-center text-sm font-semibold">{qty}</span>
-                    <button type="button" onClick={() => setQty((value) => value + 1)} aria-label="Tambah jumlah" className="grid h-10 w-9 place-items-center text-ink hover:opacity-70">
+                    <button type="button" onClick={() => setQty((value) => value + 1)} disabled={activeStock !== undefined && qty >= activeStock} aria-label="Tambah jumlah" className="grid h-10 w-9 place-items-center text-ink hover:opacity-70 disabled:opacity-40">
                       <Plus className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>
                 <button
                   type="button"
-                  onClick={() => onPurchase(product, selectedSize, qty, selectedVariant)}
-                  className="button-primary w-full sm:flex-1"
+                  onClick={() => onPurchase(product, selectedSize, qty, selectedVariant, activeVariant?.id)}
+                  disabled={selectionUnavailable}
+                  className="button-primary w-full disabled:opacity-50 sm:flex-1"
                 >
-                  Pesan
+                  {selectionMissing
+                    ? 'Kombinasi tidak tersedia'
+                    : activeAvailability === 'out_of_stock'
+                      ? 'Stok habis'
+                      : quantityExceedsStock
+                        ? 'Jumlah melebihi stok'
+                        : 'Pesan'}
                 </button>
               </div>
             </div>

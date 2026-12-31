@@ -13,7 +13,7 @@ const baseProps = {
 
 test('logged-out navbar keeps the login action and uses the Locapola wordmark', () => {
   const html = renderToStaticMarkup(<Header {...baseProps} authUser={null} />);
-  assert.match(html, /Masuk atau daftar/);
+  assert.match(html, /Masuk owner\/admin/);
   assert.match(html, /locapola-logo\.svg/);
   assert.doesNotMatch(html, /href="\/account"/);
   assert.doesNotMatch(html, /Buka menu navigasi/);
@@ -34,7 +34,7 @@ test('logged-in navbar replaces login with the account avatar link', () => {
   );
   assert.match(html, /href="\/account"/);
   assert.match(html, /https:\/\/cdn\.example\/avatar\.jpg/);
-  assert.doesNotMatch(html, /Masuk atau daftar/);
+  assert.doesNotMatch(html, /Masuk owner\/admin/);
 });
 
 test('account avatar falls back to initials when no photo is available', () => {
@@ -45,5 +45,5 @@ test('account avatar falls back to initials when no photo is available', () => {
     />,
   );
   assert.match(html, />SD</);
-  assert.doesNotMatch(html, /Masuk atau daftar/);
+  assert.doesNotMatch(html, /Masuk owner\/admin/);
 });

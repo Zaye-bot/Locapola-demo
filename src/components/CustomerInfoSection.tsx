@@ -133,13 +133,13 @@ export function CustomerInfoSection({ infoContent }: { infoContent?: InfoContent
               </h2>
             </div>
             <span className="max-w-[34ch] text-[13px] leading-6 text-muted">
-              Komentar lokal untuk demo. Belum dipublikasikan atau diverifikasi.
+              Komentar lokal sebagai pratinjau. Belum dipublikasikan atau diverifikasi.
             </span>
           </div>
 
           {comments.length === 0 ? (
             <div className="rounded-none border border-line bg-card p-7 text-sm leading-6 text-muted">
-              Belum ada komentar lokal. Isi formulir setelah checkout demo untuk mencoba pratinjau.
+              Belum ada komentar lokal. Gunakan checkout fallback tanpa Supabase untuk mencoba pratinjau.
             </div>
           ) : (
             <div

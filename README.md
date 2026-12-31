@@ -1,6 +1,6 @@
 # LOCAPOLA — Contemporary Women's Fashion
 
-Website e-commerce brand fashion wanita LOCAPOLA. Menampilkan katalog produk, detail produk dengan pilihan warna dan ukuran, tas belanja, checkout demo, login pengguna, dan panel admin untuk pengelolaan toko.
+Website e-commerce brand fashion wanita LOCAPOLA. Menampilkan katalog produk, detail produk dengan pilihan warna dan ukuran, tas belanja, checkout RajaOngkir + Komerce Payment (QRIS/VA), login owner/admin, dan panel admin untuk pengelolaan toko.
 
 ## Latar Belakang
 
@@ -45,8 +45,8 @@ Website ini dibangun untuk mengatasi ketiga masalah di atas.
 | Katalog Produk | 12 produk dengan filter kategori dan pencarian |
 | Detail Produk | Gambar variant, tabel ukuran, panduan pengukuran, deskripsi |
 | Tas Belanja | Tambah, ubah jumlah, hapus, hitung total dengan diskon bundle |
-| Checkout Demo | Ringkasan pesanan, data pengiriman, pratinjau ulasan |
-| Login | Email/password, Google, Facebook via Supabase Auth |
+| Checkout | Ongkir RajaOngkir, QRIS/VA Komerce Payment, ringkasan pesanan, dan fallback demo saat Supabase belum dikonfigurasi |
+| Login | Email/password, Google, Facebook via Supabase Auth untuk owner/admin; signup publik dinonaktifkan |
 | Panel Admin | Kelola katalog, gambar, konten, pesanan, pengaturan |
 | SEO | Meta tags, structured data, sitemap, robots.txt |
 | Responsive | Tampilan mobile dan desktop |
@@ -77,12 +77,23 @@ src/
 └── admin/          # Panel admin
 ```
 
+## Catatan checkout
+
+- Checkout tamu didukung; login tetap opsional untuk owner/admin. Sesi pengguna yang aktif tetap dikirim ke edge function.
+- `KOMERCE_API_ENV=sandbox` memakai lingkungan sandbox Komerce. Production memerlukan key, origin RajaOngkir, verifikasi callback HMAC, dan pengujian transaksi live.
+- Fallback tanpa Supabase hanya menampilkan pratinjau: tidak membuat pesanan/pembayaran dan tidak menghapus keranjang.
+- Pesanan nyata memerlukan stok varian yang terverifikasi dan berat paket aktual dalam gram. Berat produk belum tersedia di katalog sehingga checkout meminta input manual.
+- Pemeriksaan stok dilakukan di server, tetapi reservation/decrement atomik belum diimplementasikan. Jangan gunakan checkout untuk penjualan nyata sampai race condition stok diselesaikan dan diverifikasi.
+- Tabel pesanan tidak digrant ke `anon`; edge function memakai `service_role` untuk verifikasi dan penulisan server.
+- Signup publik dinonaktifkan di Supabase; halaman login hanya menerima akun owner/admin yang aktif.
+- Reservation/decrement atomik dan verifikasi callback HMAC masih harus diselesaikan sebelum checkout dipakai untuk penjualan production.
+
 ## Keamanan
 
 - Content Security Policy (CSP)
 - Validasi magic bytes untuk upload file
 - Rate limiting komentar (server-side via DB trigger)
-- Demo mode dinonaktifkan di production
+- Fallback demo hanya untuk konfigurasi lokal tanpa Supabase; bukan bukti pembayaran production
 - Komentar memerlukan moderasi
 - Security headers
 

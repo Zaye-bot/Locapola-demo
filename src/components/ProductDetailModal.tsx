@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Minus, Plus, X } from 'lucide-react';
-import { formatIdr, type Product } from '../data/catalog';
+import { findProductVariant, formatIdr, type Product } from '../data/catalog';
 import {
   canShowProductDetailBack,
   getProductDetailImage,
@@ -14,7 +14,7 @@ import { useDialogFocus } from '../hooks/useDialogFocus';
 interface ProductDetailModalProps {
   product: Product | null;
   onClose: () => void;
-  onPurchase: (product: Product, size: string, qty: number, variant: string) => void;
+  onPurchase: (product: Product, size: string, qty: number, variant: string, variantId?: string) => void;
   onOpenSizeGuide: () => void;
 }
 
@@ -49,6 +49,16 @@ export function ProductDetailModal({
   const showBackControl = canShowProductDetailBack(activeProduct, selectedVariant);
   const genericFallback = isGenericDetailImageFallback(activeProduct, selectedVariant, viewMode);
   const activeMeasurement = activeProduct.measurements[selectedSize];
+  const activeVariant = findProductVariant(activeProduct, selectedSize, selectedVariant);
+  const hasVariantOptions = Boolean(activeProduct.variantOptions?.length);
+  const activePrice = activeVariant?.price ?? activeProduct.price;
+  const activeAvailability = hasVariantOptions
+    ? activeVariant?.availability ?? 'unknown'
+    : activeProduct.availability;
+  const activeStock = activeVariant?.stock;
+  const selectionMissing = hasVariantOptions && !activeVariant;
+  const quantityExceedsStock = activeStock !== undefined && qty > activeStock;
+  const selectionUnavailable = selectionMissing || activeAvailability === 'out_of_stock' || quantityExceedsStock;
 
   return (
     <div
@@ -80,7 +90,7 @@ export function ProductDetailModal({
           <div className="order-2 flex min-w-0 flex-col justify-between gap-5 p-5 sm:order-none sm:p-8">
             <div className="flex flex-col gap-3">
               <div className="tabular-price inline-flex self-start rounded-full bg-ink px-5 py-1.5 text-[17px] font-medium tracking-[0.02em] text-on-ink">
-                {formatIdr(activeProduct.price)}
+                {formatIdr(activePrice)}
               </div>
               <h2
                 id="pdpTitle"
@@ -89,7 +99,14 @@ export function ProductDetailModal({
                 {activeProduct.name}
               </h2>
               <p className="text-sm leading-[1.65] text-foreground/80">{activeProduct.description || activeProduct.deets}</p>
-              <ProductMeta availability={activeProduct.availability} />
+              <ProductMeta availability={activeAvailability} />
+              {selectionMissing ? (
+                <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                  Kombinasi warna dan ukuran ini tidak tersedia. Pilih kombinasi lain.
+                </p>
+              ) : activeStock !== undefined ? (
+                <p className="text-xs text-muted">Stok varian tersedia: {activeStock}</p>
+              ) : null}
               {genericFallback && (
                 <p className="rounded-lg bg-surface/55 px-3 py-2 text-xs leading-relaxed text-ink">
                   Foto produk umum ditampilkan; warna dapat berbeda.
@@ -113,6 +130,7 @@ export function ProductDetailModal({
                           aria-checked={active}
                           onClick={() => {
                             setSelectedVariant(variant);
+                            setQty(1);
                             setViewMode('front');
                           }}
                           className="inline-flex items-center gap-3 self-start text-left"
@@ -157,7 +175,7 @@ export function ProductDetailModal({
                       <button
                         key={size}
                         type="button"
-                        onClick={() => setSelectedSize(size)}
+                          onClick={() => { setSelectedSize(size); setQty(1); }}
                         className={`rounded-xl border px-3.5 py-2 text-[13px] font-semibold transition-colors ${
                           active
                             ? 'border-ink bg-ink text-on-ink'
@@ -212,8 +230,9 @@ export function ProductDetailModal({
                   <button
                     type="button"
                     onClick={() => setQty((q) => q + 1)}
+                    disabled={activeStock !== undefined && qty >= activeStock}
                     aria-label="Tambah jumlah"
-                    className="grid h-10 w-9 place-items-center text-ink hover:opacity-70"
+                    className="grid h-10 w-9 place-items-center text-ink hover:opacity-70 disabled:opacity-40"
                   >
                     <Plus className="h-3.5 w-3.5" />
                   </button>
@@ -221,10 +240,17 @@ export function ProductDetailModal({
               </div>
               <button
                 type="button"
-                onClick={() => onPurchase(activeProduct, selectedSize, qty, selectedVariant)}
-                className="button-primary w-full sm:flex-1"
+                onClick={() => onPurchase(activeProduct, selectedSize, qty, selectedVariant, activeVariant?.id)}
+                disabled={selectionUnavailable}
+                className="button-primary w-full disabled:opacity-50 sm:flex-1"
               >
-                Pesan
+                {selectionMissing
+                  ? 'Kombinasi tidak tersedia'
+                  : activeAvailability === 'out_of_stock'
+                    ? 'Stok habis'
+                    : quantityExceedsStock
+                      ? 'Jumlah melebihi stok'
+                      : 'Pesan'}
               </button>
             </div>
           </div>

@@ -104,7 +104,7 @@ export function CartDrawer({
           ) : (
             items.map((item, idx) => (
               <div
-                key={`${item.id}-${item.variant}-${item.size}`}
+                key={`${item.id}-${item.variantId ?? ''}-${item.variant}-${item.size}`}
                 className="motion-cart-item flex items-start gap-2.5 border-b border-line pb-4"
               >
                 <input

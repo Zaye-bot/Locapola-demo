@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getAvailableQuantity, getProductAvailability, getVerifiedStock } from './inventory';
+import {
+  getAvailableQuantity,
+  getProductAvailability,
+  getVariantAvailability,
+  getVariantStock,
+  getVerifiedStock,
+} from './inventory';
 
 const variants = [
   { id: 'one', is_active: true },
@@ -73,4 +79,17 @@ test('inactive variant inventory is ignored', () => {
     ]),
     'unknown',
   );
+});
+
+test('variant availability is exact and invalid rows remain unknown', () => {
+  const rows = [
+    { variant_id: 'one', quantity_on_hand: 5, quantity_reserved: 2 },
+    { variant_id: 'two', quantity_on_hand: 0, quantity_reserved: 0 },
+  ];
+  assert.equal(getVariantStock('one', rows), 3);
+  assert.equal(getVariantAvailability('one', rows), 'in_stock');
+  assert.equal(getVariantAvailability('two', rows), 'out_of_stock');
+  assert.equal(getVariantAvailability('missing', rows), 'unknown');
+  assert.equal(getVariantStock('invalid', [{ variant_id: 'invalid', quantity_on_hand: Number.NaN, quantity_reserved: 0 }]), undefined);
+  assert.equal(getProductAvailability([{ id: 'invalid', is_active: true }], [{ variant_id: 'invalid', quantity_on_hand: Number.NaN, quantity_reserved: 0 }]), 'unknown');
 });

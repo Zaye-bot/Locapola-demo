@@ -16,25 +16,18 @@ export default function PublicLoginPage() {
     const { data: sessionData } = await supabase.auth.getSession();
     const authUser = sessionData.session?.user;
     if (!authUser) return;
-    const { data: row } = await supabase
+    const { data: row, error } = await supabase
       .from('admin_users')
       .select('role, is_active')
       .eq('user_id', authUser.id)
       .maybeSingle();
-    if (row && row.is_active) {
+    if (!error && row?.is_active && (row.role === 'owner' || row.role === 'admin')) {
       window.location.href = '/admin/dashboard';
       return;
     }
-    const { data: available } = await supabase.rpc('first_owner_available');
-    if (available === true) {
-      const name = (authUser.user_metadata?.full_name as string | undefined) ?? authUser.email?.split('@')[0] ?? 'Owner';
-      const { error: claimError } = await supabase.rpc('claim_first_owner', { p_display_name: name });
-      if (!claimError) {
-        window.location.href = '/admin/dashboard';
-        return;
-      }
-    }
-    window.location.href = '/';
+    // Never leave a non-admin customer session active after the login attempt.
+    await supabase.auth.signOut();
+    setError('Akun ini belum terdaftar sebagai owner/admin aktif. Minta Owner menambahkan akun kamu.');
   };
 
   useEffect(() => {
@@ -170,13 +163,6 @@ export default function PublicLoginPage() {
               {submitting ? 'Memeriksa…' : 'LOGIN'}
             </button>
           </form>
-
-          <p className="mt-4 text-center text-xs text-muted">
-            Don&apos;t have an account?{' '}
-            <button type="button" onClick={() => { window.location.href = '/'; }} className="font-semibold text-blue-600 hover:underline">
-              Sign up
-            </button>
-          </p>
 
           <div className="mt-5">
             <p className="text-center text-xs text-muted">Or, login with</p>
