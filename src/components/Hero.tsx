@@ -1,16 +1,15 @@
+import { useRef } from 'react';
 import { BRAND_ASSETS } from '../data/catalog';
+import { useParallaxImage } from '../hooks/useParallaxImage';
 
 export function Hero() {
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  useParallaxImage(imgRef);
   return (
     <section
       id="home"
-      className="relative flex min-h-[32rem] items-center justify-center overflow-hidden bg-ink-deep sm:min-h-[36rem] lg:min-h-[calc(100vh-7rem)]"
+      className="relative flex min-h-[32rem] items-center justify-center overflow-hidden bg-surface sm:min-h-[36rem] lg:min-h-[calc(100vh-7rem)]"
     >
-      <div
-        className="pointer-events-none absolute inset-0 scale-110 bg-cover bg-center opacity-60 blur-2xl"
-        style={{ backgroundImage: `url(${BRAND_ASSETS.heroBase})` }}
-        aria-hidden="true"
-      />
       <img
         src={BRAND_ASSETS.heroBase}
         alt="Editorial busana wanita kontemporer LOCAPOLA"
@@ -19,12 +18,13 @@ export function Hero() {
         fetchPriority="high"
         referrerPolicy="no-referrer"
         decoding="async"
-        className="absolute inset-0 block h-full w-full object-contain object-center"
+        ref={imgRef}
+        className="absolute inset-0 block h-full w-full object-cover object-[center_20%]"
         onError={(e) => {
           e.currentTarget.style.opacity = '0';
         }}
       />
-      <div className="pointer-events-none absolute inset-0 bg-ink-deep/50" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-0 bg-ink-deep/60" aria-hidden="true" />
 
       <div className="relative z-10 flex flex-col items-center gap-5 px-6 py-12 text-center">
         <img
