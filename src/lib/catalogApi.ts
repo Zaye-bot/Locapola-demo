@@ -127,6 +127,14 @@ const IMAGE_PATH_REWRITES: Record<string, string> = {
     '/images/variants/Camelia%20Blouse/Camelia%20Blouse-Dusty%20Pink.webp',
   '/images/variants/camelia-espresso.jpg':
     '/images/variants/Camelia%20Blouse/Camelia%20Blouse-Espresso.webp',
+  '/images/variants/dahlia-oat.jpg':
+    '/images/variants/Dahlia%20Oneset/Dahlia%20Oneset-Oneset%20Oat.webp',
+  '/images/variants/dahlia-cream.jpg':
+    '/images/variants/Dahlia%20Oneset/Dahlia%20Oneset-Oneset%20Cream.webp',
+  '/images/variants/dahlia-dark-brown.jpg':
+    '/images/variants/Dahlia%20Oneset/Dahlia%20Oneset-Oneset%20Dark%20Brown.webp',
+  '/images/variants/dahlia-brown.jpg':
+    '/images/variants/Dahlia%20Oneset/Dahlia%20Oneset-Oneset%20Brown.webp',
 };
 
 export function mapProduct(
@@ -192,6 +200,21 @@ export function mapProduct(
   });
 
   const localProduct = PRODUCTS.find((item) => item.id === row.slug);
+  if (row.slug === 'dahlia-oneset' && localProduct) {
+    for (const src of localProduct.images) {
+      if (images.some((img) => img.storage_key === src)) continue;
+      const fileLabel = decodeURIComponent(src.split('/').pop() ?? '')
+        .replace(/^Dahlia Oneset-/, '')
+        .replace(/\.webp$/i, '');
+      images.push({
+        variant_id: null,
+        storage_key: src,
+        alt_text: `${localProduct.name} - ${fileLabel}`,
+        sort_order: images.length,
+        is_primary: false,
+      });
+    }
+  }
   const dbDescription = row.description?.trim() ?? '';
 
   return {
