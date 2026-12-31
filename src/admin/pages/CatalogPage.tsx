@@ -383,7 +383,7 @@ function ProductCreateModal({
 
   return (
     <Modal open title="Tambah produk baru" onClose={onClose}>
-      <div className="max-h-[70vh] space-y-4 overflow-y-auto pr-1">
+      <div className="flex-1 space-y-4 overflow-y-auto pr-1">
         <InlineAlert {...feedback} />
         <p className="rounded-xl border border-line bg-surface/40 px-3 py-3 text-xs leading-relaxed text-muted">
           Produk akan disimpan sebagai <strong>draft</strong> dan belum tampil di website. Stok setiap varian awalnya 0.
@@ -718,7 +718,7 @@ function ProductEditModal({
 
   return (
     <Modal open title={`Ubah ${product.name}`} onClose={onClose}>
-      <div className="max-h-[70vh] space-y-4 overflow-y-auto pr-1">
+      <div className="flex-1 space-y-4 overflow-y-auto pr-1">
         <InlineAlert {...feedback} />
 
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface/40 px-3 py-2">
