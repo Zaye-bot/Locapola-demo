@@ -6,13 +6,16 @@ import { Badge, Card, DataTable, LoadingState, PageHeader, StatCard, Td, Th } fr
 
 export function OverviewPage() {
   const service = getAdminDataService();
+  const isDemo = service.mode === 'DEMO';
   const { data, loading, error } = useAsyncData(() => service.getOverview());
 
   return (
     <div>
       <PageHeader
         title="Beranda"
-        subtitle="Ringkasan toko Locapola. Data di halaman ini masih berupa contoh (DEMO)."
+        subtitle={isDemo
+          ? 'Ringkasan toko Locapola. Data di halaman ini masih berupa contoh (DEMO).'
+          : 'Ringkasan pesanan, stok, dan aktivitas toko dari database.'}
       />
       <Card className="mb-6 border-dashed bg-surface/40">
         <p className="text-xs leading-relaxed text-muted">
@@ -26,7 +29,7 @@ export function OverviewPage() {
         <div className="space-y-6">
           <div className="motion-stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard label="Total Omzet" value={data.totalRevenue} formatValue={formatIDR} hint="Pesanan yang sudah dibayar atau dikembalikan" />
-            <StatCard label="Total Pesanan" value={data.orderCount} hint="Semua pesanan contoh" />
+            <StatCard label="Total Pesanan" value={data.orderCount} hint={isDemo ? 'Semua pesanan contoh' : 'Semua pesanan yang tersimpan'} />
             <StatCard label="Perlu Diproses" value={data.pendingOrders} hint="Menunggu pembayaran atau sudah dibayar" />
             <StatCard label="Stok Rendah" value={data.lowStockVariantCount} hint="Jumlah stok sama atau kurang dari batas" />
           </div>

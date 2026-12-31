@@ -130,8 +130,8 @@ export default function AdminApp() {
       case 'returns': return <ReturnsPage actor={user} />;
       case 'customers': return <CustomersPage />;
       case 'shipping': return <ShippingPage actor={user} />;
-      case 'catalog': return <CatalogPage isDemo={session.mode === 'DEMO'} />;
-      case 'content': return <ContentPage isDemo={session.mode === 'DEMO'} />;
+      case 'catalog': return <CatalogPage isDemo={session.mode === 'DEMO'} actor={user} />;
+      case 'content': return <ContentPage isDemo={session.mode === 'DEMO'} actor={user} />;
       case 'promotions': return <PromotionsPage />;
       case 'admins': return <AdminUsersPage actor={user} />;
       case 'audit': return <AuditLogPage />;

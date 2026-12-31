@@ -7,9 +7,11 @@ import { Button, Card, Field, InlineAlert, LoadingState, PageHeader, inputClass 
 
 export function SettingsPage({ actor }: { actor: AdminUser }) {
   const service = getAdminDataService();
+  const isDemo = service.mode === 'DEMO';
   const { data, loading, error, reload } = useAsyncData(() => service.getSettings());
   const [storeName, setStoreName] = useState('');
   const [supportEmail, setSupportEmail] = useState('');
+  const [supportPhone, setSupportPhone] = useState('');
   const [lowStockThreshold, setLowStockThreshold] = useState('5');
   const [editing, setEditing] = useState(false);
   const [feedback, setFeedback] = useState<{ error?: string; success?: string }>({});
@@ -20,6 +22,7 @@ export function SettingsPage({ actor }: { actor: AdminUser }) {
     setFeedback({});
     setStoreName(data.storeName);
     setSupportEmail(data.supportEmail);
+    setSupportPhone(data.supportPhone);
     setLowStockThreshold(String(data.lowStockThreshold));
     setEditing(true);
   };
@@ -32,11 +35,12 @@ export function SettingsPage({ actor }: { actor: AdminUser }) {
         {
           storeName,
           supportEmail,
+          supportPhone,
           lowStockThreshold: Number(lowStockThreshold),
         },
         actor
       );
-      setFeedback({ success: 'Pengaturan diperbarui pada sesi DEMO (tidak persisten).' });
+      setFeedback({ success: isDemo ? 'Pengaturan diperbarui pada sesi DEMO (tidak persisten).' : 'Pengaturan toko tersimpan.' });
       setEditing(false);
       reload();
     } catch (err) {
@@ -50,7 +54,7 @@ export function SettingsPage({ actor }: { actor: AdminUser }) {
     <div>
       <PageHeader
         title="Pengaturan Toko"
-        subtitle="Ubah nama toko, email layanan pelanggan, dan batas stok rendah."
+        subtitle="Ubah nama toko, kontak layanan pelanggan, dan batas stok rendah."
       />
       <InlineAlert {...feedback} />
       {loading && <LoadingState />}
@@ -70,6 +74,9 @@ export function SettingsPage({ actor }: { actor: AdminUser }) {
                 <Field label="Email layanan pelanggan">
                   <input type="email" value={supportEmail} onChange={(e) => setSupportEmail(e.target.value)} className={inputClass} />
                 </Field>
+                <Field label="Telepon layanan pelanggan (opsional)">
+                  <input type="tel" value={supportPhone} onChange={(e) => setSupportPhone(e.target.value)} maxLength={30} className={inputClass} />
+                </Field>
                 <Field label="Ambang stok rendah" hint="Varian dengan stok ≤ angka ini ditandai stok rendah.">
                   <input type="number" min={0} max={1000} step={1} value={lowStockThreshold} onChange={(e) => setLowStockThreshold(e.target.value)} className={inputClass} />
                 </Field>
@@ -82,6 +89,7 @@ export function SettingsPage({ actor }: { actor: AdminUser }) {
               <dl className="grid gap-4 text-sm sm:grid-cols-3">
                 <div><dt className="text-xs text-muted">Nama toko</dt><dd className="font-medium">{data.storeName}</dd></div>
                 <div><dt className="text-xs text-muted">Email support</dt><dd className="font-medium">{data.supportEmail}</dd></div>
+                <div><dt className="text-xs text-muted">Telepon support</dt><dd className="font-medium">{data.supportPhone || '-'}</dd></div>
                 <div><dt className="text-xs text-muted">Ambang stok rendah</dt><dd className="font-medium">{data.lowStockThreshold}</dd></div>
                 <div><dt className="text-xs text-muted">Mata uang</dt><dd className="font-medium">{data.currency}</dd></div>
                 <div className="sm:col-span-2"><dt className="text-xs text-muted">Diperbarui</dt><dd className="text-xs">{formatDateTime(data.updatedAt)} · {data.updatedBy}</dd></div>

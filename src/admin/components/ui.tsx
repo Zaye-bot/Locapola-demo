@@ -246,5 +246,5 @@ export function Modal({
 }
 
 export function LoadingState({ label }: { label?: string } = {}) {
-  return <p className="py-8 text-center text-sm text-muted">{label ?? 'Memuat data DEMO…'}</p>;
+  return <p className="py-8 text-center text-sm text-muted">{label ?? 'Memuat data…'}</p>;
 }

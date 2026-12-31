@@ -13,6 +13,7 @@ export interface GuestPaymentStorage {
 export interface StoredGuestPayment extends PaymentResult {
   /** Original lines are needed when a guest resumes after a reload. */
   purchasedItems?: CartItem[];
+  reconciliationRequired?: boolean;
 }
 
 function browserStorage(): GuestPaymentStorage | null {
@@ -38,6 +39,7 @@ function isValidPayment(value: StoredGuestPayment): boolean {
     normalizePaymentStatus(value.status) !== null &&
     Number.isSafeInteger(value.amount) && value.amount >= 0 &&
     (value.paymentId == null || typeof value.paymentId === 'string') &&
+    (value.reconciliationRequired === undefined || typeof value.reconciliationRequired === 'boolean') &&
     (value.qrString == null || typeof value.qrString === 'string') &&
     (value.vaNumber == null || typeof value.vaNumber === 'string') &&
     (value.paymentUrl == null ||

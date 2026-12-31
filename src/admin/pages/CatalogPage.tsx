@@ -1,6 +1,9 @@
 import { useRef, useState } from 'react';
 import { useAsyncData } from '../lib/useAsyncData';
 import { formatIDR } from '../lib/format';
+import { FitDataEditor, createEmptyFitProduct } from '../components/FitDataEditor';
+import { getAdminDataService } from '../lib/service';
+import type { AdminUser, ProductVariant } from '../types/admin';
 import {
   createSiteProduct,
   deleteProductImage,
@@ -49,7 +52,7 @@ function emptyVariant(): SiteVariantDraft {
   return { colorName: '', sizeName: '' };
 }
 
-export function CatalogPage({ isDemo = false }: { isDemo?: boolean }) {
+export function CatalogPage({ isDemo = false, actor }: { isDemo?: boolean; actor?: AdminUser }) {
   const { data, loading, error, reload } = useAsyncData(async () => {
     if (isDemo) {
       return { products: [] as SiteProduct[], categories: [] as SiteCategory[] };
@@ -208,6 +211,8 @@ export function CatalogPage({ isDemo = false }: { isDemo?: boolean }) {
           key={editing.id}
           product={editing}
           categories={categories}
+          actor={actor}
+          isDemo={isDemo}
           onClose={() => setEditingId(null)}
           onChanged={reload}
         />
@@ -385,11 +390,15 @@ function ProductCreateModal({
 function ProductEditModal({
   product,
   categories,
+  actor,
+  isDemo,
   onClose,
   onChanged,
 }: {
   product: SiteProduct;
   categories: SiteCategory[];
+  actor?: AdminUser;
+  isDemo: boolean;
   onClose: () => void;
   onChanged: () => void;
 }) {
@@ -513,6 +522,21 @@ function ProductEditModal({
     }
   };
 
+  const initialFitProduct = product.fitProduct ?? createEmptyFitProduct(
+    product.slug,
+    product.categoryName,
+    [...new Set(product.variants.map((variant) => variant.sizeName))],
+  );
+  const fitVariants: ProductVariant[] = product.variants.map((variant) => ({
+    id: variant.id,
+    productId: product.id,
+    color: variant.colorName,
+    size: variant.sizeName,
+    price: product.price,
+    stock: 0,
+    isActive: true,
+  }));
+
   return (
     <Modal open title={`Ubah ${product.name}`} onClose={onClose}>
       <div className="max-h-[70vh] space-y-4 overflow-y-auto pr-1">
@@ -574,6 +598,24 @@ function ProductEditModal({
             className={inputClass}
           />
         </Field>
+
+        <section className="rounded-xl border border-line bg-surface/30 p-3">
+          <h3 className="text-xs font-semibold text-ink">Fit Assistant</h3>
+          <p className="mb-3 mt-1 text-[11px] text-muted">
+            Simpan dimensi pakaian untuk rekomendasi ukuran. Data hanya tampil publik setelah Fit diaktifkan.
+          </p>
+          <FitDataEditor
+            key={product.id}
+            initialProduct={initialFitProduct}
+            variants={fitVariants}
+            isDemo={isDemo}
+            onSave={async (fitProduct) => {
+              if (!actor) throw new Error('Sesi admin tidak tersedia. Masuk kembali untuk menyimpan Fit Assistant.');
+              await getAdminDataService().saveFitProduct(fitProduct, actor);
+              onChanged();
+            }}
+          />
+        </section>
 
         {product.status === 'draft' && (
           <section className="rounded-xl border border-line bg-surface/30 p-3">

@@ -13,6 +13,7 @@ import {
   isPaidPaymentStatus,
   mergePaymentStatus,
   normalizeMethods,
+  normalizePaymentStatus,
   paymentDetails,
   paymentItems,
   paymentProviderError,
@@ -120,6 +121,11 @@ test('paid and finished statuses cannot be regressed by delayed responses', () =
   assert.equal(mergePaymentStatus('PENDING', 'paid'), 'PAID');
   assert.equal(mergePaymentStatus('PENDING', 'unknown-provider-state'), 'PENDING');
   assert.equal(mergePaymentStatus('LEGACY_STATE', 'PENDING'), 'LEGACY_STATE');
+  assert.equal(isFinishedPaymentStatus('REFUNDED'), true);
+  assert.equal(mergePaymentStatus('REFUNDED', 'PAID'), 'REFUNDED');
+  assert.equal(mergePaymentStatus('PAID', 'REFUNDED'), 'PAID');
+  assert.equal(normalizePaymentStatus('AWAITING_PAYMENT'), 'PENDING');
+  assert.equal(mergePaymentStatus('AWAITING_PAYMENT', 'PAID'), 'PAID');
 });
 
 test('provider HTTP-200 error envelopes are rejected', () => {
@@ -146,9 +152,10 @@ function memoryStorage() {
 
 test('guest payment token survives the same storage key and can be cleared', () => {
   const storage = memoryStorage();
-  saveGuestPayment(guestResult, storage);
+  saveGuestPayment({ ...guestResult, reconciliationRequired: true }, storage);
   assert.equal(loadGuestPayment(storage)?.accessToken, 'guest-secret');
   assert.equal(loadGuestPayment(storage)?.orderNumber, 'LCP-test');
+  assert.equal(loadGuestPayment(storage)?.reconciliationRequired, true);
   clearGuestPayment(storage);
   assert.equal(loadGuestPayment(storage), null);
 });

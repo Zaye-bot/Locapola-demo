@@ -63,6 +63,7 @@ export function CommerceCheckoutModal({
   const [paymentSelection, setPaymentSelection] = useState('');
   const [result, setResult] = useState<StoredGuestPayment | null>(null);
   const [status, setStatus] = useState('PENDING');
+  const [reconciliationRequired, setReconciliationRequired] = useState(false);
   const [loading, setLoading] = useState(false);
   const [citiesLoading, setCitiesLoading] = useState(false);
   const [quotesLoading, setQuotesLoading] = useState(false);
@@ -79,6 +80,7 @@ export function CommerceCheckoutModal({
     if (saved && !isFinishedPaymentStatus(saved.status)) {
       setResult(saved);
       setStatus(saved.status.toUpperCase());
+      setReconciliationRequired(Boolean(saved.reconciliationRequired));
     } else if (saved) {
       clearGuestPayment();
     }
@@ -190,15 +192,21 @@ export function CommerceCheckoutModal({
   }, [open, destination, weight, courier]);
 
   useEffect(() => {
-    if (!result?.paymentId || isFinishedPaymentStatus(status)) return;
+    if (!open || !result || isFinishedPaymentStatus(status) || reconciliationRequired) return;
     let cancelled = false;
     const timer = window.setInterval(() => {
-      void checkPaymentStatus(result.orderNumber, result.accessToken)
+      void checkPaymentStatus(result.orderNumber, result.accessToken, result.paymentId)
         .then((next) => {
           if (cancelled) return;
           const nextStatus = next.status.toUpperCase();
           setStatus(nextStatus);
-          saveGuestPayment({ ...result, status: nextStatus });
+          setReconciliationRequired(Boolean(next.reconciliationRequired));
+          saveGuestPayment({
+            ...result,
+            status: nextStatus,
+            paymentId: next.paymentId ?? result.paymentId,
+            reconciliationRequired: Boolean(next.reconciliationRequired),
+          });
         })
         .catch(() => {
           // Keep the last confirmed status and retry on the next interval.
@@ -208,7 +216,7 @@ export function CommerceCheckoutModal({
       cancelled = true;
       window.clearInterval(timer);
     };
-  }, [result, status]);
+  }, [open, result, status, reconciliationRequired]);
 
   const selectedCity = cities.find((city) => city.id === destination);
   const selectedQuote = quotes.find((quote) => quote.service === service);
@@ -256,6 +264,7 @@ export function CommerceCheckoutModal({
       });
       setResult(next);
       setStatus(next.status.toUpperCase());
+      setReconciliationRequired(false);
       saveGuestPayment({ ...next, purchasedItems: items });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Pesanan tidak dapat dibuat.');
@@ -269,6 +278,7 @@ export function CommerceCheckoutModal({
     if (result?.accessToken && isFinishedPaymentStatus(status)) clearGuestPayment();
     setResult(null);
     setStatus('PENDING');
+    setReconciliationRequired(false);
     setName('');
     setEmail('');
     setPhone('');
@@ -359,11 +369,13 @@ export function CommerceCheckoutModal({
               </div>
             )}
             <p className="mb-5 text-xs leading-relaxed text-muted">
-              {isFinishedPaymentStatus(status)
-                ? isPaidPaymentStatus(status)
-                  ? 'Pembayaran terkonfirmasi. Pesanan akan diselesaikan.'
-                  : 'Transaksi tidak aktif. Pesanan belum diselesaikan.'
-                : 'Status diperiksa otomatis setiap 5 detik. Jangan tutup halaman sebelum pembayaran terkonfirmasi.'}
+              {reconciliationRequired
+                ? 'Payment ID belum tersedia. Pesanan tetap pending dan perlu direkonsiliasi admin melalui dashboard provider.'
+                : isFinishedPaymentStatus(status)
+                  ? isPaidPaymentStatus(status)
+                    ? 'Pembayaran terkonfirmasi. Pesanan akan diselesaikan.'
+                    : 'Transaksi tidak aktif. Pesanan belum diselesaikan.'
+                  : 'Status diperiksa otomatis setiap 5 detik. Jangan tutup halaman sebelum pembayaran terkonfirmasi.'}
             </p>
             <button type="button" onClick={handleFinish} className="button-primary">
               {isPaidPaymentStatus(status) ? 'Selesai dan kembali ke katalog' : 'Tutup (keranjang tetap tersimpan)'}

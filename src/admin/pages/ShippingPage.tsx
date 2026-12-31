@@ -16,6 +16,7 @@ const SHIPPING_STATUS_LABELS: Record<OrderRecord['shippingStatus'], string> = {
 
 export function ShippingPage({ actor }: { actor: AdminUser }) {
   const service = getAdminDataService();
+  const isDemo = service.mode === 'DEMO';
   const { data, loading, error, reload } = useAsyncData(async () => ({
     orders: await service.listOrders(),
     methods: await service.listShippingMethods(),
@@ -32,7 +33,7 @@ export function ShippingPage({ actor }: { actor: AdminUser }) {
     setBusy(true);
     try {
       await service.updateShippingStatus(order.id, shippingStatus, tracking, actor);
-        setFeedback({ success: `${order.orderNumber}: status ${SHIPPING_STATUS_LABELS[shippingStatus]} dicatat pada data DEMO.` });
+        setFeedback({ success: `${order.orderNumber}: status ${SHIPPING_STATUS_LABELS[shippingStatus]} dicatat${isDemo ? ' pada data DEMO' : ''}.` });
       setSelectedId(null);
       setTracking('');
       reload();
@@ -64,7 +65,9 @@ export function ShippingPage({ actor }: { actor: AdminUser }) {
                 <div key={method.id} className="rounded-xl border border-line bg-surface/40 p-3">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-sm font-medium text-ink">{method.name}</p>
-                    <Badge tone="warning">Belum Terhubung</Badge>
+                    <Badge tone={method.integrated ? 'positive' : 'warning'}>
+                      {method.integrated ? 'Terintegrasi' : 'Belum Terhubung'}
+                    </Badge>
                   </div>
                   <p className="mt-1 text-xs text-muted">{method.note}</p>
                 </div>

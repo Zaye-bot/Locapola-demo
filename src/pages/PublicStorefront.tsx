@@ -9,7 +9,7 @@ import {
   type InfoModalKey,
   type Product,
 } from '../data/catalog';
-import { fetchCatalogData, buildLookbookItems } from '../lib/catalogApi';
+import { fetchCatalogData, buildLookbookItems, createEmptyInfoContent } from '../lib/catalogApi';
 import { Header } from '../components/Header';
 import { Hero } from '../components/Hero';
 import { ProductCatalog } from '../components/ProductCatalog';
@@ -49,6 +49,7 @@ import {
 
 const CART_KEY = 'locapola_cart_v1';
 const SECTION_IDS = ['home', 'collection', 'about', 'contact'];
+const USE_LIVE_CATALOG = isSupabaseConfigured && Boolean(supabase);
 
 function loadCart(): CartItem[] {
   try {
@@ -64,11 +65,12 @@ function loadCart(): CartItem[] {
 export default function PublicStorefront() {
   const [pathname, setPathname] = useState(() => normalizePathname(window.location.pathname));
   const route = useMemo(() => parsePublicRoute(pathname), [pathname]);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [infoContent, setInfoContent] = useState(INFO_CONTENT);
-  const [lookbookItems, setLookbookItems] = useState(LOOKBOOK_ITEMS);
-  const [catalogStatus, setCatalogStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [products, setProducts] = useState<Product[]>(() => USE_LIVE_CATALOG ? [] : PRODUCTS);
+  const [infoContent, setInfoContent] = useState(() => USE_LIVE_CATALOG ? createEmptyInfoContent() : INFO_CONTENT);
+  const [lookbookItems, setLookbookItems] = useState(() => USE_LIVE_CATALOG ? [] : LOOKBOOK_ITEMS);
+  const [catalogStatus, setCatalogStatus] = useState<'loading' | 'ready' | 'error'>(() => USE_LIVE_CATALOG ? 'loading' : 'ready');
   const [catalogError, setCatalogError] = useState<string | null>(null);
+  const [catalogAttempt, setCatalogAttempt] = useState(0);
 
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [cart, setCart] = useState<CartItem[]>(loadCart);
@@ -152,7 +154,12 @@ export default function PublicStorefront() {
   }, []);
 
   useEffect(() => {
+    // Local demo data is used only when no backend is configured. A configured
+    // live catalog must never silently fall back to demo products/content.
+    if (!USE_LIVE_CATALOG) return;
     let cancelled = false;
+    setCatalogStatus('loading');
+    setCatalogError(null);
     (async () => {
       try {
         const data = await fetchCatalogData();
@@ -163,12 +170,10 @@ export default function PublicStorefront() {
         setCatalogStatus('ready');
       } catch (err) {
         if (cancelled) return;
-        // Fallback to local catalog so the site still works during local dev
-        // when Supabase env vars are not configured.
-        console.error('Gagal memuat katalog dari Supabase, pakai data lokal:', err);
-        setProducts(PRODUCTS);
-        setInfoContent(INFO_CONTENT);
-        setLookbookItems(LOOKBOOK_ITEMS);
+        console.error('Gagal memuat katalog live dari Supabase:', err);
+        setProducts([]);
+        setInfoContent(createEmptyInfoContent());
+        setLookbookItems([]);
         setCatalogError(err instanceof Error ? err.message : 'Gagal memuat katalog.');
         setCatalogStatus('error');
       }
@@ -176,7 +181,7 @@ export default function PublicStorefront() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [catalogAttempt]);
 
   useEffect(() => {
     try {
@@ -454,7 +459,25 @@ export default function PublicStorefront() {
   const loadingCatalog = (
     <section id="shop" className="bg-background">
       <div className="shell-container px-5 pb-20 pt-12 sm:px-8 lg:pb-28">
-        <p className="text-sm text-muted">Memuat katalog dari Supabase…</p>
+        <p className="text-sm text-muted">{USE_LIVE_CATALOG ? 'Memuat katalog dari Supabase…' : 'Memuat katalog…'}</p>
+      </div>
+    </section>
+  );
+
+  const retryCatalog = () => {
+    setCatalogStatus('loading');
+    setCatalogError(null);
+    setCatalogAttempt((attempt) => attempt + 1);
+  };
+
+  const catalogErrorView = (
+    <section id="shop" className="bg-background">
+      <div className="shell-container px-5 py-12 sm:px-8">
+        <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-4 text-sm text-amber-900">
+          <p className="font-medium">Katalog live tidak dapat dimuat.</p>
+          <p className="mt-1">Data lokal tidak ditampilkan agar tidak mengelirukan sebagai data live. {catalogError}</p>
+          <button type="button" className="button-secondary mt-4 min-h-11 px-4" onClick={retryCatalog}>Coba lagi</button>
+        </div>
       </div>
     </section>
   );
@@ -464,6 +487,7 @@ export default function PublicStorefront() {
 
     if (route.kind === 'product') {
       if (catalogStatus === 'loading') return loadingCatalog;
+      if (catalogStatus === 'error' && USE_LIVE_CATALOG) return catalogErrorView;
       const product = products.find((item) => item.id === route.slug);
       if (!product) return <NotFoundPage />;
       return (
@@ -478,6 +502,7 @@ export default function PublicStorefront() {
 
     if (route.kind === 'category') {
       if (catalogStatus === 'loading') return loadingCatalog;
+      if (catalogStatus === 'error' && USE_LIVE_CATALOG) return catalogErrorView;
       return (
         <CategoryPage
           category={route.category}
@@ -503,6 +528,8 @@ export default function PublicStorefront() {
         <div id="collection" className="scroll-mt-20" />
         {catalogStatus === 'loading' ? (
           loadingCatalog
+        ) : catalogStatus === 'error' && USE_LIVE_CATALOG ? (
+          catalogErrorView
         ) : (
           <ProductCatalog
             products={products}
@@ -516,10 +543,10 @@ export default function PublicStorefront() {
           />
         )}
 
-        {catalogStatus === 'error' && catalogError ? (
+        {catalogStatus === 'error' && catalogError && !USE_LIVE_CATALOG ? (
           <div className="shell-container px-5 pb-6 sm:px-8">
             <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-              Katalog ditampilkan dari data lokal karena koneksi Supabase gagal: {catalogError}
+              Katalog lokal ditampilkan karena Supabase belum tersedia: {catalogError}
             </p>
           </div>
         ) : null}
