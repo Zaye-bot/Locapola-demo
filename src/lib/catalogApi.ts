@@ -14,7 +14,6 @@ import {
   type LookbookItem,
   type Product,
 } from '../data/catalog';
-import { mapLiveFitProduct } from '../fit/productFitData';
 
 type CategoryRow = {
   slug: string;
@@ -58,15 +57,6 @@ type ProductRow = {
   category: { slug: string; name: string } | null;
   product_variants: VariantRow[];
   product_images: ImageRow[];
-  product_fit_assistant?: {
-    category: string;
-    enabled: boolean;
-    sizes: unknown;
-  } | Array<{
-    category: string;
-    enabled: boolean;
-    sizes: unknown;
-  }> | null;
 };
 
 type ContentBlockRow = {
@@ -155,8 +145,6 @@ export function mapProduct(
     if (alt) imageAlts[image.storage_key] = alt;
   }
   const spec = row.measurement_spec ?? {};
-  const category = normalizeCategory(row.category?.slug, row.category?.name);
-  const fitCategorySource = row.category?.name?.trim() || row.category?.slug?.trim() || category;
   const colorNames = uniqOrdered(
     variants
       .map((v) => v.color_name)
@@ -196,7 +184,7 @@ export function mapProduct(
   return {
     id: row.slug,
     name: row.name,
-    category,
+    category: normalizeCategory(row.category?.slug, row.category?.name),
     price: basePrice,
     featured: Boolean(row.is_featured),
     newArrival: Boolean(row.is_new),
@@ -221,7 +209,6 @@ export function mapProduct(
     imageAlts,
     hasPriceOverrides: variants.some((variant) => variant.price_override_idr != null),
     variantOptions,
-    fitProduct: mapLiveFitProduct(row.slug, fitCategorySource, row.product_fit_assistant),
   };
 }
 
@@ -234,15 +221,6 @@ const EMPTY_INFO: Record<InfoModalKey, { title: string; paragraphs: string[] }> 
   terms: { title: 'Syarat & Ketentuan', paragraphs: ['Informasi belum tersedia.'] },
   support: { title: 'Layanan Pelanggan', paragraphs: ['Informasi belum tersedia.'] },
 };
-
-export function createEmptyInfoContent(): CatalogData['infoContent'] {
-  return Object.fromEntries(
-    Object.entries(EMPTY_INFO).map(([key, value]) => [key, {
-      title: value.title,
-      paragraphs: [...value.paragraphs],
-    }]),
-  ) as CatalogData['infoContent'];
-}
 
 function mapInfoContent(rows: ContentBlockRow[]): Record<InfoModalKey, { title: string; paragraphs: string[] }> {
   const out = { ...EMPTY_INFO };
@@ -273,7 +251,7 @@ export async function fetchCatalogData(): Promise<CatalogData> {
     supabase
       .from('products')
       .select(
-        'slug,name,description,short_description,base_price_idr,status,is_featured,is_new,measurement_spec,category:categories(slug,name),product_variants(id,color_name,size_name,sort_order,is_active,price_override_idr),product_images(variant_id,storage_key,alt_text,sort_order,is_primary),product_fit_assistant(category,enabled,sizes)'
+        'slug,name,description,short_description,base_price_idr,status,is_featured,is_new,measurement_spec,category:categories(slug,name),product_variants(id,color_name,size_name,sort_order,is_active,price_override_idr),product_images(variant_id,storage_key,alt_text,sort_order,is_primary)'
       )
       .eq('status', 'published'),
     supabase

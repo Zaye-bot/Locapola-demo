@@ -65,7 +65,7 @@ function buildProducts(): ProductRecord[] {
         color,
         size,
         price: product.price,
-        stock: [12, 4, 18, 2, 9, 25, 3, 14][(index * 2 + cIdx + sIdx) % 8],
+        stock: product.id === 'aster-blouse' ? 1 : [12, 4, 18, 2, 9, 25, 3, 14][(index * 2 + cIdx + sIdx) % 8],
         isActive: true,
       }))
     );

@@ -1,9 +1,8 @@
 import type { ProductAvailability } from '../lib/inventory';
-import type { FitProduct } from '../fit/recommendation';
 
 export type CategoryFilter = 'All' | 'Tops' | 'Outerwear' | 'Bottoms';
 export type SortMode = 'featured' | 'price-asc' | 'price-desc' | 'newest';
-export type InfoModalKey = 'shipping' | 'returns' | 'faq' | 'privacy' | 'terms' | 'support';
+export type InfoModalKey = 'size' | 'shipping' | 'returns' | 'faq' | 'privacy' | 'terms' | 'support';
 
 export interface CategoryItem {
   id: Exclude<CategoryFilter, 'All'>;
@@ -53,8 +52,6 @@ export interface Product {
   hasPriceOverrides?: boolean;
   /** Exact active color/size rows when supplied by the live catalog. */
   variantOptions?: ProductVariantOption[];
-  /** Public Fit data for live rows; null explicitly disables the local fallback. */
-  fitProduct?: FitProduct | null;
 }
 
 export interface LookbookItem {
@@ -706,6 +703,10 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
 ];
 
 export const INFO_CONTENT: Record<InfoModalKey, { title: string; paragraphs: string[] }> = {
+  size: {
+    title: 'Panduan Ukuran',
+    paragraphs: ['Toleransi pengukuran manual 1–2 cm. Detail ukuran tersedia pada jendela detail produk.'],
+  },
   shipping: {
     title: 'Informasi Pengiriman',
     paragraphs: [

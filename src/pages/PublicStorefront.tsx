@@ -9,16 +9,18 @@ import {
   type InfoModalKey,
   type Product,
 } from '../data/catalog';
-import { fetchCatalogData, buildLookbookItems, createEmptyInfoContent } from '../lib/catalogApi';
+import { fetchCatalogData, buildLookbookItems } from '../lib/catalogApi';
+import { seedDemoStock } from '../lib/stock';
 import { Header } from '../components/Header';
 import { Hero } from '../components/Hero';
 import { ProductCatalog } from '../components/ProductCatalog';
 import { CampaignBanner } from '../components/CampaignBanner';
 import { CustomerInfoSection } from '../components/CustomerInfoSection';
+import { FaqSection } from '../components/FaqSection';
+import { FloatingWhatsApp } from '../components/FloatingWhatsApp';
 import { AboutSection } from '../components/AboutSection';
 import { Footer } from '../components/Footer';
 import { CartDrawer } from '../components/CartDrawer';
-import { ProductDetailModal } from '../components/ProductDetailModal';
 import { CheckoutModal } from '../components/CheckoutModal';
 import { CommerceCheckoutModal } from '../components/CommerceCheckoutModal';
 import { PurchaseChoiceModal } from '../components/PurchaseChoiceModal';
@@ -33,10 +35,12 @@ import {
   removePurchasedCartItems,
   type PurchaseRequest,
 } from '../lib/cart';
-import { getCurrentUser, onAuthUserChange, signOut, type AuthUser } from '../lib/auth';
+import { consumeFlashToast, getCurrentUser, onAuthUserChange, signOut, type AuthUser } from '../lib/auth';
+import { paymentReturnMessage } from '../lib/payments';
 import { SeoManager } from '../components/SeoManager';
 import { ProductPage } from './ProductPage';
 import { CategoryPage } from './CategoryPage';
+import { CollectionPage } from './CollectionPage';
 import { NotFoundPage } from './NotFoundPage';
 import {
   PUBLIC_NAVIGATION_EVENT,
@@ -48,8 +52,7 @@ import {
 } from '../lib/routes';
 
 const CART_KEY = 'locapola_cart_v1';
-const SECTION_IDS = ['home', 'collection', 'about', 'contact'];
-const USE_LIVE_CATALOG = isSupabaseConfigured && Boolean(supabase);
+const SECTION_IDS = ['home', 'shop', 'about', 'faq', 'contact'];
 
 function loadCart(): CartItem[] {
   try {
@@ -65,12 +68,11 @@ function loadCart(): CartItem[] {
 export default function PublicStorefront() {
   const [pathname, setPathname] = useState(() => normalizePathname(window.location.pathname));
   const route = useMemo(() => parsePublicRoute(pathname), [pathname]);
-  const [products, setProducts] = useState<Product[]>(() => USE_LIVE_CATALOG ? [] : PRODUCTS);
-  const [infoContent, setInfoContent] = useState(() => USE_LIVE_CATALOG ? createEmptyInfoContent() : INFO_CONTENT);
-  const [lookbookItems, setLookbookItems] = useState(() => USE_LIVE_CATALOG ? [] : LOOKBOOK_ITEMS);
-  const [catalogStatus, setCatalogStatus] = useState<'loading' | 'ready' | 'error'>(() => USE_LIVE_CATALOG ? 'loading' : 'ready');
+  const [products, setProducts] = useState<Product[]>([]);
+  const [infoContent, setInfoContent] = useState(INFO_CONTENT);
+  const [lookbookItems, setLookbookItems] = useState(LOOKBOOK_ITEMS);
+  const [catalogStatus, setCatalogStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [catalogError, setCatalogError] = useState<string | null>(null);
-  const [catalogAttempt, setCatalogAttempt] = useState(0);
 
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [cart, setCart] = useState<CartItem[]>(loadCart);
@@ -80,7 +82,6 @@ export default function PublicStorefront() {
 
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [purchaseRequest, setPurchaseRequest] = useState<PurchaseRequest | null>(null);
   const [directCheckoutItems, setDirectCheckoutItems] = useState<CartItem[] | null>(null);
   const [infoKey, setInfoKey] = useState<InfoModalKey | null>(null);
@@ -95,10 +96,32 @@ export default function PublicStorefront() {
     toastTimerRef.current = window.setTimeout(() => setToastMsg(null), 2400);
   }, []);
 
+  useEffect(() => {
+    seedDemoStock();
+  }, []);
+
+  useEffect(() => {
+    const flash = consumeFlashToast();
+    if (flash) showToast(flash);
+  }, [showToast]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const orderId = params.get('order_id');
+    const transactionStatus = params.get('transaction_status');
+    if (!orderId || !transactionStatus) return;
+    showToast(paymentReturnMessage(transactionStatus));
+    window.history.replaceState({}, '', window.location.pathname);
+  }, [showToast]);
+
   const navigatePublic = useCallback((path: string, replace = false) => {
     const nextPath = path.startsWith('/') ? path : `/${path}`;
+    const currentPath = normalizePathname(window.location.pathname);
     if (replace) window.history.replaceState({}, '', nextPath);
     else window.history.pushState({}, '', nextPath);
+    if (normalizePathname(nextPath) !== currentPath) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
     window.dispatchEvent(new Event(PUBLIC_NAVIGATION_EVENT));
   }, []);
 
@@ -145,7 +168,6 @@ export default function PublicStorefront() {
       setCheckoutOpen(false);
       setDirectCheckoutItems(null);
     }
-    if (route.kind !== 'home') setSelectedProduct(null);
   }, [route]);
 
   useEffect(() => {
@@ -154,12 +176,7 @@ export default function PublicStorefront() {
   }, []);
 
   useEffect(() => {
-    // Local demo data is used only when no backend is configured. A configured
-    // live catalog must never silently fall back to demo products/content.
-    if (!USE_LIVE_CATALOG) return;
     let cancelled = false;
-    setCatalogStatus('loading');
-    setCatalogError(null);
     (async () => {
       try {
         const data = await fetchCatalogData();
@@ -170,10 +187,12 @@ export default function PublicStorefront() {
         setCatalogStatus('ready');
       } catch (err) {
         if (cancelled) return;
-        console.error('Gagal memuat katalog live dari Supabase:', err);
-        setProducts([]);
-        setInfoContent(createEmptyInfoContent());
-        setLookbookItems([]);
+        // Fallback to local catalog so the site still works during local dev
+        // when Supabase env vars are not configured.
+        console.error('Gagal memuat katalog dari Supabase, pakai data lokal:', err);
+        setProducts(PRODUCTS);
+        setInfoContent(INFO_CONTENT);
+        setLookbookItems(LOOKBOOK_ITEMS);
         setCatalogError(err instanceof Error ? err.message : 'Gagal memuat katalog.');
         setCatalogStatus('error');
       }
@@ -181,7 +200,7 @@ export default function PublicStorefront() {
     return () => {
       cancelled = true;
     };
-  }, [catalogAttempt]);
+  }, []);
 
   useEffect(() => {
     try {
@@ -224,7 +243,6 @@ export default function PublicStorefront() {
     const anyOverlayOpen =
       cartOpen ||
       checkoutOpen ||
-      selectedProduct !== null ||
       purchaseRequest !== null ||
       infoKey !== null ||
       lightboxIdx !== null;
@@ -240,7 +258,7 @@ export default function PublicStorefront() {
       body.style.overflow = previousBodyOverflow;
       root.style.overflow = previousRootOverflow;
     };
-  }, [cartOpen, checkoutOpen, selectedProduct, purchaseRequest, infoKey, lightboxIdx]);
+  }, [cartOpen, checkoutOpen, purchaseRequest, infoKey, lightboxIdx]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -263,7 +281,6 @@ export default function PublicStorefront() {
         if (purchaseRequest !== null) setPurchaseRequest(null);
         else if (lightboxIdx !== null) setLightboxIdx(null);
         else if (infoKey !== null) setInfoKey(null);
-        else if (selectedProduct !== null) setSelectedProduct(null);
         else if (checkoutOpen) {
           setCheckoutOpen(false);
           if (route.kind === 'private' && route.page === 'checkout') navigatePublic('/cart');
@@ -281,7 +298,7 @@ export default function PublicStorefront() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lightboxIdx, infoKey, selectedProduct, purchaseRequest, checkoutOpen, cartOpen, lookbookItems.length, navigatePublic, route]);
+  }, [lightboxIdx, infoKey, purchaseRequest, checkoutOpen, cartOpen, lookbookItems.length, navigatePublic, route]);
 
   const scrollToSection = useCallback((id: string) => {
     if (id === 'home') {
@@ -296,13 +313,21 @@ export default function PublicStorefront() {
 
   const handleNavigate = useCallback(
     (id: string) => {
+      if (id === 'koleksi') {
+        navigatePublic('/koleksi');
+        return;
+      }
       if (route.kind === 'home') {
         scrollToSection(id);
         return;
       }
+      if (id === 'home') {
+        navigatePublic('/');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
       navigatePublic(sectionHref(id));
-      if (id === 'home') window.scrollTo({ top: 0, behavior: 'smooth' });
-      else window.setTimeout(() => scrollToSection(id), 160);
+      window.setTimeout(() => scrollToSection(id), 200);
     },
     [navigatePublic, route.kind, scrollToSection]
   );
@@ -325,15 +350,13 @@ export default function PublicStorefront() {
 
   const handleOpenProduct = useCallback(
     (product: Product) => {
-      if (route.kind === 'home') runViewTransition(() => setSelectedProduct(product));
-      else navigatePublic(productPath(product.id));
+      runViewTransition(() => navigatePublic(productPath(product.id)));
     },
-    [navigatePublic, route.kind]
+    [navigatePublic]
   );
 
   const handleRequestPurchase = useCallback(
     (product: Product, size?: string, qty = 1, variant?: string, variantId?: string) => {
-      setSelectedProduct(null);
       setPurchaseRequest(createPurchaseRequest(product, size, qty, variant, variantId));
     },
     [],
@@ -442,12 +465,34 @@ export default function PublicStorefront() {
   }, [cart, navigatePublic, showToast]);
 
   const handleCompleteOrder = useCallback(
-    (purchasedItems: CartItem[]) => {
+    (purchasedItems?: CartItem[], orderId?: string) => {
       if (directCheckoutItems) {
         setDirectCheckoutItems(null);
         return;
       }
-      setCart((prev) => removePurchasedCartItems(prev, purchasedItems));
+      if (purchasedItems) setCart((prev) => removePurchasedCartItems(prev, purchasedItems));
+      if (orderId) {
+        try {
+          const record = {
+            id: orderId,
+            createdAt: new Date().toISOString(),
+            items: (purchasedItems ?? []).map((item) => ({
+              name: item.name,
+              qty: item.qty,
+              price: item.price,
+              variant: item.variant,
+              size: item.size,
+            })),
+            total: (purchasedItems ?? []).reduce((sum, item) => sum + item.price * item.qty, 0),
+          };
+          const prevRaw = window.localStorage.getItem('locapola_orders_v1');
+          const prev = prevRaw ? JSON.parse(prevRaw) : [];
+          const next = Array.isArray(prev) ? [record, ...prev].slice(0, 20) : [record];
+          window.localStorage.setItem('locapola_orders_v1', JSON.stringify(next));
+        } catch {
+          // ignore storage errors
+        }
+      }
     },
     [directCheckoutItems],
   );
@@ -459,25 +504,7 @@ export default function PublicStorefront() {
   const loadingCatalog = (
     <section id="shop" className="bg-background">
       <div className="shell-container px-5 pb-20 pt-12 sm:px-8 lg:pb-28">
-        <p className="text-sm text-muted">{USE_LIVE_CATALOG ? 'Memuat katalog dari Supabase…' : 'Memuat katalog…'}</p>
-      </div>
-    </section>
-  );
-
-  const retryCatalog = () => {
-    setCatalogStatus('loading');
-    setCatalogError(null);
-    setCatalogAttempt((attempt) => attempt + 1);
-  };
-
-  const catalogErrorView = (
-    <section id="shop" className="bg-background">
-      <div className="shell-container px-5 py-12 sm:px-8">
-        <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-4 text-sm text-amber-900">
-          <p className="font-medium">Katalog live tidak dapat dimuat.</p>
-          <p className="mt-1">Data lokal tidak ditampilkan agar tidak mengelirukan sebagai data live. {catalogError}</p>
-          <button type="button" className="button-secondary mt-4 min-h-11 px-4" onClick={retryCatalog}>Coba lagi</button>
-        </div>
+        <p className="text-sm text-muted">Memuat katalog dari Supabase…</p>
       </div>
     </section>
   );
@@ -485,16 +512,27 @@ export default function PublicStorefront() {
   const renderMain = () => {
     if (route.kind === 'not-found') return <NotFoundPage />;
 
+    if (route.kind === 'collection') {
+      return (
+        <CollectionPage
+          products={products}
+          lookbookItems={lookbookItems}
+          onOpenLightbox={(index) => setLightboxIdx(index)}
+          onNavigate={navigatePublic}
+          onSelectCategory={(category) => navigatePublic(categoryPath(category))}
+        />
+      );
+    }
+
     if (route.kind === 'product') {
       if (catalogStatus === 'loading') return loadingCatalog;
-      if (catalogStatus === 'error' && USE_LIVE_CATALOG) return catalogErrorView;
       const product = products.find((item) => item.id === route.slug);
       if (!product) return <NotFoundPage />;
       return (
         <ProductPage
           product={product}
+          products={products}
           onPurchase={handleRequestPurchase}
-          onOpenSizeGuide={() => setInfoKey('size')}
           onNavigate={navigatePublic}
         />
       );
@@ -502,7 +540,6 @@ export default function PublicStorefront() {
 
     if (route.kind === 'category') {
       if (catalogStatus === 'loading') return loadingCatalog;
-      if (catalogStatus === 'error' && USE_LIVE_CATALOG) return catalogErrorView;
       return (
         <CategoryPage
           category={route.category}
@@ -528,8 +565,6 @@ export default function PublicStorefront() {
         <div id="collection" className="scroll-mt-20" />
         {catalogStatus === 'loading' ? (
           loadingCatalog
-        ) : catalogStatus === 'error' && USE_LIVE_CATALOG ? (
-          catalogErrorView
         ) : (
           <ProductCatalog
             products={products}
@@ -543,20 +578,21 @@ export default function PublicStorefront() {
           />
         )}
 
-        {catalogStatus === 'error' && catalogError && !USE_LIVE_CATALOG ? (
+        {catalogStatus === 'error' && catalogError ? (
           <div className="shell-container px-5 pb-6 sm:px-8">
             <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-              Katalog lokal ditampilkan karena Supabase belum tersedia: {catalogError}
+              Katalog ditampilkan dari data lokal karena koneksi Supabase gagal: {catalogError}
             </p>
           </div>
         ) : null}
+        <FaqSection />
         <CustomerInfoSection infoContent={infoContent} />
       </>
     );
   };
 
   return (
-    <div className="motion-page-enter min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground">
       <SeoManager route={route} products={products} catalogStatus={catalogStatus} />
       <a
         href="#main"
@@ -567,7 +603,7 @@ export default function PublicStorefront() {
 
       <Header
         bagCount={totalBagCount}
-        activeSection={activeSection}
+        activeSection={route.kind === 'collection' ? 'koleksi' : activeSection}
         authUser={authUser}
         onSignOut={async () => {
           await signOut();
@@ -602,13 +638,6 @@ export default function PublicStorefront() {
           navigatePublic(sectionHref('shop'));
         }}
         onCheckout={handleCheckout}
-      />
-
-      <ProductDetailModal
-        product={selectedProduct}
-        onClose={() => runViewTransition(() => setSelectedProduct(null))}
-        onPurchase={handleRequestPurchase}
-        onOpenSizeGuide={() => setInfoKey('size')}
       />
 
       {isSupabaseConfigured ? (
@@ -648,6 +677,7 @@ export default function PublicStorefront() {
         onChangeIndex={setLightboxIdx}
       />
 
+      <FloatingWhatsApp />
       <Toast message={toastMsg} />
     </div>
   );

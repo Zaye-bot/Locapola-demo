@@ -86,9 +86,7 @@ export function Header({
       style={tone === 'top' ? { background: 'transparent', borderBottomColor: 'transparent' } : undefined}
       className={`sticky top-0 z-40 border-b transition-colors duration-300 ${
         dark
-          ? tone === 'top'
-            ? 'site-header--dark !bg-transparent !border-transparent'
-            : 'site-header--dark'
+          ? 'site-header--dark'
           : tone === 'up'
             ? 'glass border-line/85'
             : tone === 'top'

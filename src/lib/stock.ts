@@ -1,7 +1,7 @@
 import { PRODUCTS } from '../data/catalog';
 
 const STOCK_KEY = 'locapola_stock_v1';
-const STOCK_SEEDED_KEY = 'locapola_stock_seeded_v1';
+const STOCK_SEEDED_KEY = 'locapola_stock_seeded_v2';
 
 const STOCK_VALUES = [12, 4, 18, 2, 9, 25, 3, 14];
 
@@ -13,7 +13,7 @@ export function seedDemoStock(): void {
       const colors = product.variants.length > 0 ? product.variants.slice(0, 2) : ['Default'];
       colors.forEach((color, cIdx) => {
         product.sizes.forEach((size, sIdx) => {
-          const stock = STOCK_VALUES[(index * 2 + cIdx + sIdx) % STOCK_VALUES.length];
+          const stock = product.id === 'aster-blouse' ? 1 : STOCK_VALUES[(index * 2 + cIdx + sIdx) % STOCK_VALUES.length];
           map[`${product.id}|${color}|${size}`] = stock;
         });
       });
