@@ -232,7 +232,6 @@ export function Header({
             className="header-utility"
           >
             <HeaderUtilityIcon name="search" />
-            <span className="header-utility-label hidden whitespace-nowrap sm:inline">Cari</span>
           </button>
 
           <button
@@ -242,7 +241,6 @@ export function Header({
             className="header-utility"
           >
             <HeaderUtilityIcon name="bag" />
-            <span className="header-utility-label hidden whitespace-nowrap lg:inline">Tas</span>
             <span className="header-utility-count tabular-price">
               {bagCount}
             </span>
