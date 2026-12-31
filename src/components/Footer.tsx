@@ -192,7 +192,6 @@ export function Footer({
                 { label: 'Tentang Locapola', href: sectionHref('about'), action: () => onNavigate('about') },
                 { label: 'Informasi Pengiriman', href: '/#info', action: () => onOpenInfo('shipping') },
                 { label: 'Kebijakan Pengembalian', href: '/#info', action: () => onOpenInfo('returns') },
-                { label: 'Tanya Jawab (FAQ)', href: '/#faq', action: () => onNavigate('faq') },
                 { label: 'Kebijakan Privasi', href: '/#info', action: () => onOpenInfo('privacy') },
                 { label: 'Syarat & Ketentuan', href: '/#info', action: () => onOpenInfo('terms') },
               ].map((link) => (

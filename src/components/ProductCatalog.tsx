@@ -297,10 +297,6 @@ function ProductCard({
       <div className="relative aspect-[4/5] overflow-hidden bg-surface">
         <a
           href={productPath(product.id)}
-          onClick={(event) => {
-            event.preventDefault();
-            onOpenProduct(product);
-          }}
           aria-label={`Lihat detail ${product.name}`}
           className="block h-full w-full"
         >
@@ -337,42 +333,39 @@ function ProductCard({
       </div>
 
       <div className="flex flex-1 flex-col gap-1 p-3">
-        <h3 className="text-base font-semibold leading-tight text-ink">
-          <a
-            href={productPath(product.id)}
-            onClick={(event) => {
-              event.preventDefault();
-              onOpenProduct(product);
-            }}
-            className="transition-colors hover:text-plum"
-          >
+        <a
+          href={productPath(product.id)}
+          className="block"
+          aria-label={`Lihat detail ${product.name}`}
+        >
+          <h3 className="text-base font-semibold leading-tight text-ink transition-colors hover:text-plum">
             {product.name}
-          </a>
-        </h3>
-        <p className="text-xs leading-[1.4] text-muted">{subtitle}</p>
-        <ProductMeta availability={product.availability} className="mt-1" />
+          </h3>
+          <p className="text-xs leading-[1.4] text-muted">{subtitle}</p>
+          <ProductMeta availability={product.availability} className="mt-1" />
 
-        {hasDiscount ? (
-          <div className="mt-1.5 flex flex-col gap-0.5">
-            <span className="tabular-price text-base font-semibold text-[#A84540]">
+          {hasDiscount ? (
+            <div className="mt-1.5 flex flex-col gap-0.5">
+              <span className="tabular-price text-base font-semibold text-[#A84540]">
+                {formatRp(product.price)}
+              </span>
+              <div className="flex items-center gap-2">
+                <span className="tabular-price text-xs text-muted line-through">
+                  {formatRp(product.originalPrice as number)}
+                </span>
+                {typeof product.discountPercent === 'number' && (
+                  <span className="rounded bg-[#A84540]/10 px-1.5 py-0.5 text-[10.5px] font-medium text-[#A84540]">
+                    -{product.discountPercent}%
+                  </span>
+                )}
+              </div>
+            </div>
+          ) : (
+            <span className="tabular-price mt-1.5 text-base font-semibold text-ink">
               {formatRp(product.price)}
             </span>
-            <div className="flex items-center gap-2">
-              <span className="tabular-price text-xs text-muted line-through">
-                {formatRp(product.originalPrice as number)}
-              </span>
-              {typeof product.discountPercent === 'number' && (
-                <span className="rounded bg-[#A84540]/10 px-1.5 py-0.5 text-[10.5px] font-medium text-[#A84540]">
-                  -{product.discountPercent}%
-                </span>
-              )}
-            </div>
-          </div>
-        ) : (
-          <span className="tabular-price mt-1.5 text-base font-semibold text-ink">
-            {formatRp(product.price)}
-          </span>
-        )}
+          )}
+        </a>
 
         <button
           type="button"
