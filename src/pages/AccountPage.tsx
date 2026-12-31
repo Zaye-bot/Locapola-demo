@@ -154,8 +154,8 @@ export default function AccountPage() {
   const memberSince = profile?.created_at ? new Date(profile.created_at).toLocaleDateString('id-ID') : null;
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <div className="w-full px-4 py-8 sm:px-8">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <div className="w-full flex-1 px-4 py-8 sm:px-8">
         <div className="mb-6 flex items-center justify-between">
           <h1 className="font-editorial text-2xl font-semibold text-ink">Akun Saya</h1>
           <HoldToConfirm
@@ -329,7 +329,7 @@ export default function AccountPage() {
           </div>
         )}
 
-        <a href="/" className="mt-8 inline-flex items-center gap-1 text-xs text-muted hover:text-ink">
+        <a href="/" className="mt-auto inline-flex items-center gap-1 text-xs text-muted hover:text-ink">
           <ArrowLeft className="h-3.5 w-3.5" /> Kembali ke beranda
         </a>
       </div>
