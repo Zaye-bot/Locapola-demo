@@ -253,7 +253,7 @@ export function RightDrawer({
   title,
   onClose,
   children,
-  full = true,
+  full = false,
 }: {
   open: boolean;
   title: string;
@@ -279,7 +279,7 @@ export function RightDrawer({
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className={`motion-drawer relative h-full overflow-y-auto border-l border-line bg-card p-6 shadow-xl focus:outline-none ${full ? 'w-full max-w-none' : 'w-full max-w-md'} ${open ? '' : 'motion-exit'}`}
+        className={`motion-drawer relative h-full overflow-y-auto border-l border-line bg-card p-6 shadow-xl focus:outline-none ${full ? 'w-full max-w-none' : 'w-full md:max-w-md'} ${open ? '' : 'motion-exit'}`}
       >
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="font-editorial text-2xl text-foreground">{title}</h2>
