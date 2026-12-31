@@ -527,12 +527,34 @@ export default function PublicStorefront() {
   }, [cart, navigatePublic, showToast]);
 
   const handleCompleteOrder = useCallback(
-    (purchasedItems?: CartItem[]) => {
+    (purchasedItems?: CartItem[], orderId?: string) => {
       if (directCheckoutItems) {
         setDirectCheckoutItems(null);
         return;
       }
       if (purchasedItems) setCart((prev) => removePurchasedCartItems(prev, purchasedItems));
+      if (orderId) {
+        try {
+          const record = {
+            id: orderId,
+            createdAt: new Date().toISOString(),
+            items: (purchasedItems ?? []).map((item) => ({
+              name: item.name,
+              qty: item.qty,
+              price: item.price,
+              variant: item.variant,
+              size: item.size,
+            })),
+            total: (purchasedItems ?? []).reduce((sum, item) => sum + item.price * item.qty, 0),
+          };
+          const prevRaw = window.localStorage.getItem('locapola_orders_v1');
+          const prev = prevRaw ? JSON.parse(prevRaw) : [];
+          const next = Array.isArray(prev) ? [record, ...prev].slice(0, 20) : [record];
+          window.localStorage.setItem('locapola_orders_v1', JSON.stringify(next));
+        } catch {
+          // ignore storage errors
+        }
+      }
     },
     [directCheckoutItems],
   );

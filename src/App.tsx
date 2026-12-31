@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { isAdminPath, usePathname } from './admin/lib/router';
 import PublicStorefront from './pages/PublicStorefront';
 import PublicLoginPage from './pages/PublicLoginPage';
+import AccountPage from './pages/AccountPage';
 import { SeoManager } from './components/SeoManager';
 import { parsePublicRoute } from './lib/routes';
 
@@ -18,11 +19,20 @@ export default function App() {
   const pathname = usePathname();
   const route = parsePublicRoute(pathname);
 
-  if (pathname === '/login' || pathname === '/account') {
+  if (pathname === '/login') {
     return (
       <>
         <SeoManager route={route} />
         <PublicLoginPage />
+      </>
+    );
+  }
+
+  if (pathname === '/account') {
+    return (
+      <>
+        <SeoManager route={route} />
+        <AccountPage />
       </>
     );
   }

@@ -11,7 +11,7 @@ interface CheckoutModalProps {
   open: boolean;
   items: CartItem[];
   onClose: () => void;
-  onCompleteOrder: (purchasedItems?: CartItem[]) => void;
+  onCompleteOrder: (purchasedItems?: CartItem[], orderId?: string) => void;
 }
 
 export function CheckoutModal({
@@ -118,7 +118,7 @@ export function CheckoutModal({
         },
         shipping,
       );
-      onCompleteOrder(items);
+      onCompleteOrder(items, payment.orderId);
       window.location.assign(payment.redirectUrl);
     } catch (error) {
       setPayError(error instanceof Error ? error.message : 'Pembayaran tidak dapat dimulai.');
