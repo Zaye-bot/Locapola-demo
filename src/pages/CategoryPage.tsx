@@ -27,7 +27,6 @@ export function CategoryPage({
   onQuickAdd,
   onNavigate,
 }: CategoryPageProps) {
-  const count = products.filter((product) => product.category === category).length;
   return (
     <>
       <Breadcrumb
@@ -42,9 +41,6 @@ export function CategoryPage({
           <h1 className="font-editorial text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.02em] text-ink sm:text-[3.25rem]">
             {category}
           </h1>
-          <p className="mt-3 max-w-[48ch] text-sm leading-[1.6] text-muted">
-            {count} produk dalam kategori {category}. Pilih produk untuk melihat warna, ukuran, dan detail.
-          </p>
         </div>
       </section>
       <ProductCatalog

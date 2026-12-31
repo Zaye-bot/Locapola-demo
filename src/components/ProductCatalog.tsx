@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Heart } from 'lucide-react';
+import { Check, ChevronDown, Heart, Search } from 'lucide-react';
 import {
   useEffect,
   useMemo,
@@ -161,8 +161,8 @@ function FilterDropdown<T extends string>({
         aria-activedescendant={open ? `${id}-option-${activeIndex}` : undefined}
         onClick={() => (open ? closeMenu() : openMenu())}
         onKeyDown={onTriggerKeyDown}
-        className={`flex h-11 w-full min-w-0 cursor-pointer items-center justify-between gap-2 border bg-[#F7F4EF] px-3 text-left text-xs text-[#49372F] transition-colors duration-150 hover:bg-[#EFE5DA] sm:w-auto sm:min-w-[12.5rem] sm:text-sm ${
-          open ? 'border-[#49372F]' : 'border-[#D8C9BC]'
+        className={`flex h-11 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-xl border bg-card px-3.5 text-left text-sm text-ink transition-colors duration-150 hover:bg-surface ${
+          open ? 'border-ink' : 'border-line'
         }`}
       >
         <span className="truncate">
@@ -182,7 +182,7 @@ function FilterDropdown<T extends string>({
           role="listbox"
           aria-label={label}
           data-placement={placement}
-          className={`filter-dropdown-menu absolute left-0 z-50 max-h-72 w-max min-w-full max-w-[calc(100vw-2.5rem)] overflow-y-auto border border-[#D8C9BC] bg-[#F7F4EF] py-1 shadow-[0_12px_28px_rgba(73,55,47,0.12)] ${
+          className={`filter-dropdown-menu absolute left-0 z-50 max-h-72 w-max min-w-full max-w-[calc(100vw-2.5rem)] overflow-y-auto rounded-xl border border-line bg-card py-1.5 shadow-[0_12px_28px_rgba(41,39,35,0.12)] ${
             placement === 'top'
               ? 'bottom-[calc(100%+0.375rem)]'
               : 'top-[calc(100%+0.375rem)]'
@@ -200,13 +200,13 @@ function FilterDropdown<T extends string>({
                 onMouseEnter={() => setActiveIndex(index)}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => selectOption(index)}
-                className={`flex cursor-pointer items-center justify-between gap-3 px-3 py-2.5 text-xs text-[#49372F] transition-colors duration-100 sm:text-sm ${
+                className={`flex cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-sm text-ink transition-colors duration-100 ${
                   isActive
-                    ? 'bg-[#EFE5DA]'
+                    ? 'bg-surface'
                     : isSelected
-                      ? 'bg-[#F1E9DF]'
+                      ? 'bg-surface/60'
                       : ''
-                } ${isSelected ? 'font-medium' : ''}`}
+                } ${isSelected ? 'font-semibold' : ''}`}
               >
                 <span className="truncate">{option.label}</span>
                 {isSelected && (
@@ -486,10 +486,15 @@ export function ProductCatalog({
             />
           </div>
 
-          <div className="w-full lg:w-72">
+          <div className="relative w-full lg:w-72">
             <label htmlFor="shopSearchInput" className="sr-only">
               Cari produk
             </label>
+            <Search
+              aria-hidden="true"
+              strokeWidth={1.5}
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+            />
             <input
               ref={searchInputRef}
               id="shopSearchInput"
@@ -497,7 +502,7 @@ export function ProductCatalog({
               value={searchQuery}
               onChange={(event) => onSearchChange(event.target.value)}
               placeholder="Cari nama produk..."
-              className="field-control w-full"
+              className="field-control search-control w-full"
             />
           </div>
         </div>

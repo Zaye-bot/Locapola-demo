@@ -20,6 +20,7 @@ export function normalizeSeoOrigin(value) {
 export function getSeoRoutePaths() {
   return [
     '/',
+    '/koleksi',
     ...inventory.categories.map((slug) => `/kategori/${slug}`),
     ...inventory.products.map((slug) => `/produk/${slug}`),
   ];

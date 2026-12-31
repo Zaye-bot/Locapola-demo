@@ -7,11 +7,12 @@ import {
   getVerifiedStock,
   type InventoryRow,
 } from './inventory';
-import type {
-  CategoryItem,
-  InfoModalKey,
-  LookbookItem,
-  Product,
+import {
+  PRODUCTS,
+  type CategoryItem,
+  type InfoModalKey,
+  type LookbookItem,
+  type Product,
 } from '../data/catalog';
 
 type CategoryRow = {
@@ -177,6 +178,9 @@ export function mapProduct(
     };
   });
 
+  const localProduct = PRODUCTS.find((item) => item.id === row.slug);
+  const dbDescription = row.description?.trim() ?? '';
+
   return {
     id: row.slug,
     name: row.name,
@@ -193,8 +197,11 @@ export function mapProduct(
     sizes: uniqOrdered(variants.map((v) => v.size_name)),
     measurements: spec.measurements ?? {},
     sizeTable: spec.size_table ?? { head: '', rows: [] },
-    deets: spec.deets ?? row.short_description ?? '',
-    description: row.description ?? '',
+    deets: spec.deets ?? row.short_description ?? localProduct?.deets ?? '',
+    description:
+      dbDescription.length >= 80
+        ? dbDescription
+        : localProduct?.description || dbDescription || localProduct?.deets || '',
     availability: inventoryVerified
       ? getProductAvailability(variants, inventoryRows)
       : 'unknown',

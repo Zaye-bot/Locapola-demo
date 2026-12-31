@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowLeft, FileText, KeyRound, LogOut, Package, Save, User } from 'lucide-react';
+import { ArrowLeft, FileText, KeyRound, Package, Save, User } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
-import { getCurrentUser, onAuthUserChange, signOut, type AuthUser } from '../lib/auth';
+import { getCurrentUser, onAuthUserChange, setFlashToast, signOut, type AuthUser } from '../lib/auth';
 import { AccountAvatar } from '../components/AccountAvatar';
 import { HoldToConfirm } from '../components/HoldToConfirm';
 import PublicLoginPage from './PublicLoginPage';
@@ -160,7 +160,11 @@ export default function AccountPage() {
           <h1 className="font-editorial text-2xl font-semibold text-ink">Akun Saya</h1>
           <HoldToConfirm
             label="Keluar"
-            onConfirm={async () => { await signOut(); window.location.href = '/'; }}
+            onConfirm={async () => {
+              setFlashToast('Kamu sudah keluar.');
+              await signOut();
+              window.location.href = '/';
+            }}
           />
         </div>
 

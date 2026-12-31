@@ -4,7 +4,8 @@ import { generateSeoFiles, getSeoRoutePaths, normalizeSeoOrigin } from '../scrip
 
 test('route inventory contains only verified public canonical paths', () => {
   const paths = getSeoRoutePaths();
-  assert.equal(paths.length, 16);
+  assert.equal(paths.length, 17);
+  assert.ok(paths.includes('/koleksi'));
   assert.ok(paths.includes('/produk/viola-top'));
   assert.ok(paths.includes('/kategori/tops'));
   assert.ok(!paths.some((path) => /login|admin|cart|checkout|account|\?/.test(path)));

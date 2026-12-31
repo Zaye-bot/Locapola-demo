@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from 'react';
-import { useParallax } from '../hooks/useParallax';
 import { ArrowUpRight } from 'lucide-react';
 import {
   BRAND_ASSETS,
@@ -13,10 +12,8 @@ import {
 } from '../data/catalog';
 import { categoryPath, sectionHref } from '../lib/routes';
 
-const LINKTREE_URL = 'https://linktr.ee/locapola';
-
 function socialHref(id: SocialLinkId): string {
-  return SOCIAL_LINKS.find((link) => link.id === id)?.href ?? LINKTREE_URL;
+  return SOCIAL_LINKS.find((link) => link.id === id)?.href ?? WHATSAPP_CONTACT.href;
 }
 
 interface FooterProps {
@@ -36,7 +33,6 @@ export function Footer({
 }: FooterProps) {
   const [email, setEmail] = useState('');
   const [msg, setMsg] = useState('');
-  const bgRef = useParallax<HTMLDivElement>(0.2, 100);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -58,16 +54,16 @@ export function Footer({
       className="relative overflow-hidden bg-graphite text-chalk"
       style={{ pointerEvents: 'auto' }}
     >
-      <div
-        ref={bgRef}
+      <img
+        src="/images/locapola-campaign.jpg"
+        alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-y-12 inset-x-0 z-0 opacity-30 will-change-transform"
-        style={{
-          backgroundImage: "url('/images/bottom.png')",
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-[center_35%]"
       />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 bg-graphite/72" />
       <div className="shell-container relative z-10 px-5 pb-10 pt-20 sm:px-8 lg:pt-24">
         <div className="flex flex-col gap-8 border-b border-chalk/12 pb-16 lg:flex-row lg:items-end lg:justify-between">
           <div>
@@ -197,7 +193,7 @@ export function Footer({
                 { label: 'Panduan Ukuran', href: '/#info', action: () => onOpenInfo('size') },
                 { label: 'Informasi Pengiriman', href: '/#info', action: () => onOpenInfo('shipping') },
                 { label: 'Kebijakan Pengembalian', href: '/#info', action: () => onOpenInfo('returns') },
-                { label: 'Tanya Jawab (FAQ)', href: '/#info', action: () => onOpenInfo('faq') },
+                { label: 'Tanya Jawab (FAQ)', href: '/#faq', action: () => onNavigate('faq') },
                 { label: 'Kebijakan Privasi', href: '/#info', action: () => onOpenInfo('privacy') },
                 { label: 'Syarat & Ketentuan', href: '/#info', action: () => onOpenInfo('terms') },
               ].map((link) => (
@@ -227,12 +223,11 @@ export function Footer({
               </h3>
               <div className="flex flex-wrap gap-2.5">
                 {[
-                  { label: 'Instagram', href: 'https://linktr.ee/locapola', kind: 'ig' },
+                  { label: 'Instagram', href: 'https://www.instagram.com/locapola.id/', kind: 'ig' },
                   { label: 'TikTok', href: socialHref('tiktok-shop'), kind: 'tiktok' },
-                  { label: 'Shopee ID', href: 'https://linktr.ee/locapola', kind: 'shopee' },
+                  { label: 'Shopee ID', href: 'https://s.shopee.co.id/7pgOkczI8G', kind: 'shopee' },
                   { label: 'Shopee MY', href: socialHref('shopee-my'), kind: 'shopee' },
                   { label: 'Shopee SG', href: socialHref('shopee-sg'), kind: 'shopee' },
-                  { label: 'Lazada', href: 'https://linktr.ee/locapola', kind: 'lazada' },
                 ].map((item) => (
                   <a
                     key={item.label}
@@ -260,11 +255,6 @@ export function Footer({
                         <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
                           <path d="M7 7V6a5 5 0 0110 0v1h1.5a.5.5 0 01.5.5l-1 12a.5.5 0 01-.5.5H6.5a.5.5 0 01-.5-.5l-1-12a.5.5 0 01.5-.5H7zm2 0h6V6a3 3 0 00-6 0v1z" />
                           <path d="M12 9.2c-1.4 0-2.4.7-2.4 1.7 0 .9.7 1.4 2.1 1.7l.8.2c.8.2 1.1.4 1.1.8 0 .5-.5.8-1.4.8-.7 0-1.3-.3-1.6-.9l-1.1.6c.4.9 1.3 1.4 2.7 1.4 1.6 0 2.6-.8 2.6-1.9 0-1-.7-1.5-2.2-1.8l-.8-.2c-.7-.1-1-.4-1-.7 0-.5.5-.8 1.3-.8.6 0 1.1.2 1.4.7l1.1-.6c-.4-.8-1.2-1.3-2.5-1.3z" fill="#fff" />
-                        </svg>
-                      )}
-                      {item.kind === 'lazada' && (
-                        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
-                          <path d="M6 5h4v11h8v3H6z" />
                         </svg>
                       )}
                     </span>

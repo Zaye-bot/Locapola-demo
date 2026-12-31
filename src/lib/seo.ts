@@ -78,7 +78,7 @@ function cleanDescription(value: string, maxLength = 160): string {
 }
 
 function productDescription(product: Product): string {
-  return cleanDescription(product.deets || product.description || `Lihat detail ${product.name} LOCAPOLA.`);
+  return cleanDescription(product.description || product.deets || `Lihat detail ${product.name} LOCAPOLA.`);
 }
 
 export interface BreadcrumbItem {
@@ -194,6 +194,29 @@ export function describeRoute(input: RouteSeoInput): SeoDescriptor {
 
   if (route.kind === 'private') return privateDescriptor(route.page);
   if (route.kind === 'not-found') return notFoundDescriptor();
+
+  if (route.kind === 'collection') {
+    const canonicalUrl = absoluteUrl(origin, route.canonicalPath);
+    return {
+      title: 'Koleksi — LOCAPOLA',
+      description: 'Jelajahi galeri koleksi LOCAPOLA: inspirasi padu padan, foto produk, dan kategori pilihan.',
+      robots: 'index,follow',
+      canonicalPath: route.canonicalPath,
+      image: absoluteUrl(origin, BRAND_ASSETS.heroBase) ?? undefined,
+      type: 'website',
+      jsonLd: canonicalUrl
+        ? [
+            {
+              '@context': 'https://schema.org',
+              '@type': 'CollectionPage',
+              name: 'Koleksi — LOCAPOLA',
+              url: canonicalUrl,
+              inLanguage: 'id',
+            },
+          ]
+        : [],
+    };
+  }
 
   if (route.kind === 'home') {
     const canonicalUrl = absoluteUrl(origin, '/');

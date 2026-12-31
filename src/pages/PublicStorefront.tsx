@@ -15,10 +15,11 @@ import { Hero } from '../components/Hero';
 import { ProductCatalog } from '../components/ProductCatalog';
 import { CampaignBanner } from '../components/CampaignBanner';
 import { CustomerInfoSection } from '../components/CustomerInfoSection';
+import { FaqSection } from '../components/FaqSection';
+import { FloatingWhatsApp } from '../components/FloatingWhatsApp';
 import { AboutSection } from '../components/AboutSection';
 import { Footer } from '../components/Footer';
 import { CartDrawer } from '../components/CartDrawer';
-import { ProductDetailModal } from '../components/ProductDetailModal';
 import { CheckoutModal } from '../components/CheckoutModal';
 import { CommerceCheckoutModal } from '../components/CommerceCheckoutModal';
 import { PurchaseChoiceModal } from '../components/PurchaseChoiceModal';
@@ -33,11 +34,12 @@ import {
   removePurchasedCartItems,
   type PurchaseRequest,
 } from '../lib/cart';
-import { getCurrentUser, onAuthUserChange, signOut, type AuthUser } from '../lib/auth';
+import { consumeFlashToast, getCurrentUser, onAuthUserChange, signOut, type AuthUser } from '../lib/auth';
 import { paymentReturnMessage } from '../lib/payments';
 import { SeoManager } from '../components/SeoManager';
 import { ProductPage } from './ProductPage';
 import { CategoryPage } from './CategoryPage';
+import { CollectionPage } from './CollectionPage';
 import { NotFoundPage } from './NotFoundPage';
 import {
   PUBLIC_NAVIGATION_EVENT,
@@ -49,7 +51,7 @@ import {
 } from '../lib/routes';
 
 const CART_KEY = 'locapola_cart_v1';
-const SECTION_IDS = ['home', 'collection', 'about', 'contact'];
+const SECTION_IDS = ['home', 'shop', 'about', 'faq', 'contact'];
 
 function loadCart(): CartItem[] {
   try {
@@ -79,7 +81,6 @@ export default function PublicStorefront() {
 
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [purchaseRequest, setPurchaseRequest] = useState<PurchaseRequest | null>(null);
   const [directCheckoutItems, setDirectCheckoutItems] = useState<CartItem[] | null>(null);
   const [infoKey, setInfoKey] = useState<InfoModalKey | null>(null);
@@ -95,6 +96,11 @@ export default function PublicStorefront() {
   }, []);
 
   useEffect(() => {
+    const flash = consumeFlashToast();
+    if (flash) showToast(flash);
+  }, [showToast]);
+
+  useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const orderId = params.get('order_id');
     const transactionStatus = params.get('transaction_status');
@@ -105,8 +111,12 @@ export default function PublicStorefront() {
 
   const navigatePublic = useCallback((path: string, replace = false) => {
     const nextPath = path.startsWith('/') ? path : `/${path}`;
+    const currentPath = normalizePathname(window.location.pathname);
     if (replace) window.history.replaceState({}, '', nextPath);
     else window.history.pushState({}, '', nextPath);
+    if (normalizePathname(nextPath) !== currentPath) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
     window.dispatchEvent(new Event(PUBLIC_NAVIGATION_EVENT));
   }, []);
 
@@ -153,7 +163,6 @@ export default function PublicStorefront() {
       setCheckoutOpen(false);
       setDirectCheckoutItems(null);
     }
-    if (route.kind !== 'home') setSelectedProduct(null);
   }, [route]);
 
   useEffect(() => {
@@ -229,7 +238,6 @@ export default function PublicStorefront() {
     const anyOverlayOpen =
       cartOpen ||
       checkoutOpen ||
-      selectedProduct !== null ||
       purchaseRequest !== null ||
       infoKey !== null ||
       lightboxIdx !== null;
@@ -245,7 +253,7 @@ export default function PublicStorefront() {
       body.style.overflow = previousBodyOverflow;
       root.style.overflow = previousRootOverflow;
     };
-  }, [cartOpen, checkoutOpen, selectedProduct, purchaseRequest, infoKey, lightboxIdx]);
+  }, [cartOpen, checkoutOpen, purchaseRequest, infoKey, lightboxIdx]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -268,7 +276,6 @@ export default function PublicStorefront() {
         if (purchaseRequest !== null) setPurchaseRequest(null);
         else if (lightboxIdx !== null) setLightboxIdx(null);
         else if (infoKey !== null) setInfoKey(null);
-        else if (selectedProduct !== null) setSelectedProduct(null);
         else if (checkoutOpen) {
           setCheckoutOpen(false);
           if (route.kind === 'private' && route.page === 'checkout') navigatePublic('/cart');
@@ -286,7 +293,7 @@ export default function PublicStorefront() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lightboxIdx, infoKey, selectedProduct, purchaseRequest, checkoutOpen, cartOpen, lookbookItems.length, navigatePublic, route]);
+  }, [lightboxIdx, infoKey, purchaseRequest, checkoutOpen, cartOpen, lookbookItems.length, navigatePublic, route]);
 
   const scrollToSection = useCallback((id: string) => {
     if (id === 'home') {
@@ -301,13 +308,21 @@ export default function PublicStorefront() {
 
   const handleNavigate = useCallback(
     (id: string) => {
+      if (id === 'koleksi') {
+        navigatePublic('/koleksi');
+        return;
+      }
       if (route.kind === 'home') {
         scrollToSection(id);
         return;
       }
+      if (id === 'home') {
+        navigatePublic('/');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
       navigatePublic(sectionHref(id));
-      if (id === 'home') window.scrollTo({ top: 0, behavior: 'smooth' });
-      else window.setTimeout(() => scrollToSection(id), 160);
+      window.setTimeout(() => scrollToSection(id), 200);
     },
     [navigatePublic, route.kind, scrollToSection]
   );
@@ -330,15 +345,13 @@ export default function PublicStorefront() {
 
   const handleOpenProduct = useCallback(
     (product: Product) => {
-      if (route.kind === 'home') runViewTransition(() => setSelectedProduct(product));
-      else navigatePublic(productPath(product.id));
+      runViewTransition(() => navigatePublic(productPath(product.id)));
     },
-    [navigatePublic, route.kind]
+    [navigatePublic]
   );
 
   const handleRequestPurchase = useCallback(
     (product: Product, size?: string, qty = 1, variant?: string, variantId?: string) => {
-      setSelectedProduct(null);
       setPurchaseRequest(createPurchaseRequest(product, size, qty, variant, variantId));
     },
     [],
@@ -494,6 +507,18 @@ export default function PublicStorefront() {
   const renderMain = () => {
     if (route.kind === 'not-found') return <NotFoundPage />;
 
+    if (route.kind === 'collection') {
+      return (
+        <CollectionPage
+          products={products}
+          lookbookItems={lookbookItems}
+          onOpenLightbox={(index) => setLightboxIdx(index)}
+          onNavigate={navigatePublic}
+          onSelectCategory={(category) => navigatePublic(categoryPath(category))}
+        />
+      );
+    }
+
     if (route.kind === 'product') {
       if (catalogStatus === 'loading') return loadingCatalog;
       const product = products.find((item) => item.id === route.slug);
@@ -501,6 +526,7 @@ export default function PublicStorefront() {
       return (
         <ProductPage
           product={product}
+          products={products}
           onPurchase={handleRequestPurchase}
           onOpenSizeGuide={() => setInfoKey('size')}
           onNavigate={navigatePublic}
@@ -555,6 +581,7 @@ export default function PublicStorefront() {
             </p>
           </div>
         ) : null}
+        <FaqSection />
         <CustomerInfoSection infoContent={infoContent} />
       </>
     );
@@ -572,7 +599,7 @@ export default function PublicStorefront() {
 
       <Header
         bagCount={totalBagCount}
-        activeSection={activeSection}
+        activeSection={route.kind === 'collection' ? 'koleksi' : activeSection}
         authUser={authUser}
         onSignOut={async () => {
           await signOut();
@@ -607,13 +634,6 @@ export default function PublicStorefront() {
           navigatePublic(sectionHref('shop'));
         }}
         onCheckout={handleCheckout}
-      />
-
-      <ProductDetailModal
-        product={selectedProduct}
-        onClose={() => runViewTransition(() => setSelectedProduct(null))}
-        onPurchase={handleRequestPurchase}
-        onOpenSizeGuide={() => setInfoKey('size')}
       />
 
       {isSupabaseConfigured ? (
@@ -653,6 +673,7 @@ export default function PublicStorefront() {
         onChangeIndex={setLightboxIdx}
       />
 
+      <FloatingWhatsApp />
       <Toast message={toastMsg} />
     </div>
   );

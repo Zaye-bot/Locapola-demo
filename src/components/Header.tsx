@@ -26,7 +26,7 @@ export function Header({
   onSearchClick,
   onOpenBag,
 }: HeaderProps) {
-  const [scrolled, setScrolled] = useState(false);
+  const [tone, setTone] = useState<'top' | 'up' | 'down'>('top');
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [adminRole, setAdminRole] = useState<string | null>(null);
   const accountMenuRef = useRef<HTMLDivElement | null>(null);
@@ -65,19 +65,30 @@ export function Header({
   }, [accountMenuOpen]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y <= 24) setTone('top');
+      else if (y > lastY + 2) setTone('down');
+      else if (y < lastY - 2) setTone('up');
+      lastY = y;
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  const dark = tone === 'down';
+
   return (
     <header
       id="siteHeader"
-      className={`sticky top-0 z-40 transition-colors duration-300 ${
-        scrolled
-          ? 'glass border-b border-line/85'
-          : 'border-b border-transparent bg-background/95'
+      className={`sticky top-0 z-40 border-b transition-colors duration-300 ${
+        dark
+          ? 'site-header--dark'
+          : tone === 'up'
+            ? 'glass border-line/85'
+            : 'border-transparent bg-background/95'
       }`}
     >
       <div className="shell-container flex items-center justify-between gap-2 px-3 py-3.5 sm:gap-4 sm:px-8 sm:py-4">
@@ -87,7 +98,9 @@ export function Header({
             event.preventDefault();
             onNavigate('home');
           }}
-          className="flex shrink-0 items-center gap-1.5 text-ink transition-transform duration-200 hover:scale-[1.02] sm:gap-2.5"
+          className={`flex shrink-0 items-center gap-1.5 transition-transform duration-200 hover:scale-[1.02] sm:gap-2.5 ${
+            dark ? 'text-chalk' : 'text-ink'
+          }`}
         >
           <img
             src={BRAND_ASSETS.logo}
@@ -108,7 +121,7 @@ export function Header({
         </a>
 
         <nav className="hidden lg:flex" aria-label="Navigasi utama">
-          <ul className="flex items-center gap-8 text-sm font-medium">
+          <ul className="flex items-center gap-6 text-sm font-medium xl:gap-8">
             {NAV_ITEMS.map((item) => {
               const isActive = activeSection === item.id;
               return (
@@ -121,9 +134,13 @@ export function Header({
                     }}
                     aria-current={isActive ? 'page' : undefined}
                     className={`whitespace-nowrap shrink-0 transition-all duration-200 hover:-translate-y-0.5 hover:opacity-100 ${
-                      isActive
-                        ? 'font-semibold text-ink opacity-100'
-                        : 'text-foreground opacity-80'
+                      dark
+                        ? isActive
+                          ? 'font-semibold text-chalk opacity-100'
+                          : 'text-chalk/75 hover:text-chalk'
+                        : isActive
+                          ? 'font-semibold text-ink opacity-100'
+                          : 'text-foreground opacity-80'
                     }`}
                   >
                     {item.label}
@@ -152,7 +169,11 @@ export function Header({
                 aria-expanded={accountMenuOpen}
                 aria-controls="account-menu"
                 aria-haspopup="menu"
-                className="grid h-8 w-6 place-items-center rounded-full text-muted transition-colors hover:bg-surface hover:text-ink"
+                className={`grid h-8 w-6 place-items-center rounded-full transition-colors ${
+                  dark
+                    ? 'text-chalk/80 hover:bg-chalk/15 hover:text-chalk'
+                    : 'text-muted hover:bg-surface hover:text-ink'
+                }`}
               >
                 <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -185,7 +206,7 @@ export function Header({
                     type="button"
                     onClick={() => {
                       setAccountMenuOpen(false);
-                      onSignOut?.();
+                      void onSignOut?.();
                     }}
                     className="w-full px-3 py-2 text-left text-sm text-ink hover:bg-surface"
                   >

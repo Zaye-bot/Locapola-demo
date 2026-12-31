@@ -33,22 +33,24 @@ export function InfoModal({ infoKey, contentMap, onClose }: InfoModalProps) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div ref={dialogRef} tabIndex={-1} className={`motion-dialog shadow-dialog relative max-h-[88vh] dialog-info-max-height w-full max-w-[38rem] overflow-y-auto rounded-2xl bg-card p-8 text-foreground sm:p-9 ${infoKey ? '' : 'motion-exit'}`}>
+      <div ref={dialogRef} tabIndex={-1} className={`motion-dialog shadow-dialog dialog-info-max-height relative flex max-h-[88vh] w-full max-w-[38rem] flex-col overflow-hidden rounded-2xl bg-card text-foreground ${infoKey ? '' : 'motion-exit'}`}>
         <button
           type="button"
           onClick={onClose}
           aria-label="Tutup informasi"
-          className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-surface text-ink transition-colors hover:bg-surface-2"
+          className="absolute right-4 top-4 z-10 grid h-9 w-9 place-items-center rounded-full bg-surface text-ink transition-colors hover:bg-surface-2"
         >
           <X className="h-4 w-4" strokeWidth={2} />
         </button>
-        <h2 className="font-editorial mb-4 pr-8 text-2xl font-semibold text-ink">
-          {content.title}
-        </h2>
-        <div className="space-y-3 text-sm leading-[1.6] text-foreground/78">
-          {content.paragraphs.map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
+        <div className="info-modal-scroll min-h-0 flex-1 overflow-y-auto p-8 sm:p-9">
+          <h2 className="font-editorial mb-4 pr-8 text-2xl font-semibold text-ink">
+            {content.title}
+          </h2>
+          <div className="space-y-3 text-sm leading-[1.6] text-foreground/78">
+            {content.paragraphs.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+          </div>
         </div>
       </div>
     </div>

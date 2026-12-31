@@ -29,8 +29,10 @@ import { DemoBanner } from './ui';
 const NAV_ICONS: Record<AdminPageKey, LucideIcon> = {
   dashboard: LayoutDashboard,
   catalog: ImageIcon,
+  'catalog-create': ImageIcon,
   products: Package,
   stock: Boxes,
+  'stock-edit': Boxes,
   orders: ShoppingBag,
   returns: RotateCcw,
   customers: Users,

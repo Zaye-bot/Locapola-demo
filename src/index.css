@@ -455,6 +455,44 @@
   color: var(--locapola-muted);
 }
 
+.search-control {
+  padding-left: 2.5rem;
+  border-radius: var(--locapola-radius-control);
+}
+
+.search-control::-webkit-search-cancel-button {
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.site-header--dark {
+  background: color-mix(in srgb, var(--locapola-graphite) 96%, transparent);
+  border-color: color-mix(in srgb, var(--locapola-chalk) 16%, transparent);
+}
+
+.site-header--dark .header-utility {
+  color: var(--locapola-chalk);
+}
+
+.site-header--dark .header-utility:hover {
+  color: #ffffff;
+}
+
+.site-header--dark .header-utility-count {
+  color: color-mix(in srgb, var(--locapola-chalk) 70%, transparent);
+}
+
+.site-header--dark .header-wordmark {
+  filter: brightness(0) invert(1);
+}
+
+.info-modal-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
 .field-control:focus-visible {
   border-color: var(--locapola-ink);
 }

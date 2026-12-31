@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowLeft, Eye, EyeOff, Lock, Mail, X } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { signOut } from '../lib/auth';
 import { BRAND_ASSETS } from '../data/catalog';
 
 export default function PublicLoginPage() {
@@ -10,6 +11,7 @@ export default function PublicLoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [currentEmail, setCurrentEmail] = useState<string | null>(null);
 
   const redirectAfterAuth = async () => {
     if (!supabase) return;
@@ -33,18 +35,34 @@ export default function PublicLoginPage() {
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return;
     let active = true;
+    // Do not auto-redirect an existing session: the user must be able to switch accounts.
+    // Only finish an OAuth redirect when the URL carries its callback parameters.
+    const isOAuthCallback =
+      new URLSearchParams(window.location.search).has('code') ||
+      window.location.hash.includes('access_token');
     supabase.auth.getSession().then(({ data }) => {
       if (!active) return;
-      if (data.session) redirectAfterAuth();
+      setCurrentEmail(data.session?.user?.email ?? null);
+      if (data.session && isOAuthCallback) void redirectAfterAuth();
     });
-    const { data: sub } = supabase.auth.onAuthStateChange(() => {
-      if (active) redirectAfterAuth();
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (active) setCurrentEmail(session?.user?.email ?? null);
     });
     return () => {
       active = false;
       sub.subscription.unsubscribe();
     };
   }, []);
+
+  const handleSwitchAccount = async () => {
+    setSubmitting(true);
+    setError(null);
+    setNotice(null);
+    await signOut();
+    setCurrentEmail(null);
+    setPassword('');
+    setSubmitting(false);
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -115,6 +133,19 @@ export default function PublicLoginPage() {
           <p className="text-xs uppercase tracking-[0.22em] text-muted">Halaman Login</p>
           <h1 className="mt-2 font-editorial text-2xl font-semibold text-ink">Masuk</h1>
 
+          {currentEmail && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface/60 px-3.5 py-2.5 text-xs text-ink">
+              <span className="min-w-0 truncate">Masuk sebagai {currentEmail}</span>
+              <button
+                type="button"
+                onClick={handleSwitchAccount}
+                disabled={submitting}
+                className="font-semibold underline underline-offset-2 hover:text-ink disabled:opacity-60"
+              >
+                Keluar &amp; ganti akun
+              </button>
+            </div>
+          )}
           {notice && <div className="mt-4"><div className="mb-4 flex items-center gap-2 rounded-xl border border-[#C3D8C7] bg-[#E5EFE6] px-3.5 py-2.5 text-xs text-[#2F5B3A]">{notice}</div></div>}
           {error && <div className="mt-3 mb-3 flex items-center gap-2 rounded-xl border border-[#D8CACA] bg-[#EEE3E1] px-3.5 py-2.5 text-xs text-[#8A3F3A]">{error}</div>}
 

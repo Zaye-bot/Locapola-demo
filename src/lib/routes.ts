@@ -24,6 +24,7 @@ export type PublicRoute =
       slug: string;
       category: CatalogCategory;
     }
+  | { kind: 'collection'; path: string; canonicalPath: '/koleksi' }
   | { kind: 'private'; path: string; page: PrivatePage }
   | { kind: 'not-found'; path: string };
 
@@ -67,8 +68,14 @@ export function categoryFromSlug(slug: string): CatalogCategory | null {
   return SLUG_TO_CATEGORY.get(slug) ?? null;
 }
 
+export function collectionPath(): string {
+  return '/koleksi';
+}
+
 export function sectionHref(id: string): string {
-  return id === 'home' ? '/' : `/#${id}`;
+  if (id === 'home') return '/';
+  if (id === 'koleksi') return collectionPath();
+  return `/#${id}`;
 }
 
 /**
@@ -81,6 +88,10 @@ export function parsePublicRoute(pathname: string): PublicRoute {
 
   if (path === '/' || path === '/index.html') {
     return { kind: 'home', path, canonicalPath: '/' };
+  }
+
+  if (path === '/koleksi' || path === '/collection' || path === '/collections') {
+    return { kind: 'collection', path, canonicalPath: '/koleksi' };
   }
 
   const privatePage = PRIVATE_PATHS[path];
