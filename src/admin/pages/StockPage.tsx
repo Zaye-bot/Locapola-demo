@@ -13,6 +13,7 @@ import {
   LoadingState,
   Modal,
   PageHeader,
+  RightDrawer,
   Td,
   Th,
   inputClass,
@@ -182,7 +183,7 @@ export function StockPage({ actor }: { actor: AdminUser }) {
         </div>
       )}
 
-      <Modal
+      <RightDrawer
         open={selected !== null}
         title="Ubah Stok"
         onClose={() => setSelectedVariantId(null)}
@@ -231,7 +232,7 @@ export function StockPage({ actor }: { actor: AdminUser }) {
             </div>
           </div>
         )}
-      </Modal>
+      </RightDrawer>
     </div>
   );
 }

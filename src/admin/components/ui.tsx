@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AlertCircle, CheckCircle2, FlaskConical } from 'lucide-react';
 import { AnimatedNumber } from '../../components/AnimatedNumber';
 import { useExitPresence } from '../../hooks/useExitPresence';
@@ -209,6 +209,50 @@ export function Modal({
   title,
   onClose,
   children,
+  size = 'default',
+}: {
+  open: boolean;
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+  size?: 'default' | 'full';
+}) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const mounted = useExitPresence(open);
+  useDialogFocus(open && mounted, panelRef, onClose);
+
+  if (!mounted) return null;
+  const full = size === 'full';
+  return (
+    <div
+      aria-hidden={!open}
+      inert={!open}
+      className={`motion-backdrop fixed inset-0 z-50 flex items-center justify-center bg-graphite/50 ${full ? 'p-0' : 'p-4'} ${open ? '' : 'motion-exit pointer-events-none'}`}
+    >
+      <div className="absolute inset-0" onClick={onClose} aria-hidden="true" />
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        tabIndex={-1}
+        className={`motion-dialog relative ${full ? 'h-full w-full max-w-none rounded-none border-0 p-6' : 'w-full max-w-lg rounded-2xl border border-line bg-card p-6 shadow-xl'} focus:outline-none ${open ? '' : 'motion-exit'}`}
+      >
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="font-editorial text-2xl text-foreground">{title}</h2>
+          <Button variant="ghost" onClick={onClose}>Tutup</Button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function RightDrawer({
+  open,
+  title,
+  onClose,
+  children,
 }: {
   open: boolean;
   title: string;
@@ -224,7 +268,7 @@ export function Modal({
     <div
       aria-hidden={!open}
       inert={!open}
-      className={`motion-backdrop fixed inset-0 z-50 flex items-center justify-center bg-graphite/50 p-4 ${open ? '' : 'motion-exit pointer-events-none'}`}
+      className={`motion-backdrop fixed inset-0 z-50 flex justify-end bg-graphite/50 ${open ? '' : 'motion-exit pointer-events-none'}`}
     >
       <div className="absolute inset-0" onClick={onClose} aria-hidden="true" />
       <div
@@ -233,7 +277,7 @@ export function Modal({
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className={`motion-dialog relative w-full max-w-lg rounded-2xl border border-line bg-card p-6 shadow-xl focus:outline-none ${open ? '' : 'motion-exit'}`}
+        className={`motion-dialog relative h-full w-full max-w-md overflow-y-auto border-l border-line bg-card p-6 shadow-xl focus:outline-none ${open ? '' : 'motion-exit'}`}
       >
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="font-editorial text-2xl text-foreground">{title}</h2>
@@ -242,6 +286,66 @@ export function Modal({
         {children}
       </div>
     </div>
+  );
+}
+
+export function HoldToConfirm({
+  label,
+  onConfirm,
+  disabled,
+}: {
+  label: string;
+  onConfirm: () => void;
+  disabled?: boolean;
+}) {
+  const [holding, setHolding] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const timerRef = useRef<number | null>(null);
+  const startRef = useRef<number>(0);
+
+  const start = () => {
+    if (disabled) return;
+    setHolding(true);
+    startRef.current = Date.now();
+    timerRef.current = window.setInterval(() => {
+      const elapsed = Date.now() - startRef.current;
+      const pct = Math.min(100, (elapsed / 1200) * 100);
+      setProgress(pct);
+      if (pct >= 100) {
+        if (timerRef.current) window.clearInterval(timerRef.current);
+        timerRef.current = null;
+        setHolding(false);
+        setProgress(0);
+        onConfirm();
+      }
+    }, 50);
+  };
+  const stop = () => {
+    if (timerRef.current) window.clearInterval(timerRef.current);
+    timerRef.current = null;
+    setHolding(false);
+    setProgress(0);
+  };
+
+  useEffect(() => () => stop(), []);
+
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onMouseDown={start}
+      onMouseUp={stop}
+      onMouseLeave={stop}
+      onTouchStart={start}
+      onTouchEnd={stop}
+      className="relative overflow-hidden rounded-xl border border-line bg-card px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface disabled:opacity-50"
+    >
+      <span
+        className="absolute inset-y-0 left-0 bg-accent/20 transition-all"
+        style={{ width: `${progress}%` }}
+      />
+      <span className="relative">{holding ? 'Tahan...' : label}</span>
+    </button>
   );
 }
 

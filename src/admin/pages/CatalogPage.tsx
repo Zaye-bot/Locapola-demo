@@ -27,6 +27,7 @@ import {
   LoadingState,
   Modal,
   PageHeader,
+  HoldToConfirm,
   inputClass,
 } from '../components/ui';
 
@@ -263,7 +264,7 @@ function ProductCreateModal({
   };
 
   return (
-    <Modal open title="Tambah produk baru" onClose={onClose}>
+          <Modal open title="Tambah produk baru" onClose={onClose} size="full">
       <div className="max-h-[70vh] space-y-4 overflow-y-auto pr-1">
         <InlineAlert {...feedback} />
         <p className="rounded-xl border border-line bg-surface/40 px-3 py-3 text-xs leading-relaxed text-muted">
@@ -497,7 +498,6 @@ function ProductEditModal({
         return;
       }
     }
-    if (!window.confirm(product.status === 'draft' ? 'Hapus foto ini dari draft produk?' : 'Hapus foto ini dari website?')) return;
     setFeedback({});
     setImageBusyId(image.id);
     try {
@@ -625,14 +625,11 @@ function ProductEditModal({
                       Jadikan foto utama
                     </Button>
                   )}
-                  <Button
-                    variant="ghost"
-                    className="min-h-11 w-full px-2"
+                  <HoldToConfirm
+                    label="Tahan untuk hapus foto"
                     disabled={busy}
-                    onClick={() => removeImage(image)}
-                  >
-                    Hapus foto
-                  </Button>
+                    onConfirm={() => removeImage(image)}
+                  />
                 </div>
               </li>
             ))}
