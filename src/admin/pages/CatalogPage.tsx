@@ -600,7 +600,7 @@ function ProductCreateModal({
 
   if (asPage) {
     return (
-      <div className="mx-auto max-w-2xl">
+      <div className="w-full">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="font-editorial text-3xl font-semibold tracking-tight text-foreground">Tambah produk baru</h1>

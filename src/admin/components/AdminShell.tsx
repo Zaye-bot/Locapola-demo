@@ -298,7 +298,7 @@ export function AdminShell({
             </div>
           </header>
 
-          <main id="admin-main" className="mx-auto w-full max-w-7xl flex-1 px-5 py-6 md:px-8">
+          <main id="admin-main" className="w-full flex-1 px-4 py-6 md:px-6">
             <div key={activePage} className="motion-page-enter">
               {children}
             </div>
