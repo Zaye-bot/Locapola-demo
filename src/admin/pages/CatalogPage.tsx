@@ -149,7 +149,7 @@ export function CatalogPage({ isDemo = false, autoCreate = false }: { isDemo?: b
       {!loading && !error && isDemo && products.length === 0 && (
         <EmptyState
           title="Katalog website memerlukan Supabase"
-          description="Mode demo tidak menulis produk atau foto ke database."
+          description=""
         />
       )}
       {!loading && !error && products.length > 0 && filtered.length === 0 && (

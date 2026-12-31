@@ -183,11 +183,6 @@ export function AdminShell({
           </header>
 
           <main id="admin-main" className="w-full flex-1 px-5 py-6 md:px-8">
-            {isDemo && (
-              <div className="mb-5">
-                <DemoBanner />
-              </div>
-            )}
             <div key={activePage}>
               {children}
             </div>

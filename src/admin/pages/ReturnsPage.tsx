@@ -37,7 +37,7 @@ export function ReturnsPage({ actor }: { actor: AdminUser }) {
     setBusy(true);
     try {
       await action();
-      setFeedback({ success: `${successMessage} (DEMO)` });
+      setFeedback({ success: `${successMessage}` });
       reload();
       return true;
     } catch (err) {

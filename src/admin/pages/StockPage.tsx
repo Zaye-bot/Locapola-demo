@@ -72,7 +72,7 @@ export function StockPage({ actor, autoEditVariant }: { actor: AdminUser; autoEd
         actor
       );
       setFeedback({
-        success: `Tercatat di DEMO: ${movement.productName} (${movement.variantLabel}) ${formatDelta(movement.delta)} · ${movement.beforeStock} → ${movement.afterStock}`,
+        success: `Tercatat: ${movement.productName} (${movement.variantLabel}) ${formatDelta(movement.delta)} · ${movement.beforeStock} → ${movement.afterStock}`,
       });
       setSelectedVariantId(null);
       setDelta('1');

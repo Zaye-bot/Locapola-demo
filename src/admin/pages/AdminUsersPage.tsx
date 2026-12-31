@@ -17,7 +17,7 @@ export function AdminUsersPage({ actor }: { actor: AdminUser }) {
     const next = admin.status === 'Active' ? 'Inactive' : 'Active';
     try {
       await service.setAdminStatus(admin.id, next, actor);
-      setFeedback({ success: `${admin.name} ${next === 'Active' ? 'diaktifkan' : 'dinonaktifkan'} pada data DEMO.` });
+      setFeedback({ success: `${admin.name} ${next === 'Active' ? 'diaktifkan' : 'dinonaktifkan'}.` });
       reload();
     } catch (err) {
       setFeedback({ error: err instanceof Error ? err.message : 'Gagal mengubah status admin.' });

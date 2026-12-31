@@ -18,7 +18,7 @@ export function OverviewPage() {
     <div>
       <PageHeader
         title="Beranda"
-        subtitle="Ringkasan toko Locapola. Data di halaman ini masih berupa contoh (DEMO)."
+        subtitle="Ringkasan toko Locapola. Data di halaman ini masih berupa contoh."
       />
       <Card className="mb-6 border-dashed bg-surface/40">
         <p className="text-xs leading-relaxed text-muted">

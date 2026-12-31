@@ -36,7 +36,7 @@ export function SettingsPage({ actor }: { actor: AdminUser }) {
         },
         actor
       );
-      setFeedback({ success: 'Pengaturan diperbarui pada sesi DEMO (tidak persisten).' });
+      setFeedback({ success: 'Pengaturan diperbarui.' });
       setEditing(false);
       reload();
     } catch (err) {

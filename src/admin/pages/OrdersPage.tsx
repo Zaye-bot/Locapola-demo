@@ -20,7 +20,7 @@ export function OrdersPage({ actor }: { actor: AdminUser }) {
     setBusy(true);
     try {
       await service.transitionOrderStatus(order.id, next, actor);
-      setFeedback({ success: `${order.orderNumber} -> ${ORDER_STATUS_LABELS[next]} (DEMO)` });
+      setFeedback({ success: `${order.orderNumber} -> ${ORDER_STATUS_LABELS[next]}` });
       reload();
     } catch (err) {
       setFeedback({ error: err instanceof Error ? err.message : 'Transisi ditolak.' });

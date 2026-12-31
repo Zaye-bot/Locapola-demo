@@ -142,7 +142,7 @@ export function LoginPage({ onSignedIn }: { onSignedIn: (session: AdminSession) 
           {!live && (
             <div className="mt-4">
               <DemoBanner>
-                Database belum tersambung. Gunakan salah satu akun DEMO di bawah.
+                Database belum tersambung.
               </DemoBanner>
             </div>
           )}

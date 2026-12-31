@@ -282,7 +282,7 @@ class DemoAdminDataService implements AdminDataService {
       'product.fit.measurements.update',
       'product',
       product.productId,
-      `Data Fit Assistant diperbarui untuk ${product.productId} (DEMO)`,
+      `Data Fit Assistant diperbarui untuk ${product.productId}`,
       actor,
       { sizeCount: product.sizes.length },
     );
@@ -349,7 +349,7 @@ class DemoAdminDataService implements AdminDataService {
             orderId: order.id,
             orderNumber: order.orderNumber,
             customerName: order.customerName,
-            reason: 'Permintaan retur dari pelanggan (DEMO)',
+            reason: 'Permintaan retur dari pelanggan',
             items: order.items,
             requestedAt: order.updatedAt,
             inspectionStatus: 'Pending',
@@ -562,7 +562,7 @@ class DemoAdminDataService implements AdminDataService {
       updatedAt: new Date().toISOString(),
       updatedBy: actor.name,
     };
-    this.audit('settings.update', 'settings', 'global', 'Pengaturan toko diperbarui (DEMO)', actor);
+    this.audit('settings.update', 'settings', 'global', 'Pengaturan toko diperbarui', actor);
     return this.store.settings;
   }
 }

@@ -92,7 +92,7 @@ export function ContentPage({ isDemo = false }: { isDemo?: boolean }) {
         <EmptyState title="Belum ada teks website" description="Bagian informasi yang sudah tersedia akan muncul di sini." />
       )}
       {!loading && !error && isDemo && (data ?? []).length === 0 && (
-        <EmptyState title="Teks website memerlukan Supabase" description="Mode demo tidak mengubah teks website yang sebenarnya." />
+        <EmptyState title="Teks website memerlukan Supabase" description="" />
       )}
       {!loading && !error && (data ?? []).length > 0 && (
         <div className="grid gap-4 md:grid-cols-2">
