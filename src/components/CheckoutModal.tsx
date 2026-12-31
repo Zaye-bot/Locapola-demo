@@ -10,11 +10,9 @@ interface CheckoutModalProps {
   open: boolean;
   items: CartItem[];
   onClose: () => void;
-  onCompleteOrder: (purchasedItems: CartItem[]) => void;
 }
 
 interface OrderReceipt {
-  orderId: string;
   name: string;
   email: string;
   phone: string;
@@ -28,7 +26,6 @@ export function CheckoutModal({
   open,
   items,
   onClose,
-  onCompleteOrder,
 }: CheckoutModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const [name, setName] = useState('');
@@ -51,9 +48,7 @@ export function CheckoutModal({
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (items.length === 0) return;
-    const orderId = 'LCP-' + Date.now().toString().slice(-6);
     setReceipt({
-      orderId,
       name: name.trim(),
       email: email.trim(),
       phone: phone.trim(),
@@ -75,7 +70,6 @@ export function CheckoutModal({
     setAddress('');
     setCity('');
     setPostal('');
-    onCompleteOrder(items);
     onClose();
   };
 
@@ -128,14 +122,14 @@ export function CheckoutModal({
         {receipt ? (
           <div className="mx-auto max-w-[44rem] p-8 sm:p-10">
             <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-muted">
-              Konfirmasi Pesanan (Mode Demo)
+              Pratinjau Checkout (Mode Demo)
             </p>
             <h2 className="font-editorial mb-3 mt-1.5 text-3xl font-semibold text-ink">
-              Pesanan Tercatat: {receipt.orderId}
+              Belum Ada Pesanan yang Dibuat
             </h2>
             <p className="mb-5 text-sm text-foreground/78">
-              Status Pembayaran: <strong>MENUNGGU PEMBAYARAN — MODE DEMO</strong> (payment gateway
-              belum terhubung).
+              Status Pembayaran: <strong>TIDAK ADA TRANSAKSI</strong>. Mode demo hanya menampilkan
+              pratinjau dan tidak menghubungi payment gateway.
             </p>
             <div className="mb-5 space-y-2 border-y border-line py-4 text-[13.5px]">
               <div className="flex justify-between gap-4">
@@ -160,9 +154,8 @@ export function CheckoutModal({
               </div>
             </div>
             <p className="mb-6 text-sm leading-[1.55] text-foreground/75">
-              <strong>Langkah Selanjutnya:</strong> Setelah backend &amp; payment gateway (Midtrans /
-              Xendit) terhubung, pelanggan akan diarahkan ke halaman pembayaran resmi atau menerima
-              konfirmasi WhatsApp otomatis.
+              <strong>Catatan:</strong> Pratinjau ini tidak mengirim pesanan, membuat token
+              pembayaran, atau menghapus item dari keranjang.
             </p>
             <div className="mb-6 rounded-xl border border-line bg-background p-5">
               <p className="text-sm font-semibold text-ink">Tulis pratinjau ulasan</p>
@@ -336,14 +329,14 @@ export function CheckoutModal({
                 <div className="border border-line bg-background px-4 py-3 text-xs leading-[1.5] text-ink">
                   <strong>Integrasi Pembayaran</strong>
                   <br />
-                  Transaksi belum terhubung ke payment gateway aktif. Pesanan akan dibuat dalam mode demo dengan status menunggu pembayaran.
+                  Mode demo hanya menampilkan pratinjau. Tidak ada pesanan, pembayaran, atau token transaksi yang dibuat.
                 </div>
 
                 <button
                   type="submit"
                   className="button-primary mt-1 w-full"
                 >
-                  Buat Pesanan
+                  Lihat Pratinjau
                 </button>
               </form>
             </div>
@@ -356,7 +349,7 @@ export function CheckoutModal({
                 <div className="space-y-1.5 text-[13.5px]">
                   {items.map((item) => (
                     <div
-                      key={`${item.id}-${item.variant}-${item.size}`}
+                      key={`${item.id}-${item.variantId ?? ''}-${item.variant}-${item.size}`}
                       className="flex justify-between gap-3 py-1"
                     >
                       <span>
@@ -394,7 +387,7 @@ export function CheckoutModal({
 
               <p className="text-xs leading-[1.45] text-muted">
                 Catatan arsitektur: Harga akhir dan ketersediaan stok akan diverifikasi ulang oleh
-                backend sebelum token transaksi Midtrans/Xendit dibuat.
+                backend sebelum token transaksi provider pembayaran dibuat.
               </p>
             </div>
           </div>

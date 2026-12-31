@@ -1,6 +1,12 @@
 import { supabase, isSupabaseConfigured } from './supabase';
 import { mapVariantImagesByVariantId } from './productImages';
-import { getProductAvailability, getVerifiedStock, type InventoryRow } from './inventory';
+import {
+  getProductAvailability,
+  getVariantAvailability,
+  getVariantStock,
+  getVerifiedStock,
+  type InventoryRow,
+} from './inventory';
 import type {
   CategoryItem,
   InfoModalKey,
@@ -21,7 +27,7 @@ type VariantRow = {
   size_name: string;
   sort_order: number;
   is_active: boolean;
-  price_override_idr: number | null;
+  price_override_idr: number | string | null;
 };
 
 type ImageRow = {
@@ -37,7 +43,7 @@ type ProductRow = {
   name: string;
   description: string | null;
   short_description: string | null;
-  base_price_idr: number;
+  base_price_idr: number | string;
   status: string;
   is_featured: boolean;
   is_new: boolean;
@@ -94,14 +100,41 @@ function uniqOrdered(values: string[]): string[] {
   return out;
 }
 
-function mapProduct(
+function nonNegativeInteger(value: unknown): number | null {
+  if (typeof value !== 'number' && typeof value !== 'string') return null;
+  if (typeof value === 'string' && !value.trim()) return null;
+  const parsed = Number(value);
+  return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : null;
+}
+
+export function mapInventoryRows(rows: ReadonlyArray<Record<string, unknown>>): InventoryRow[] {
+  return rows.flatMap((row) => {
+    const variantId = String(row.variant_id ?? '').trim();
+    const rawOnHand = row.quantity_on_hand;
+    const rawReserved = row.quantity_reserved;
+    const onHand = nonNegativeInteger(rawOnHand);
+    const reserved = nonNegativeInteger(rawReserved);
+    if (!variantId || onHand === null || reserved === null) return [];
+    return [{ variant_id: variantId, quantity_on_hand: onHand, quantity_reserved: reserved }];
+  });
+}
+
+export function mapProduct(
   row: ProductRow,
   inventoryRows: ReadonlyArray<InventoryRow>,
   inventoryVerified: boolean,
-): Product {
+): Product | null {
+  const basePrice = nonNegativeInteger(row.base_price_idr);
+  if (basePrice === null) return null;
   const variants = [...(row.product_variants ?? [])]
-    .filter((v) => v.is_active)
-    .sort((a, b) => a.sort_order - b.sort_order);
+    .filter((variant) => variant.is_active)
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .flatMap((variant) => {
+      const hasOverride = variant.price_override_idr != null;
+      const price = nonNegativeInteger(hasOverride ? variant.price_override_idr : basePrice);
+      if (price === null) return [];
+      return [{ ...variant, price_override_idr: hasOverride ? price : null }];
+    });
   const images = [...(row.product_images ?? [])]
     .filter((img) => Boolean(img.storage_key?.trim()))
     .sort((a, b) => a.sort_order - b.sort_order);
@@ -130,12 +163,25 @@ function mapProduct(
     colorNames.length === 0
       ? images.find((img) => !img.is_primary && img.variant_id === null)
       : undefined;
+  const variantOptions = variants.map((variant) => {
+    const stock = inventoryVerified ? getVariantStock(variant.id, inventoryRows) : undefined;
+    return {
+      id: variant.id,
+      color: variant.color_name,
+      size: variant.size_name,
+      price: variant.price_override_idr ?? basePrice,
+      availability: inventoryVerified
+        ? getVariantAvailability(variant.id, inventoryRows)
+        : 'unknown',
+      ...(stock === undefined ? {} : { stock }),
+    };
+  });
 
   return {
     id: row.slug,
     name: row.name,
     category: normalizeCategory(row.category?.slug, row.category?.name),
-    price: Number(row.base_price_idr),
+    price: basePrice,
     featured: Boolean(row.is_featured),
     newArrival: Boolean(row.is_new),
     images: images.map((img) => img.storage_key),
@@ -155,6 +201,7 @@ function mapProduct(
     stock: inventoryVerified ? getVerifiedStock(variants, inventoryRows) : undefined,
     imageAlts,
     hasPriceOverrides: variants.some((variant) => variant.price_override_idr != null),
+    variantOptions,
   };
 }
 
@@ -219,14 +266,11 @@ export async function fetchCatalogData(): Promise<CatalogData> {
   if (inventoryRes.error) {
     console.warn('Inventory tidak dapat dibaca; availability akan ditandai unknown.', inventoryRes.error);
   }
-  const inventoryRows = ((inventoryRes.data ?? []) as InventoryRow[]).map((row) => ({
-    variant_id: String(row.variant_id),
-    quantity_on_hand: Number(row.quantity_on_hand) || 0,
-    quantity_reserved: Number(row.quantity_reserved) || 0,
-  }));
+  const inventoryRows = mapInventoryRows((inventoryRes.data ?? []) as Array<Record<string, unknown>>);
 
   const products = ((productsRes.data ?? []) as unknown as ProductRow[])
     .map((row) => mapProduct(row, inventoryRows, inventoryVerified))
+    .filter((product): product is Product => product !== null)
     .sort((a, b) => {
       if (a.featured !== b.featured) return a.featured ? -1 : 1;
       if (a.newArrival !== b.newArrival) return a.newArrival ? -1 : 1;

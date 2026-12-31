@@ -1,15 +1,25 @@
-import type { CartItem, Product } from '../data/catalog';
+import { findProductVariant, type CartItem, type Product } from '../data/catalog';
 
 export interface PurchaseRequest {
   product: Product;
   size: string;
   qty: number;
   variant: string;
+  variantId?: string;
 }
 
-/** Stable identity for the same product/variant/size row in the local cart. */
-export function cartItemKey(item: Pick<CartItem, 'id' | 'variant' | 'size'>): string {
-  return JSON.stringify([item.id, item.variant, item.size]);
+type CartLineIdentity = Pick<CartItem, 'id' | 'variant' | 'size'> & { variantId?: string };
+
+/** Exact identity when a live variant ID is available. */
+export function cartItemKey(item: CartLineIdentity): string {
+  return JSON.stringify([item.id, item.variantId ?? '', item.variant, item.size]);
+}
+
+/** Legacy saved lines can be matched by their color/size when no ID was stored. */
+export function isSameCartLine(a: CartLineIdentity, b: CartLineIdentity): boolean {
+  if (a.id !== b.id) return false;
+  if (a.variantId && b.variantId) return a.variantId === b.variantId;
+  return a.variant === b.variant && a.size === b.size;
 }
 
 export function createPurchaseRequest(
@@ -17,9 +27,10 @@ export function createPurchaseRequest(
   size?: string,
   qty = 1,
   variant?: string,
+  variantId?: string,
 ): PurchaseRequest {
-  const item = createCartItem(product, size, qty, variant);
-  return { product, size: item.size, qty: item.qty, variant: item.variant };
+  const item = createCartItem(product, size, qty, variant, variantId);
+  return { product, size: item.size, qty: item.qty, variant: item.variant, variantId: item.variantId };
 }
 
 export function createCartItem(
@@ -27,15 +38,20 @@ export function createCartItem(
   size?: string,
   qty = 1,
   variant?: string,
+  variantId?: string,
 ): CartItem {
   const safeQty = Number.isFinite(qty) ? Math.max(1, Math.floor(qty)) : 1;
+  const selectedSize = size?.trim() || product.sizes[0] || 'One Size';
+  const selectedVariant = variant?.trim() || product.variants[0] || '';
+  const option = findProductVariant(product, selectedSize, selectedVariant, variantId);
   return {
     id: product.id,
     name: product.name,
-    price: product.price,
+    price: option?.price ?? product.price,
     img: product.img,
-    size: size || product.sizes[0] || 'One Size',
-    variant: variant || product.variants[0] || '',
+    size: selectedSize,
+    variant: selectedVariant || option?.color || '',
+    ...(option?.id ? { variantId: option.id } : variantId ? { variantId } : {}),
     qty: safeQty,
     selected: true,
   };
@@ -51,6 +67,5 @@ export function removePurchasedCartItems(
   items: ReadonlyArray<CartItem>,
   purchasedItems: ReadonlyArray<CartItem>,
 ): CartItem[] {
-  const purchasedKeys = new Set(purchasedItems.map((item) => cartItemKey(item)));
-  return items.filter((item) => !purchasedKeys.has(cartItemKey(item)));
+  return items.filter((item) => !purchasedItems.some((purchased) => isSameCartLine(item, purchased)));
 }

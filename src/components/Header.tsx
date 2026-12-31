@@ -197,7 +197,7 @@ export function Header({
           ) : (
             <a
               href="/login"
-              aria-label="Masuk atau daftar"
+              aria-label="Masuk owner/admin"
               className="header-utility"
             >
               <HeaderUtilityIcon name="user" />

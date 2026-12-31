@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
-import { formatRp } from '../data/catalog';
+import { findProductVariant, formatRp } from '../data/catalog';
 import type { PurchaseRequest } from '../lib/cart';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 import { useExitPresence } from '../hooks/useExitPresence';
@@ -32,6 +32,10 @@ export function PurchaseChoiceModal({
   const activeRequest = request ?? lastRequest;
   if (!activeRequest) return null;
   const { product } = activeRequest;
+  const selectedVariant = findProductVariant(product, activeRequest.size, activeRequest.variant, activeRequest.variantId);
+  const selectionMissing = Boolean(product.variantOptions?.length) && !selectedVariant;
+  const quantityExceedsStock = selectedVariant?.stock !== undefined && activeRequest.qty > selectedVariant.stock;
+  const selectionUnavailable = selectionMissing || selectedVariant?.availability === 'out_of_stock' || quantityExceedsStock;
 
   return (
     <div
@@ -76,25 +80,36 @@ export function PurchaseChoiceModal({
           />
           <div className="min-w-0">
             <h3 className="font-semibold text-ink">{product.name}</h3>
-            <p className="tabular-price mt-1 text-sm font-medium text-ink">{formatRp(product.price)}</p>
+            <p className="tabular-price mt-1 text-sm font-medium text-ink">{formatRp(selectedVariant?.price ?? product.price)}</p>
             <p className="mt-1 text-xs leading-5 text-muted">
               {[activeRequest.variant, activeRequest.size].filter(Boolean).join(' · ')} · Jumlah {activeRequest.qty}
             </p>
           </div>
         </div>
 
+        {selectionUnavailable && (
+          <p className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
+            {selectionMissing
+              ? 'Kombinasi warna dan ukuran ini tidak tersedia.'
+              : selectedVariant?.availability === 'out_of_stock'
+                ? 'Stok varian ini sedang habis.'
+                : 'Jumlah melebihi stok varian yang tersedia.'}
+          </p>
+        )}
         <div className="mt-5 flex flex-col gap-3">
           <button
             type="button"
             onClick={() => onBuyNow(activeRequest)}
-            className="button-primary w-full"
+            disabled={selectionUnavailable}
+            className="button-primary w-full disabled:opacity-50"
           >
-            Beli sekarang
+            {selectionUnavailable ? 'Tidak tersedia' : 'Beli sekarang'}
           </button>
           <button
             type="button"
             onClick={() => onAddToCart(activeRequest)}
-            className="button-secondary w-full"
+            disabled={selectionUnavailable}
+            className="button-secondary w-full disabled:opacity-50"
           >
             Masukkan keranjang
           </button>
