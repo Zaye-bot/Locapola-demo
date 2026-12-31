@@ -151,6 +151,12 @@ const IMAGE_PATH_REWRITES: Record<string, string> = {
     '/images/variants/Kenanga%20Tunik/Kenanga%20Tunik-Rose%20Pink.webp',
   '/images/variants/kenanga-ivory.jpg':
     '/images/variants/Kenanga%20Tunik/Kenanga%20Tunik-Ivory.webp',
+  '/images/variants/mariposa-olive.jpg':
+    '/images/variants/Mariposa%20Oneset/Mariposa%20Oneset-Olive.webp',
+  '/images/variants/mariposa-nude.jpg':
+    '/images/variants/Mariposa%20Oneset/Mariposa%20Oneset-Nude.webp',
+  '/images/variants/mariposa-black.jpg':
+    '/images/variants/Mariposa%20Oneset/Mariposa%20Oneset-Hitam.webp',
 };
 
 export function mapProduct(
@@ -221,6 +227,21 @@ export function mapProduct(
       if (images.some((img) => img.storage_key === src)) continue;
       const fileLabel = decodeURIComponent(src.split('/').pop() ?? '')
         .replace(/^Dahlia Oneset-/, '')
+        .replace(/\.webp$/i, '');
+      images.push({
+        variant_id: null,
+        storage_key: src,
+        alt_text: `${localProduct.name} - ${fileLabel}`,
+        sort_order: images.length,
+        is_primary: false,
+      });
+    }
+  }
+  if (row.slug === 'mariposa-oneset' && localProduct) {
+    for (const src of localProduct.images) {
+      if (images.some((img) => img.storage_key === src)) continue;
+      const fileLabel = decodeURIComponent(src.split('/').pop() ?? '')
+        .replace(/^Mariposa Oneset-/, '')
         .replace(/\.webp$/i, '');
       images.push({
         variant_id: null,
