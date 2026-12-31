@@ -563,20 +563,28 @@ function ProductCreateModal({
             {!hasValidVariant && (
               <p className="mb-2 text-[11px] text-[#8A3F3A]">Buat varian dulu (isi ukuran) untuk memasukkan foto.</p>
             )}
-            <Field
-              label="Pilih foto"
-              hint="Format JPG, PNG, atau WebP, maksimal 5 MB per foto. Bisa pilih beberapa foto sekaligus."
-            >
-              <input
-                ref={fileRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                multiple
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              disabled={saving || !hasValidVariant}
+              onChange={(e) => addFiles(e.target.files)}
+              className="hidden"
+            />
+            <div className="flex flex-col items-end gap-1.5">
+              <Button
+                variant="secondary"
+                className="min-h-11"
                 disabled={saving || !hasValidVariant}
-                onChange={(e) => addFiles(e.target.files)}
-                className="block w-full text-xs file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-xl file:border file:border-line file:bg-card file:px-3.5 file:py-2 file:text-xs file:font-medium file:text-ink hover:file:bg-surface disabled:opacity-50"
-              />
-            </Field>
+                onClick={() => fileRef.current?.click()}
+              >
+                Choose File
+              </Button>
+              <p className="text-right text-[11px] text-muted">
+                Format JPG, PNG, atau WebP, maksimal 5 MB per foto. Bisa pilih beberapa foto sekaligus.
+              </p>
+            </div>
           </div>
         </section>
       </div>
@@ -920,17 +928,28 @@ function ProductEditModal({
             </p>
           </div>
           <div className="mt-3">
-            <Field label="Pilih foto">
-              <input
-                ref={fileRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                multiple
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              disabled={uploading}
+              onChange={(e) => void handleFiles(e.target.files)}
+              className="hidden"
+            />
+            <div className="flex flex-col items-end gap-1.5">
+              <Button
+                variant="secondary"
+                className="min-h-11"
                 disabled={uploading}
-                onChange={(e) => void handleFiles(e.target.files)}
-                className="block w-full text-xs file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-xl file:border file:border-line file:bg-card file:px-3.5 file:py-2 file:text-xs file:font-medium file:text-ink hover:file:bg-surface disabled:opacity-50"
-              />
-            </Field>
+                onClick={() => fileRef.current?.click()}
+              >
+                Choose File
+              </Button>
+              <p className="text-right text-[11px] text-muted">
+                Format JPG, PNG, atau WebP, maksimal 5 MB per foto.
+              </p>
+            </div>
             {uploading && <p role="status" className="mt-2 text-xs text-muted">Mengunggah foto…</p>}
           </div>
         </section>
