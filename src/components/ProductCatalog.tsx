@@ -36,9 +36,9 @@ interface FilterDropdownOption<T extends string> {
 }
 
 const SORT_OPTIONS: FilterDropdownOption<SortMode>[] = [
-  { value: 'featured', label: 'Urutkan: Unggulan' },
-  { value: 'price-asc', label: 'Harga: Terendah' },
-  { value: 'price-desc', label: 'Harga: Tertinggi' },
+  { value: 'featured', label: 'Unggulan' },
+  { value: 'price-asc', label: 'Terendah' },
+  { value: 'price-desc', label: 'Tertinggi' },
   { value: 'newest', label: 'Terbaru' },
 ];
 
@@ -470,10 +470,7 @@ export function ProductCatalog({
               value={activeCategory}
               options={tabs.map((tab) => ({
                 value: tab.id,
-                label:
-                  tab.id === 'All'
-                    ? 'Kategori: Semua'
-                    : `Kategori: ${tab.label}`,
+                label: tab.label,
               }))}
               onChange={onCategoryChange}
             />
