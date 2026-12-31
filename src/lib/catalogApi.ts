@@ -165,6 +165,21 @@ const IMAGE_PATH_REWRITES: Record<string, string> = {
     '/images/variants/Polka%20Jacket/Polka%20Jacket-White%20Black.webp',
   '/images/polkaoat.png': '/images/variants/Polka%20Jacket/Polka%20Jacket-Oat.webp',
   '/images/polkahazelnut.png': '/images/variants/Polka%20Jacket/Polka%20Jacket-Hazelnut.webp',
+  '/images/variants/poppy-butter-cream.jpg':
+    '/images/variants/Poppy%20Smock%20Top/Poppy%20Smock%20Top-Butter%20Cream.webp',
+  '/images/variants/poppy-polka-white.jpg':
+    '/images/variants/Poppy%20Smock%20Top/Poppy%20Smock%20Top-Polka%20White.webp',
+  '/images/variants/poppy-gingham-pinkbrown.jpg':
+    '/images/variants/Poppy%20Smock%20Top/Poppy%20Smock%20Top-Gingham%20Pinkbrown.webp',
+  '/images/variants/poppy-oat.jpg': '/images/variants/Poppy%20Smock%20Top/Poppy%20Smock%20Top-Oat.webp',
+  '/images/variants/poppy-mahogany.jpg':
+    '/images/variants/Poppy%20Smock%20Top/Poppy%20Smock%20Top-Mahogany.webp',
+  '/images/variants/poppy-soft-yellow-floral.jpg':
+    '/images/variants/Poppy%20Smock%20Top/Poppy%20Smock%20Top-New%20Floral.webp',
+  '/images/variants/poppy-floral-blue.jpg':
+    '/images/variants/Poppy%20Smock%20Top/Poppy%20Smock%20Top-Floral%20Blue.webp',
+  '/images/variants/poppy-polka-brown.jpg':
+    '/images/variants/Poppy%20Smock%20Top/Poppy%20Smock%20Top-Polka%20Brown.webp',
 };
 
 export function mapProduct(

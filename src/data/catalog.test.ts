@@ -154,18 +154,20 @@ test('Poppy uses the eight explicitly mapped collage photos', () => {
     'Floral blue',
     'Polka brown',
   ]);
+  const poppyPath = (color: string) =>
+    `/images/variants/Poppy%20Smock%20Top/Poppy%20Smock%20Top-${color}.webp`;
   assert.deepEqual(poppy.variantImages, {
-    'Butter cream': '/images/variants/poppy-butter-cream.jpg',
-    'Polka white': '/images/variants/poppy-polka-white.jpg',
-    'Gingham pinkbrown': '/images/variants/poppy-gingham-pinkbrown.jpg',
-    Oat: '/images/variants/poppy-oat.jpg',
-    Mahogany: '/images/variants/poppy-mahogany.jpg',
-    'Soft yellow (floral)': '/images/variants/poppy-soft-yellow-floral.jpg',
-    'Floral blue': '/images/variants/poppy-floral-blue.jpg',
-    'Polka brown': '/images/variants/poppy-polka-brown.jpg',
+    'Butter cream': poppyPath('Butter%20Cream'),
+    'Polka white': poppyPath('Polka%20White'),
+    'Gingham pinkbrown': poppyPath('Gingham%20Pinkbrown'),
+    Oat: poppyPath('Oat'),
+    Mahogany: poppyPath('Mahogany'),
+    'Soft yellow (floral)': poppyPath('New%20Floral'),
+    'Floral blue': poppyPath('Floral%20Blue'),
+    'Polka brown': poppyPath('Polka%20Brown'),
   });
   assert.deepEqual(poppy.images, Object.values(poppy.variantImages));
-  assert.equal(poppy.img, '/images/variants/poppy-butter-cream.jpg');
+  assert.equal(poppy.img, poppyPath('Butter%20Cream'));
   assert.deepEqual(poppy.swatchColors, {
     'Butter cream': '#FEEBA8',
     'Polka white': '#FDFDFD',
