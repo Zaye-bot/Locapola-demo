@@ -253,7 +253,7 @@ export function RightDrawer({
   title,
   onClose,
   children,
-  full = false,
+  full = true,
 }: {
   open: boolean;
   title: string;

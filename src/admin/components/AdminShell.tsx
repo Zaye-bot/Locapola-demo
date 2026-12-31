@@ -24,7 +24,7 @@ import { ADMIN_PAGE_PATHS, type AdminPageKey } from '../lib/router';
 import { ADMIN_NAV_ITEMS, getAdminNavigation, type AdminNavItem } from '../lib/navigation';
 import { BRAND_ASSETS } from '../../data/catalog';
 import type { AdminUser } from '../types/admin';
-import { DemoBanner } from './ui';
+import { DemoBanner, HoldToConfirm } from './ui';
 
 const NAV_ICONS: Record<AdminPageKey, LucideIcon> = {
   dashboard: LayoutDashboard,
@@ -100,7 +100,7 @@ export function AdminShell({
       </a>
 
       <div className="flex min-h-screen flex-col md:flex-row">
-        <aside className="w-full shrink-0 border-b border-line bg-surface md:w-64 md:border-b-0 md:border-r">
+        <aside className="flex w-full shrink-0 flex-col border-b border-line bg-surface md:min-h-screen md:w-64 md:border-b-0 md:border-r">
           <div className="flex items-center justify-between gap-2 px-5 py-5 md:block">
             <div>
               <div className="flex items-center gap-2">
@@ -151,17 +151,11 @@ export function AdminShell({
             )}
           </nav>
 
-          <div className="hidden border-t border-line px-5 py-4 md:block">
+          <div className="hidden border-t border-line px-5 py-4 md:mt-auto md:block">
             <p className="text-xs font-semibold text-ink">{user.name}</p>
             <p className="truncate text-[11px] text-muted">{user.email}</p>
             <p className="mt-1 text-[11px] font-medium text-plum">Masuk sebagai {user.role}</p>
-            <button
-              type="button"
-              onClick={onSignOut}
-              className="mt-3 inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink"
-            >
-              <LogOut size={13} /> Keluar
-            </button>
+            <HoldToConfirm label="Keluar" onConfirm={onSignOut} />
           </div>
         </aside>
 
@@ -174,9 +168,7 @@ export function AdminShell({
               <span className="rounded-full border border-line bg-surface px-2.5 py-1 font-medium text-ink">
                 {user.role}
               </span>
-              <button type="button" onClick={onSignOut} className="inline-flex items-center gap-1 text-muted hover:text-ink md:hidden">
-                <LogOut size={13} /> Keluar
-              </button>
+              <HoldToConfirm label="Keluar" onConfirm={onSignOut} />
             </div>
           </header>
 

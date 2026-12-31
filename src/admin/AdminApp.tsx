@@ -147,7 +147,7 @@ export default function AdminApp() {
     <AdminShell
       user={user}
       activePage={page}
-      isDemo={shouldShowDemoDataBanner(page, session.mode, getAdminDataService().mode)}
+      isDemo={false}
       onNavigate={navigate}
       onSignOut={handleSignOut}
     >

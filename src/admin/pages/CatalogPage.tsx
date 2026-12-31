@@ -238,6 +238,7 @@ function ProductCreateModal({
   const [description, setDescription] = useState('');
   const [detail, setDetail] = useState('');
   const [variants, setVariants] = useState<SiteVariantDraft[]>([emptyVariant()]);
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [feedback, setFeedback] = useState<Feedback>({});
   const [saving, setSaving] = useState(false);
 
@@ -261,6 +262,9 @@ function ProductCreateModal({
         detail,
         variants,
       });
+      for (const file of imageFiles) {
+        await uploadProductImage(productId, file, null);
+      }
       onCreated(productId);
     } catch (err) {
       setFeedback({ error: err instanceof Error ? err.message : 'Gagal membuat draft produk.' });
@@ -322,6 +326,19 @@ function ProductCreateModal({
             rows={3}
             className={inputClass}
           />
+        </Field>
+
+        <Field label="Foto produk (opsional)">
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={(e) => setImageFiles(Array.from(e.target.files ?? []))}
+            className={inputClass}
+          />
+          {imageFiles.length > 0 && (
+            <p className="mt-1 text-xs text-muted">{imageFiles.length} foto dipilih.</p>
+          )}
         </Field>
 
         <section className="rounded-xl border border-line p-3">
