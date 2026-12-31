@@ -3,8 +3,10 @@ import { useCallback, useEffect, useState } from 'react';
 export type AdminPageKey =
   | 'dashboard'
   | 'catalog'
+  | 'catalog-create'
   | 'products'
   | 'stock'
+  | 'stock-edit'
   | 'orders'
   | 'returns'
   | 'customers'
@@ -18,8 +20,10 @@ export type AdminPageKey =
 export const ADMIN_PAGE_PATHS: Record<AdminPageKey, string> = {
   dashboard: '/admin/dashboard',
   catalog: '/admin/catalog',
+  'catalog-create': '/admin/catalog/new',
   products: '/admin/products',
   stock: '/admin/stock',
+  'stock-edit': '/admin/stock/edit',
   orders: '/admin/orders',
   returns: '/admin/returns',
   customers: '/admin/customers',

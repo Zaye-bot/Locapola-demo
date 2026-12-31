@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { navigateAdmin } from '../lib/router';
 import { useAsyncData } from '../lib/useAsyncData';
 import { formatIDR } from '../lib/format';
 import {
@@ -50,7 +51,7 @@ function emptyVariant(): SiteVariantDraft {
   return { colorName: '', sizeName: '' };
 }
 
-export function CatalogPage({ isDemo = false }: { isDemo?: boolean }) {
+export function CatalogPage({ isDemo = false, autoCreate = false }: { isDemo?: boolean; autoCreate?: boolean }) {
   const { data, loading, error, reload } = useAsyncData(async () => {
     if (isDemo) {
       return { products: [] as SiteProduct[], categories: [] as SiteCategory[] };
@@ -63,6 +64,10 @@ export function CatalogPage({ isDemo = false }: { isDemo?: boolean }) {
   const [query, setQuery] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
+
+  useEffect(() => {
+    if (autoCreate) setCreateOpen(true);
+  }, [autoCreate]);
   const [pageFeedback, setPageFeedback] = useState<Feedback>({});
 
   const products = data?.products ?? [];
@@ -94,7 +99,7 @@ export function CatalogPage({ isDemo = false }: { isDemo?: boolean }) {
               disabled={isDemo}
               onClick={() => {
                 setPageFeedback({});
-                setCreateOpen(true);
+                navigateAdmin('/admin/catalog/new');
               }}
             >
               + Tambah produk

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { navigateAdmin } from '../lib/router';
 import { getAdminDataService } from '../lib/service';
 import { useAsyncData } from '../lib/useAsyncData';
 import { formatDateTime, formatDelta, formatIDR, STOCK_REASON_LABELS } from '../lib/format';
@@ -28,7 +29,7 @@ const REASONS: StockMovementReason[] = [
 ];
 
 
-export function StockPage({ actor }: { actor: AdminUser }) {
+export function StockPage({ actor, autoEditVariant }: { actor: AdminUser; autoEditVariant?: string }) {
   const service = getAdminDataService();
   const { data, loading, error, reload } = useAsyncData(async () => ({
     products: await service.listProducts(),
@@ -43,6 +44,10 @@ export function StockPage({ actor }: { actor: AdminUser }) {
   const [note, setNote] = useState('');
   const [feedback, setFeedback] = useState<{ error?: string; success?: string }>({});
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (autoEditVariant) setSelectedVariantId(autoEditVariant);
+  }, [autoEditVariant]);
 
   const variants = (data?.products ?? []).flatMap((product) =>
     product.variants.map((variant) => ({ product, variant }))
@@ -88,7 +93,7 @@ export function StockPage({ actor }: { actor: AdminUser }) {
           <Button
             onClick={() => {
               setFeedback({});
-              setSelectedVariantId(variants[0]?.variant.id ?? null);
+              navigateAdmin(`/admin/stock/edit?variant=${variants[0]?.variant.id ?? ''}`);
             }}
           >
             Ubah Stok
@@ -136,7 +141,7 @@ export function StockPage({ actor }: { actor: AdminUser }) {
                       className="px-2.5 py-1.5"
                       onClick={() => {
                         setFeedback({});
-                        setSelectedVariantId(variant.id);
+                        navigateAdmin(`/admin/stock/edit?variant=${variant.id}`);
                       }}
                     >
                       Ubah
@@ -186,7 +191,11 @@ export function StockPage({ actor }: { actor: AdminUser }) {
       <RightDrawer
         open={selected !== null}
         title="Ubah Stok"
-        onClose={() => setSelectedVariantId(null)}
+        full={!!autoEditVariant}
+        onClose={() => {
+          setSelectedVariantId(null);
+          if (autoEditVariant) navigateAdmin('/admin/stock');
+        }}
       >
         {selected && (
           <div className="space-y-4">

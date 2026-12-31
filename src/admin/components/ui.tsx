@@ -253,11 +253,13 @@ export function RightDrawer({
   title,
   onClose,
   children,
+  full = false,
 }: {
   open: boolean;
   title: string;
   onClose: () => void;
   children: ReactNode;
+  full?: boolean;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const mounted = useExitPresence(open);
@@ -270,14 +272,14 @@ export function RightDrawer({
       inert={!open}
       className={`motion-backdrop fixed inset-0 z-50 flex justify-end bg-graphite/50 ${open ? '' : 'motion-exit pointer-events-none'}`}
     >
-      <div className="absolute inset-0" onClick={onClose} aria-hidden="true" />
+      {!full && <div className="absolute inset-0" onClick={onClose} aria-hidden="true" />}
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className={`motion-dialog relative h-full w-full max-w-md overflow-y-auto border-l border-line bg-card p-6 shadow-xl focus:outline-none ${open ? '' : 'motion-exit'}`}
+        className={`motion-dialog relative h-full overflow-y-auto border-l border-line bg-card p-6 shadow-xl focus:outline-none ${full ? 'w-full max-w-none' : 'w-full max-w-md'} ${open ? '' : 'motion-exit'}`}
       >
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="font-editorial text-2xl text-foreground">{title}</h2>
