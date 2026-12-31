@@ -459,6 +459,27 @@
   border-color: var(--locapola-ink);
 }
 
+select.field-control {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23292723' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 0.875rem 0.875rem;
+  text-overflow: ellipsis;
+  transition: border-color var(--motion-fast) ease, background-color var(--motion-fast) ease;
+}
+
+select.field-control:hover {
+  border-color: var(--locapola-ash);
+}
+
+select.field-control option {
+  background: var(--locapola-card);
+  color: var(--locapola-foreground);
+}
+
 .button-primary,
 .button-secondary {
   display: inline-flex;
