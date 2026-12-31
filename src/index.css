@@ -425,11 +425,6 @@
   width: 100%;
 }
 
-@media (max-width: 25rem) {
-  .header-wordmark {
-    display: none;
-  }
-}
 
 @media (max-width: 40rem) {
   .header-utilities {
