@@ -28,6 +28,10 @@ export interface RouteSeoInput {
 export const DEFAULT_TITLE = "LOCAPOLA — Contemporary Women's Fashion";
 export const DEFAULT_DESCRIPTION =
   "Contemporary women's blouses, tops, and outerwear designed for everyday dressing.";
+export const DEFAULT_KEYWORDS =
+  'LOCAPOLA, busana wanita, blouse wanita, tops, outerwear, fashion Indonesia, pakaian harian';
+export const DEFAULT_AUTHOR = 'LOCAPOLA';
+export const DEFAULT_PUBLISHER = 'LOCAPOLA';
 
 const PRIVATE_TITLES: Record<string, string> = {
   login: 'Masuk — LOCAPOLA',
@@ -356,6 +360,9 @@ export function applySeo(descriptor: SeoDescriptor, origin: string | null): void
   document.documentElement.lang = 'id';
   document.title = descriptor.title;
   upsertMeta('name', 'description', descriptor.description);
+  upsertMeta('name', 'keywords', DEFAULT_KEYWORDS);
+  upsertMeta('name', 'author', DEFAULT_AUTHOR);
+  upsertMeta('name', 'publisher', DEFAULT_PUBLISHER);
   upsertMeta('name', 'robots', descriptor.robots);
   upsertCanonical(canonicalUrl);
 
