@@ -4,7 +4,7 @@ import { useAsyncData } from '../lib/useAsyncData';
 import { formatDateTime, formatIDR } from '../lib/format';
 import { ORDER_STATUS_LABELS } from '../lib/orderRules';
 import type { AdminUser, OrderRecord, ReturnCase } from '../types/admin';
-import { Badge, Button, Card, DataTable, Field, InlineAlert, LoadingState, Modal, PageHeader, Td, Th, inputClass } from '../components/ui';
+import { Badge, Button, Card, DataTable, Field, InlineAlert, LoadingState, RightDrawer, PageHeader, Td, Th, inputClass } from '../components/ui';
 
 const INSPECTION_LABELS: Record<ReturnCase['inspectionStatus'], string> = {
   Pending: 'Menunggu Pemeriksaan',
@@ -153,7 +153,7 @@ export function ReturnsPage({ actor }: { actor: AdminUser }) {
         </div>
       )}
 
-      <Modal open={selectedCase !== null} title={selectedCase ? `Retur ${selectedCase.orderNumber}` : ''} onClose={() => setSelectedCaseId(null)}>
+      <RightDrawer open={selectedCase !== null} title={selectedCase ? `Retur ${selectedCase.orderNumber}` : ''} onClose={() => setSelectedCaseId(null)}>
         {selectedCase && (
           <div className="space-y-4 text-sm">
             <div className="rounded-xl bg-surface/60 p-3 text-xs">
@@ -223,7 +223,7 @@ export function ReturnsPage({ actor }: { actor: AdminUser }) {
             </div>
           </div>
         )}
-      </Modal>
+      </RightDrawer>
     </div>
   );
 }

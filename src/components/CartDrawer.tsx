@@ -4,6 +4,7 @@ import { calculateCartTotals, formatRp, type CartItem } from '../data/catalog';
 import { useExitPresence } from '../hooks/useExitPresence';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 import { ProductImage } from './ProductImage';
+import { HoldToConfirm } from './HoldToConfirm';
 
 interface CartDrawerProps {
   open: boolean;
@@ -189,14 +190,11 @@ export function CartDrawer({
             <span className="tabular-price">{formatRp(total)}</span>
           </div>
           <p className="text-xs leading-[1.45] text-muted">{promoHint}</p>
-          <button
-            type="button"
-            onClick={onCheckout}
+          <HoldToConfirm
+            label={`Beli Sekarang${selectedItems.length > 0 ? ` (${totalQty})` : ''}`}
             disabled={selectedItems.length === 0}
-            className="button-primary w-full disabled:opacity-50"
-          >
-            Beli Sekarang{selectedItems.length > 0 ? ` (${totalQty})` : ''}
-          </button>
+            onConfirm={onCheckout}
+          />
         </div>
       </div>
     </div>

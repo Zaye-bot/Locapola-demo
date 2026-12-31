@@ -28,6 +28,7 @@ import {
   LoadingState,
   Modal,
   PageHeader,
+  RightDrawer,
   HoldToConfirm,
   inputClass,
 } from '../components/ui';
@@ -269,7 +270,7 @@ function ProductCreateModal({
   };
 
   return (
-          <Modal open title="Tambah produk baru" onClose={onClose} size="full">
+          <RightDrawer open title="Tambah produk baru" onClose={onClose} full>
       <div className="max-h-[70vh] space-y-4 overflow-y-auto pr-1">
         <InlineAlert {...feedback} />
         <p className="rounded-xl border border-line bg-surface/40 px-3 py-3 text-xs leading-relaxed text-muted">
@@ -384,7 +385,7 @@ function ProductCreateModal({
           {saving ? 'Menyimpan draft…' : 'Simpan sebagai draft'}
         </Button>
       </div>
-    </Modal>
+          </RightDrawer>
   );
 }
 
@@ -519,7 +520,7 @@ function ProductEditModal({
   };
 
   return (
-    <Modal open title={`Ubah ${product.name}`} onClose={onClose}>
+    <RightDrawer open title={`Ubah ${product.name}`} onClose={onClose} full>
       <div className="max-h-[70vh] space-y-4 overflow-y-auto pr-1">
         <InlineAlert {...feedback} />
 
@@ -704,6 +705,6 @@ function ProductEditModal({
           </Button>
         )}
       </div>
-    </Modal>
+    </RightDrawer>
   );
 }

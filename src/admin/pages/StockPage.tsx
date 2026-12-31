@@ -8,6 +8,7 @@ import {
   Badge,
   Button,
   Card,
+  HoldToConfirm,
   DataTable,
   Field,
   InlineAlert,
@@ -237,7 +238,7 @@ export function StockPage({ actor, autoEditVariant }: { actor: AdminUser; autoEd
             </p>
             <div className="flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setSelectedVariantId(null)}>Batal</Button>
-              <Button onClick={submit} disabled={saving}>{saving ? 'Menyimpan…' : 'Simpan Perubahan'}</Button>
+              <HoldToConfirm label={saving ? 'Menyimpan…' : 'Simpan Perubahan'} disabled={saving} onConfirm={submit} />
             </div>
           </div>
         )}

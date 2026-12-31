@@ -4,7 +4,7 @@ import { useAsyncData } from '../lib/useAsyncData';
 import { formatDateTime, formatIDR } from '../lib/format';
 import { ALLOWED_ORDER_TRANSITIONS, ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS } from '../lib/orderRules';
 import type { AdminUser, OrderRecord, OrderStatus } from '../types/admin';
-import { Badge, Button, DataTable, InlineAlert, LoadingState, Modal, PageHeader, Td, Th } from '../components/ui';
+import { Badge, Button, DataTable, InlineAlert, LoadingState, RightDrawer, PageHeader, Td, Th } from '../components/ui';
 
 export function OrdersPage({ actor }: { actor: AdminUser }) {
   const service = getAdminDataService();
@@ -68,7 +68,7 @@ export function OrdersPage({ actor }: { actor: AdminUser }) {
         </DataTable>
       )}
 
-      <Modal open={selected !== null} title={selected ? `Pesanan ${selected.orderNumber}` : ''} onClose={() => setSelectedId(null)}>
+      <RightDrawer open={selected !== null} title={selected ? `Pesanan ${selected.orderNumber}` : ''} onClose={() => setSelectedId(null)}>
         {selected && (
           <div className="space-y-4 text-sm">
             <div className="grid grid-cols-2 gap-3 rounded-xl bg-surface/60 p-3 text-xs">
@@ -117,7 +117,7 @@ export function OrdersPage({ actor }: { actor: AdminUser }) {
             </div>
           </div>
         )}
-      </Modal>
+      </RightDrawer>
     </div>
   );
 }

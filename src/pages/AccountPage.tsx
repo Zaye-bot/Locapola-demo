@@ -3,6 +3,7 @@ import { ArrowLeft, FileText, KeyRound, LogOut, Package, Save, User } from 'luci
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { getCurrentUser, onAuthUserChange, signOut, type AuthUser } from '../lib/auth';
 import { AccountAvatar } from '../components/AccountAvatar';
+import { HoldToConfirm } from '../components/HoldToConfirm';
 import PublicLoginPage from './PublicLoginPage';
 
 interface ProfileRow {
@@ -157,13 +158,10 @@ export default function AccountPage() {
       <div className="w-full px-4 py-8 sm:px-8">
         <div className="mb-6 flex items-center justify-between">
           <h1 className="font-editorial text-2xl font-semibold text-ink">Akun Saya</h1>
-          <button
-            type="button"
-            onClick={async () => { await signOut(); window.location.href = '/'; }}
-            className="inline-flex items-center gap-2 rounded-full border border-line bg-card px-4 py-2 text-sm text-ink hover:bg-surface"
-          >
-            <LogOut className="h-4 w-4" /> Keluar
-          </button>
+          <HoldToConfirm
+            label="Keluar"
+            onConfirm={async () => { await signOut(); window.location.href = '/'; }}
+          />
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_1fr]">

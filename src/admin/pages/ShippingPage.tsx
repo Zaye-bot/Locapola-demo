@@ -5,7 +5,7 @@ import { useAsyncData } from '../lib/useAsyncData';
 import { formatDateTime } from '../lib/format';
 import { ORDER_STATUS_LABELS } from '../lib/orderRules';
 import type { AdminUser, OrderRecord } from '../types/admin';
-import { Badge, Button, Card, DataTable, Field, InlineAlert, LoadingState, Modal, PageHeader, Td, Th, inputClass } from '../components/ui';
+import { Badge, Button, Card, DataTable, Field, InlineAlert, LoadingState, RightDrawer, PageHeader, Td, Th, inputClass } from '../components/ui';
 
 const SHIPPING_STATUS_LABELS: Record<OrderRecord['shippingStatus'], string> = {
   'Not Shipped': 'Belum Dikirim',
@@ -119,7 +119,7 @@ export function ShippingPage({ actor }: { actor: AdminUser }) {
         </div>
       )}
 
-      <Modal open={selected !== null} title={selected ? `Pengiriman ${selected.orderNumber}` : ''} onClose={() => setSelectedId(null)}>
+      <RightDrawer open={selected !== null} title={selected ? `Pengiriman ${selected.orderNumber}` : ''} onClose={() => setSelectedId(null)}>
         {selected && (
           <div className="space-y-4">
             <div className="rounded-xl bg-surface/60 p-3 text-xs text-muted">
@@ -136,7 +136,7 @@ export function ShippingPage({ actor }: { actor: AdminUser }) {
             </div>
           </div>
         )}
-      </Modal>
+      </RightDrawer>
     </div>
   );
 }
