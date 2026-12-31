@@ -83,6 +83,7 @@ export function Header({
   return (
     <header
       id="siteHeader"
+      style={tone === 'top' ? { background: 'transparent', borderBottomColor: 'transparent' } : undefined}
       className={`sticky top-0 z-40 border-b transition-colors duration-300 ${
         dark
           ? tone === 'top'
