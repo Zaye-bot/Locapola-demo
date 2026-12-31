@@ -193,7 +193,7 @@ export function FitAssistant({ product, selectedVariant, onClose, onSelectSize }
               <div className="border-y border-line py-5">
                 <h3 className="font-editorial text-2xl font-semibold text-ink">Belum dapat menentukan ukuran</h3>
                 <p className="mt-2 text-sm leading-6 text-muted">
-                  {recommendation?.reasons.join(' ') || 'Data ukuran produk belum tersedia.'} Silakan lihat Size Guide atau hubungi customer service Locapola.
+                  {recommendation?.reasons.join(' ') || 'Data ukuran produk belum tersedia.'} Silakan lihat detail produk atau hubungi customer service Locapola.
                 </p>
               </div>
             )}

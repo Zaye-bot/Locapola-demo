@@ -72,11 +72,6 @@ const INFORMATION_CARDS: Array<{
     title: 'PENUKARAN & BANTUAN',
     fallback: 'Informasi kebijakan penukaran dan bantuan pelanggan tersedia melalui kanal resmi LOCAPOLA.',
   },
-  {
-    key: 'size',
-    title: 'UKURAN KATALOG',
-    fallback: 'Setiap produk dilengkapi spesifikasi lingkar dada, pinggang, atau panjang dalam satuan sentimeter.',
-  },
 ];
 
 export function CustomerInfoSection({ infoContent }: { infoContent?: InfoContent }) {

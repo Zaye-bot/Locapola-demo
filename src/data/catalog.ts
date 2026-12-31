@@ -2,7 +2,7 @@ import type { ProductAvailability } from '../lib/inventory';
 
 export type CategoryFilter = 'All' | 'Tops' | 'Outerwear' | 'Bottoms';
 export type SortMode = 'featured' | 'price-asc' | 'price-desc' | 'newest';
-export type InfoModalKey = 'size' | 'shipping' | 'returns' | 'faq' | 'privacy' | 'terms' | 'support';
+export type InfoModalKey = 'shipping' | 'returns' | 'faq' | 'privacy' | 'terms' | 'support';
 
 export interface CategoryItem {
   id: Exclude<CategoryFilter, 'All'>;
@@ -703,24 +703,6 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
 ];
 
 export const INFO_CONTENT: Record<InfoModalKey, { title: string; paragraphs: string[] }> = {
-  size: {
-    title: 'Panduan Ukuran (Katalog 2027)',
-    paragraphs: [
-      'Aster Blouse: S-M (LD 102 cm · P 58 cm) · L-XL (LD 110 cm · P 60 cm)',
-      'Viola Top: S/M (LD 100 cm · P 60 cm) · L/XL (LD 110 cm · P 60 cm)',
-      'Petal Blouse: One Size (LD 100 cm · P 60 cm)',
-      'Polka Jacket: One Size (LD 100 cm · P 50 cm)',
-      'Ivy Pleats Pants: S/M (Pinggang 66–72 cm · P 100 cm) · L/XL (Pinggang 70–85 cm · P 100 cm)',
-      'Mariposa Oneset: Top (Bust fit to 115 cm · P 55–85 cm) · Pants (Pinggang 60–85 cm · P 95 cm)',
-      'Leody Oneset: Top (Bust 100/110 cm · P 55–85 cm) · Skirt (Pinggang 60–85 cm · P 95 cm)',
-      'Kenanga Tunik: Bust 100/110 cm · P 55–85 cm',
-      'Poppy Smock Top: One Size (Bust stretch up to 120 cm · P 58 cm)',
-      'Camelia Blouse: One Size (Bust 120 cm · P 60 cm)',
-      'Balloon Pants: All Size (Pinggang 66–100 cm · P 100 cm)',
-      'Dahlia Oneset: Top S/M (Bust 100 · P 60) / L/XL (Bust 110 · P 63) · Pants S/M (Pinggang 66–72 · P 100) / L/XL (Pinggang 70–85 · P 100)',
-      'Toleransi pengukuran manual 1–2 cm. Detail lengkap tersedia pada jendela detail masing-masing produk.',
-    ],
-  },
   shipping: {
     title: 'Informasi Pengiriman',
     paragraphs: [

@@ -63,7 +63,6 @@ export interface SiteProductUpdate {
 }
 
 export const CONTENT_SECTION_LABELS: Record<string, string> = {
-  'info.size': 'Panduan Ukuran',
   'info.shipping': 'Info Pengiriman',
   'info.returns': 'Penukaran & Pengembalian',
   'info.faq': 'Pertanyaan Umum (FAQ)',

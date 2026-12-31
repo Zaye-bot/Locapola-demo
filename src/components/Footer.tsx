@@ -190,7 +190,6 @@ export function Footer({
             <ul className="flex flex-col gap-3 text-sm">
               {[
                 { label: 'Tentang Locapola', href: sectionHref('about'), action: () => onNavigate('about') },
-                { label: 'Panduan Ukuran', href: '/#info', action: () => onOpenInfo('size') },
                 { label: 'Informasi Pengiriman', href: '/#info', action: () => onOpenInfo('shipping') },
                 { label: 'Kebijakan Pengembalian', href: '/#info', action: () => onOpenInfo('returns') },
                 { label: 'Tanya Jawab (FAQ)', href: '/#faq', action: () => onNavigate('faq') },
