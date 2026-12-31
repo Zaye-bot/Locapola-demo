@@ -134,7 +134,7 @@ export function AdminShell({
             <p className="hidden px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted md:block">
               Menu utama
             </p>
-            <div className="flex flex-wrap gap-1 md:flex-col">{mainItems.map(renderItem)}</div>
+            <div className="flex flex-col gap-1">{mainItems.map(renderItem)}</div>
 
             {advancedItems.length > 0 && (
               <div className="mt-2 border-t border-line pt-2">
@@ -151,7 +151,7 @@ export function AdminShell({
                 </button>
                 <div
                   id="admin-advanced-nav"
-                  className={`mt-1 flex flex-wrap gap-1 md:flex-col ${advancedOpen ? '' : 'hidden'}`}
+                  className={`mt-1 flex flex-col gap-1 ${advancedOpen ? '' : 'hidden'}`}
                 >
                   {advancedItems.map(renderItem)}
                 </div>
@@ -179,7 +179,6 @@ export function AdminShell({
               <span className="rounded-full border border-line bg-surface px-2.5 py-1 font-medium text-ink">
                 {user.role}
               </span>
-              <HoldToConfirm label="Keluar" onConfirm={onSignOut} />
             </div>
           </header>
 
