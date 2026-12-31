@@ -1,5 +1,12 @@
-import { Heart } from 'lucide-react';
-import { useEffect, useMemo, useState, type RefObject } from 'react';
+import { Check, ChevronDown, Heart } from 'lucide-react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type RefObject,
+} from 'react';
 import {
   formatRp,
   type CategoryFilter,
@@ -22,6 +29,201 @@ interface ProductCatalogProps {
 }
 
 const WISHLIST_KEY = 'locapola_wishlist_v1';
+
+interface FilterDropdownOption<T extends string> {
+  value: T;
+  label: string;
+}
+
+const SORT_OPTIONS: FilterDropdownOption<SortMode>[] = [
+  { value: 'featured', label: 'Urutkan: Unggulan' },
+  { value: 'price-asc', label: 'Harga: Terendah' },
+  { value: 'price-desc', label: 'Harga: Tertinggi' },
+  { value: 'newest', label: 'Terbaru' },
+];
+
+function FilterDropdown<T extends string>({
+  id,
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: T;
+  options: FilterDropdownOption<T>[];
+  onChange: (value: T) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [placement, setPlacement] = useState<'bottom' | 'top'>('bottom');
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const selectedIndex = Math.max(
+    0,
+    options.findIndex((option) => option.value === value)
+  );
+  const selectedOption = options[selectedIndex] ?? options[0];
+
+  const openMenu = (index = selectedIndex) => {
+    const rect = triggerRef.current?.getBoundingClientRect();
+    if (rect) {
+      const menuHeight = Math.min(options.length * 44 + 12, 288);
+      const spaceBelow = window.innerHeight - rect.bottom;
+      setPlacement(
+        spaceBelow < menuHeight && rect.top > spaceBelow ? 'top' : 'bottom'
+      );
+    }
+    setActiveIndex(index);
+    setOpen(true);
+  };
+
+  const closeMenu = (returnFocus = false) => {
+    setOpen(false);
+    if (returnFocus) triggerRef.current?.focus();
+  };
+
+  const selectOption = (index: number) => {
+    const option = options[index];
+    if (option) {
+      onChange(option.value);
+      setActiveIndex(index);
+    }
+    closeMenu(true);
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    return () => document.removeEventListener('mousedown', onPointerDown);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    document
+      .getElementById(`${id}-option-${activeIndex}`)
+      ?.scrollIntoView({ block: 'nearest' });
+  }, [open, activeIndex, id]);
+
+  const onTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    const { key } = event;
+    if (!open) {
+      if (
+        key === 'ArrowDown' ||
+        key === 'ArrowUp' ||
+        key === 'Enter' ||
+        key === ' '
+      ) {
+        event.preventDefault();
+        openMenu(key === 'ArrowUp' ? options.length - 1 : selectedIndex);
+      }
+      return;
+    }
+    if (key === 'ArrowDown') {
+      event.preventDefault();
+      setActiveIndex((index) => Math.min(options.length - 1, index + 1));
+    } else if (key === 'ArrowUp') {
+      event.preventDefault();
+      setActiveIndex((index) => Math.max(0, index - 1));
+    } else if (key === 'Home') {
+      event.preventDefault();
+      setActiveIndex(0);
+    } else if (key === 'End') {
+      event.preventDefault();
+      setActiveIndex(options.length - 1);
+    } else if (key === 'Enter' || key === ' ') {
+      event.preventDefault();
+      selectOption(activeIndex);
+    } else if (key === 'Escape') {
+      event.preventDefault();
+      closeMenu(true);
+    } else if (key === 'Tab') {
+      closeMenu();
+    }
+  };
+
+  return (
+    <div ref={rootRef} className="relative w-full min-w-0 sm:w-auto">
+      <button
+        ref={triggerRef}
+        id={id}
+        type="button"
+        aria-label={label}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={open ? `${id}-listbox` : undefined}
+        aria-activedescendant={open ? `${id}-option-${activeIndex}` : undefined}
+        onClick={() => (open ? closeMenu() : openMenu())}
+        onKeyDown={onTriggerKeyDown}
+        className={`flex h-11 w-full min-w-0 cursor-pointer items-center justify-between gap-2 border bg-[#F7F4EF] px-3 text-left text-xs text-[#49372F] transition-colors duration-150 hover:bg-[#EFE5DA] sm:w-auto sm:min-w-[12.5rem] sm:text-sm ${
+          open ? 'border-[#49372F]' : 'border-[#D8C9BC]'
+        }`}
+      >
+        <span className="truncate">
+          {selectedOption ? selectedOption.label : ''}
+        </span>
+        <ChevronDown
+          aria-hidden="true"
+          strokeWidth={1.5}
+          className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
+            open ? 'rotate-180' : ''
+          }`}
+        />
+      </button>
+      {open && (
+        <ul
+          id={`${id}-listbox`}
+          role="listbox"
+          aria-label={label}
+          data-placement={placement}
+          className={`filter-dropdown-menu absolute left-0 z-50 max-h-72 w-max min-w-full max-w-[calc(100vw-2.5rem)] overflow-y-auto border border-[#D8C9BC] bg-[#F7F4EF] py-1 shadow-[0_12px_28px_rgba(73,55,47,0.12)] ${
+            placement === 'top'
+              ? 'bottom-[calc(100%+0.375rem)]'
+              : 'top-[calc(100%+0.375rem)]'
+          }`}
+        >
+          {options.map((option, index) => {
+            const isSelected = option.value === value;
+            const isActive = index === activeIndex;
+            return (
+              <li
+                key={option.value}
+                id={`${id}-option-${index}`}
+                role="option"
+                aria-selected={isSelected}
+                onMouseEnter={() => setActiveIndex(index)}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => selectOption(index)}
+                className={`flex cursor-pointer items-center justify-between gap-3 px-3 py-2.5 text-xs text-[#49372F] transition-colors duration-100 sm:text-sm ${
+                  isActive
+                    ? 'bg-[#EFE5DA]'
+                    : isSelected
+                      ? 'bg-[#F1E9DF]'
+                      : ''
+                } ${isSelected ? 'font-medium' : ''}`}
+              >
+                <span className="truncate">{option.label}</span>
+                {isSelected && (
+                  <Check
+                    aria-hidden="true"
+                    strokeWidth={1.8}
+                    className="h-3.5 w-3.5 shrink-0"
+                  />
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 function loadWishlist(): Set<string> {
   try {
@@ -262,38 +464,26 @@ export function ProductCatalog({
 
         <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
-            <label htmlFor="shopCategorySelect" className="sr-only">
-              Filter kategori produk
-            </label>
-            <select
+            <FilterDropdown
               id="shopCategorySelect"
+              label="Filter kategori produk"
               value={activeCategory}
-              onChange={(event) => onCategoryChange(event.target.value as CategoryFilter)}
-              className="field-control min-w-0 w-full cursor-pointer text-xs sm:w-auto sm:text-sm"
-              aria-label="Filter kategori produk"
-            >
-              {tabs.map((tab) => (
-                <option key={tab.id} value={tab.id}>
-                  {tab.id === 'All' ? 'Kategori: Semua' : `Kategori: ${tab.label}`}
-                </option>
-              ))}
-            </select>
-
-            <label htmlFor="shopSortSelect" className="sr-only">
-              Urutkan produk
-            </label>
-            <select
+              options={tabs.map((tab) => ({
+                value: tab.id,
+                label:
+                  tab.id === 'All'
+                    ? 'Kategori: Semua'
+                    : `Kategori: ${tab.label}`,
+              }))}
+              onChange={onCategoryChange}
+            />
+            <FilterDropdown
               id="shopSortSelect"
+              label="Urutkan produk"
               value={sortMode}
-              onChange={(event) => setSortMode(event.target.value as SortMode)}
-              className="field-control min-w-0 w-full cursor-pointer text-xs sm:w-auto sm:text-sm"
-              aria-label="Urutkan produk"
-            >
-              <option value="featured">Urutkan: Unggulan</option>
-              <option value="price-asc">Harga: Terendah</option>
-              <option value="price-desc">Harga: Tertinggi</option>
-              <option value="newest">Terbaru</option>
-            </select>
+              options={SORT_OPTIONS}
+              onChange={setSortMode}
+            />
           </div>
 
           <div className="w-full lg:w-72">
