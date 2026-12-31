@@ -6,6 +6,8 @@ import {
   FileText,
   Image as ImageIcon,
   LayoutDashboard,
+  Menu,
+  X,
   Lock,
   LogOut,
   Package,
@@ -64,6 +66,7 @@ export function AdminShell({
   const advancedItems = visibleItems.filter((item) => item.section === 'advanced');
   const activeIsAdvanced = advancedItems.some((item) => item.key === activePage);
   const [advancedOpen, setAdvancedOpen] = useState(activeIsAdvanced);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const activeLabel = ADMIN_NAV_ITEMS.find((item) => item.key === activePage)?.label ?? 'Halaman Admin';
 
   useEffect(() => {
@@ -77,7 +80,7 @@ export function AdminShell({
       <button
         key={item.key}
         type="button"
-        onClick={() => onNavigate(ADMIN_PAGE_PATHS[item.key])}
+        onClick={() => { setMobileOpen(false); onNavigate(ADMIN_PAGE_PATHS[item.key]); }}
         aria-current={active ? 'page' : undefined}
         className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium transition-colors md:w-full ${
           item.section === 'advanced' ? 'md:pl-8' : ''
@@ -100,7 +103,10 @@ export function AdminShell({
       </a>
 
       <div className="flex min-h-screen flex-col md:flex-row">
-        <aside className="flex w-full shrink-0 flex-col border-b border-line bg-surface md:sticky md:top-0 md:h-screen md:overflow-y-auto md:w-64 md:border-b-0 md:border-r">
+        {mobileOpen && (
+          <div className="fixed inset-0 z-40 bg-graphite/50 md:hidden" onClick={() => setMobileOpen(false)} aria-hidden="true" />
+        )}
+        <aside className={`fixed inset-y-0 left-0 z-50 w-64 shrink-0 flex-col border-r border-line bg-surface transition-transform md:static md:translate-x-0 md:sticky md:top-0 md:h-screen md:overflow-y-auto md:w-64 md:border-b-0 ${mobileOpen ? 'flex translate-x-0' : '-translate-x-full hidden md:flex'}`}>
           <div className="flex items-center justify-between gap-2 px-5 py-5 md:block">
             <div>
               <div className="flex items-center gap-2">
@@ -151,7 +157,7 @@ export function AdminShell({
             )}
           </nav>
 
-          <div className="hidden border-t border-line px-5 py-4 md:mt-auto md:block">
+          <div className="border-t border-line px-5 py-4 md:mt-auto">
             <p className="text-xs font-semibold text-ink">{user.name}</p>
             <p className="truncate text-[11px] text-muted">{user.email}</p>
             <p className="mt-1 text-[11px] font-medium text-plum">Masuk sebagai {user.role}</p>
@@ -161,6 +167,9 @@ export function AdminShell({
 
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-card/70 px-5 py-3 md:px-8">
+            <button type="button" className="md:hidden inline-flex items-center justify-center rounded-lg border border-line bg-card p-2 text-ink" onClick={() => setMobileOpen((v) => !v)} aria-label="Menu">
+              {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
             <p className="text-xs text-muted">
               Admin Locapola · <span className="font-medium text-ink">{activeLabel}</span>
             </p>
