@@ -46,6 +46,29 @@ export default function AccountPage() {
 
   const [orders, setOrders] = useState<SavedOrder[]>(loadSavedOrders);
   const [selectedOrder, setSelectedOrder] = useState<SavedOrder | null>(null);
+  const [orderStatuses, setOrderStatuses] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (orders.length === 0) return;
+    let cancelled = false;
+    void (async () => {
+      const entries = await Promise.all(
+        orders.map(async (order) => {
+          try {
+            const res = await fetch(`/api/payments/midtrans/status/${encodeURIComponent(order.id)}`);
+            const data = (await res.json().catch(() => null)) as { transaction_status?: string; order_status?: string; error?: string } | null;
+            return [order.id, data?.transaction_status ?? data?.order_status ?? 'tidak diketahui'] as const;
+          } catch {
+            return [order.id, 'gagal memuat'] as const;
+          }
+        }),
+      );
+      if (!cancelled) setOrderStatuses(Object.fromEntries(entries));
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [orders]);
 
   useEffect(() => {
     void getCurrentUser().then((u) => {
@@ -193,10 +216,10 @@ export default function AccountPage() {
             <section className="rounded-2xl border border-line bg-card p-5">
               <div className="mb-4 flex items-center gap-2">
                 <Package className="h-5 w-5 text-ink" />
-                <h2 className="font-semibold text-ink">Lacak Pesanan & Riwayat Pembelian</h2>
+                <h2 className="font-semibold text-ink">Lacak Pesanan</h2>
               </div>
               {orders.length === 0 ? (
-                <p className="text-sm text-muted">Belum ada pembelian.</p>
+                <p className="text-sm text-muted">Belum ada pesanan.</p>
               ) : (
                 <div className="space-y-3">
                   {orders.map((order) => (
@@ -204,28 +227,48 @@ export default function AccountPage() {
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <p className="font-medium text-ink">{order.id}</p>
-                          <p className="text-xs text-muted">{new Date(order.createdAt).toLocaleString('id-ID')} · {order.items.length} item</p>
+                          <p className="text-xs text-muted">{new Date(order.createdAt).toLocaleString('id-ID')}</p>
                         </div>
                         <div className="text-right">
-                          <p className="font-semibold text-ink">Rp {order.total.toLocaleString('id-ID')}</p>
-                          <button
-                            type="button"
-                            onClick={() => setSelectedOrder(order)}
-                            className="mt-1 inline-flex items-center gap-1 text-xs text-muted underline hover:text-ink"
-                          >
-                            <FileText className="h-3.5 w-3.5" /> Lihat Invoice
-                          </button>
+                          <p className="text-xs text-muted">Status</p>
+                          <p className="font-semibold text-ink">{orderStatuses[order.id] ?? 'memuat...'}</p>
                         </div>
                       </div>
-                      <ul className="mt-2 space-y-1 text-xs text-muted">
-                        {order.items.map((item, i) => (
-                          <li key={i}>
-                            {item.qty}x {item.name}{item.variant ? ` (${item.variant})` : ''}{item.size ? ` - ${item.size}` : ''}
-                          </li>
-                        ))}
-                      </ul>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedOrder(order)}
+                        className="mt-2 inline-flex items-center gap-1 text-xs text-muted underline hover:text-ink"
+                      >
+                        <FileText className="h-3.5 w-3.5" /> Lihat Invoice
+                      </button>
                     </div>
                   ))}
+                </div>
+              )}
+            </section>
+
+            <section className="rounded-2xl border border-line bg-card p-5">
+              <div className="mb-4 flex items-center gap-2">
+                <FileText className="h-5 w-5 text-ink" />
+                <h2 className="font-semibold text-ink">Riwayat Pembelian</h2>
+              </div>
+              {orders.length === 0 ? (
+                <p className="text-sm text-muted">Belum ada pembelian.</p>
+              ) : (
+                <div className="space-y-2 text-sm">
+                  {orders.flatMap((order) =>
+                    order.items.map((item, i) => (
+                      <div key={`${order.id}-${i}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface px-4 py-2">
+                        <div>
+                          <p className="font-medium text-ink">{item.qty}x {item.name}</p>
+                          <p className="text-xs text-muted">
+                            {item.variant ? `${item.variant} · ` : ''}{item.size ? `${item.size} · ` : ''}{new Date(order.createdAt).toLocaleDateString('id-ID')}
+                          </p>
+                        </div>
+                        <p className="tabular-price font-semibold text-ink">Rp {(item.price * item.qty).toLocaleString('id-ID')}</p>
+                      </div>
+                    )),
+                  )}
                 </div>
               )}
             </section>
