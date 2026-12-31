@@ -10,6 +10,8 @@ import { HeaderUtilityIcon } from './HeaderUtilityIcon';
 interface HeaderProps {
   bagCount: number;
   activeSection: string;
+  /** Overlay the home hero until the visitor scrolls. */
+  overlay?: boolean;
   authUser?: AuthUser | null;
   onSignOut?: () => void;
   onNavigate: (id: string) => void;
@@ -20,13 +22,14 @@ interface HeaderProps {
 export function Header({
   bagCount,
   activeSection,
+  overlay = false,
   authUser = null,
   onSignOut,
   onNavigate,
   onSearchClick,
   onOpenBag,
 }: HeaderProps) {
-  const [tone, setTone] = useState<'top' | 'up' | 'down'>('top');
+  const [scrolled, setScrolled] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [adminRole, setAdminRole] = useState<string | null>(null);
   const accountMenuRef = useRef<HTMLDivElement | null>(null);
@@ -52,6 +55,7 @@ export function Header({
     };
   }, [authUser]);
   const accountLabel = authUser?.name || authUser?.email || 'akun';
+  const transparent = overlay && !scrolled;
 
   useEffect(() => {
     if (!accountMenuOpen) return;
@@ -65,36 +69,24 @@ export function Header({
   }, [accountMenuOpen]);
 
   useEffect(() => {
-    let lastY = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      if (y <= 24) setTone('top');
-      else if (y > lastY + 2) setTone('down');
-      else if (y < lastY - 2) setTone('up');
-      lastY = y;
-    };
+    const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  const dark = tone === 'down';
+  }, [overlay]);
 
   return (
     <header
       id="siteHeader"
-      style={tone === 'top' ? { background: 'transparent', borderBottomColor: 'transparent' } : undefined}
-      className={`sticky top-0 z-40 border-b transition-colors duration-300 ${
-        dark
-          ? 'site-header--dark'
-          : tone === 'up'
-            ? 'glass border-line/85'
-            : tone === 'top'
-              ? 'border-transparent bg-transparent'
-              : 'border-transparent bg-background/95'
+      className={`site-header sticky top-0 z-40 transition-colors duration-300 ${
+        overlay ? 'site-header--overlay' : ''
+      } ${
+        transparent
+          ? 'site-header--transparent border-b border-transparent bg-transparent bg-gradient-to-b from-black/35 via-black/10 to-transparent text-chalk'
+          : 'border-b border-line/85 bg-background text-ink shadow-sm'
       }`}
     >
-      <div className="shell-container flex items-center justify-between gap-2 px-3 py-3.5 sm:gap-4 sm:px-8 sm:py-4">
+      <div className="shell-container flex h-full items-center justify-between gap-2 px-3 py-3.5 sm:gap-4 sm:px-8 sm:py-4">
         <a
           href="/"
           onClick={(event) => {
@@ -102,7 +94,7 @@ export function Header({
             onNavigate('home');
           }}
           className={`flex shrink-0 items-center gap-1.5 transition-transform duration-200 hover:scale-[1.02] sm:gap-2.5 ${
-            dark ? 'text-chalk' : 'text-ink'
+            transparent ? 'text-chalk' : 'text-ink'
           }`}
         >
           <img
@@ -124,7 +116,7 @@ export function Header({
         </a>
 
         <nav className="hidden lg:flex" aria-label="Navigasi utama">
-          <ul className="flex items-center gap-6 text-sm font-medium xl:gap-8">
+          <ul className="flex items-center gap-8 text-sm font-medium">
             {NAV_ITEMS.map((item) => {
               const isActive = activeSection === item.id;
               return (
@@ -137,13 +129,9 @@ export function Header({
                     }}
                     aria-current={isActive ? 'page' : undefined}
                     className={`whitespace-nowrap shrink-0 transition-all duration-200 hover:-translate-y-0.5 hover:opacity-100 ${
-                      dark
-                        ? isActive
-                          ? 'font-semibold text-chalk opacity-100'
-                          : 'text-chalk/75 hover:text-chalk'
-                        : isActive
-                          ? 'font-semibold text-ink opacity-100'
-                          : 'text-foreground opacity-80'
+                      isActive
+                        ? `font-semibold opacity-100 ${transparent ? 'text-chalk' : 'text-ink'}`
+                        : `${transparent ? 'text-chalk' : 'text-foreground'} opacity-80`
                     }`}
                   >
                     {item.label}
@@ -173,8 +161,8 @@ export function Header({
                 aria-controls="account-menu"
                 aria-haspopup="menu"
                 className={`grid h-8 w-6 place-items-center rounded-full transition-colors ${
-                  dark
-                    ? 'text-chalk/80 hover:bg-chalk/15 hover:text-chalk'
+                  transparent
+                    ? 'text-chalk/80 hover:bg-white/10 hover:text-chalk'
                     : 'text-muted hover:bg-surface hover:text-ink'
                 }`}
               >
@@ -209,7 +197,7 @@ export function Header({
                     type="button"
                     onClick={() => {
                       setAccountMenuOpen(false);
-                      void onSignOut?.();
+                      onSignOut?.();
                     }}
                     className="w-full px-3 py-2 text-left text-sm text-ink hover:bg-surface"
                   >
@@ -235,6 +223,7 @@ export function Header({
             className="header-utility"
           >
             <HeaderUtilityIcon name="search" />
+            <span className="header-utility-label hidden whitespace-nowrap sm:inline">Cari</span>
           </button>
 
           <button
@@ -244,6 +233,7 @@ export function Header({
             className="header-utility"
           >
             <HeaderUtilityIcon name="bag" />
+            <span className="header-utility-label hidden whitespace-nowrap lg:inline">Tas</span>
             <span className="header-utility-count tabular-price">
               {bagCount}
             </span>
