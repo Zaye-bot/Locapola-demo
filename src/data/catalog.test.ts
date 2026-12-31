@@ -93,16 +93,18 @@ test('detail images use explicit mappings and a labeled generic front fallback',
   const ivy = PRODUCTS.find((product) => product.id === 'ivy-pleats-pants');
   assert.ok(ivy);
 
+  const ivyPath = (color: string) =>
+    `/images/variants/Ivy%20Pleats%20Pants/Ivy%20Pleats%20Pants-${color}.webp`;
   assert.deepEqual(ivy.variantImages, {
-    Ivory: '/images/ivyivory.png',
-    Beige: '/images/ivybeige.png',
-    Mahogany: '/images/variants/ivy-mahogany.jpg',
-    Black: '/images/ivyblack.png',
+    Ivory: ivyPath('Ivory'),
+    Beige: ivyPath('Beige'),
+    Mahogany: ivyPath('Brown'),
+    Black: ivyPath('Black'),
   });
-  assert.equal(getProductDetailImage(ivy, 'Ivory'), '/images/ivyivory.png');
-  assert.equal(getProductDetailImage(ivy, 'Beige'), '/images/ivybeige.png');
-  assert.equal(getProductDetailImage(ivy, 'Mahogany'), '/images/variants/ivy-mahogany.jpg');
-  assert.equal(getProductDetailImage(ivy, 'Black'), '/images/ivyblack.png');
+  assert.equal(getProductDetailImage(ivy, 'Ivory'), ivyPath('Ivory'));
+  assert.equal(getProductDetailImage(ivy, 'Beige'), ivyPath('Beige'));
+  assert.equal(getProductDetailImage(ivy, 'Mahogany'), ivyPath('Brown'));
+  assert.equal(getProductDetailImage(ivy, 'Black'), ivyPath('Black'));
   assert.equal(getProductDetailImage(ivy, 'Unknown'), ivy.img);
   assert.equal(isGenericDetailImageFallback(ivy, 'Unknown'), true);
   assert.equal(getProductDetailImage(ivy, 'Black', 'back'), '');

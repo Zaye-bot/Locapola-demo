@@ -135,6 +135,11 @@ const IMAGE_PATH_REWRITES: Record<string, string> = {
     '/images/variants/Dahlia%20Oneset/Dahlia%20Oneset-Oneset%20Dark%20Brown.webp',
   '/images/variants/dahlia-brown.jpg':
     '/images/variants/Dahlia%20Oneset/Dahlia%20Oneset-Oneset%20Brown.webp',
+  '/images/ivyivory.png': '/images/variants/Ivy%20Pleats%20Pants/Ivy%20Pleats%20Pants-Ivory.webp',
+  '/images/ivybeige.png': '/images/variants/Ivy%20Pleats%20Pants/Ivy%20Pleats%20Pants-Beige.webp',
+  '/images/variants/ivy-mahogany.jpg':
+    '/images/variants/Ivy%20Pleats%20Pants/Ivy%20Pleats%20Pants-Brown.webp',
+  '/images/ivyblack.png': '/images/variants/Ivy%20Pleats%20Pants/Ivy%20Pleats%20Pants-Black.webp',
 };
 
 export function mapProduct(
