@@ -1,7 +1,9 @@
 import { PRODUCTS } from '../data/catalog';
+import { isForcedDemoMode } from '../admin/lib/demoMode';
 
 const STOCK_KEY = 'locapola_stock_v1';
-const STOCK_SEEDED_KEY = 'locapola_stock_seeded_v3';
+const demoMode = isForcedDemoMode();
+const STOCK_SEEDED_KEY = demoMode ? 'locapola_stock_seeded_demo_v1' : 'locapola_stock_seeded_v3';
 
 const STOCK_VALUES = [0];
 
@@ -13,7 +15,7 @@ export function seedDemoStock(): void {
       const colors = product.variants.length > 0 ? product.variants.slice(0, 2) : ['Default'];
       colors.forEach((color, cIdx) => {
         product.sizes.forEach((size, sIdx) => {
-          const stock = 0;
+          const stock = demoMode ? 999 : 0;
           map[`${product.id}|${color}|${size}`] = stock;
         });
       });
