@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowLeft, CreditCard, KeyRound, LogOut, Package, Save, User, Wallet } from 'lucide-react';
+import { ArrowLeft, FileText, KeyRound, LogOut, Package, Save, User } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { getCurrentUser, onAuthUserChange, signOut, type AuthUser } from '../lib/auth';
 import { AccountAvatar } from '../components/AccountAvatar';
@@ -45,9 +45,7 @@ export default function AccountPage() {
   const [savingPassword, setSavingPassword] = useState(false);
 
   const [orders, setOrders] = useState<SavedOrder[]>(loadSavedOrders);
-  const [trackId, setTrackId] = useState('');
-  const [trackResult, setTrackResult] = useState<string | null>(null);
-  const [tracking, setTracking] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState<SavedOrder | null>(null);
 
   useEffect(() => {
     void getCurrentUser().then((u) => {
@@ -125,24 +123,6 @@ export default function AccountPage() {
     }
   };
 
-  const handleTrack = async (e: FormEvent) => {
-    e.preventDefault();
-    const id = trackId.trim();
-    if (!id) return;
-    setTracking(true);
-    setTrackResult(null);
-    try {
-      const res = await fetch(`/api/payments/midtrans/status/${encodeURIComponent(id)}`);
-      const data = (await res.json().catch(() => null)) as { transaction_status?: string; order_status?: string; error?: string } | null;
-      if (!res.ok) throw new Error(data?.error || 'Gagal melacak pesanan.');
-      setTrackResult(`Status: ${data?.transaction_status ?? data?.order_status ?? 'tidak diketahui'}`);
-    } catch (err) {
-      setTrackResult(err instanceof Error ? err.message : 'Gagal melacak pesanan.');
-    } finally {
-      setTracking(false);
-    }
-  };
-
   const memberSince = profile?.created_at ? new Date(profile.created_at).toLocaleDateString('id-ID') : null;
 
   return (
@@ -170,11 +150,7 @@ export default function AccountPage() {
             </div>
             <div className="mt-4 space-y-2 text-sm">
               <div className="rounded-xl bg-surface px-3 py-2">
-                <p className="text-xs text-muted">Saldo Wallet</p>
-                <p className="font-semibold text-ink">Rp 0</p>
-              </div>
-              <div className="rounded-xl bg-surface px-3 py-2">
-                <p className="text-xs text-muted">Pesanan Tersimpan</p>
+                <p className="text-xs text-muted">Total Pembelian</p>
                 <p className="font-semibold text-ink">{orders.length}</p>
               </div>
               {memberSince && (
@@ -216,39 +192,38 @@ export default function AccountPage() {
 
             <section className="rounded-2xl border border-line bg-card p-5">
               <div className="mb-4 flex items-center gap-2">
-                <Wallet className="h-5 w-5 text-ink" />
-                <h2 className="font-semibold text-ink">Wallet</h2>
-              </div>
-              <p className="text-sm text-muted">Saldo saat ini: <span className="font-semibold text-ink">Rp 0</span></p>
-              <p className="mt-1 text-xs text-muted">Fitur top up dan riwayat transaksi akan segera tersedia.</p>
-              <button type="button" disabled className="button-secondary mt-3 opacity-60">Top Up (Segera)</button>
-            </section>
-
-            <section className="rounded-2xl border border-line bg-card p-5">
-              <div className="mb-4 flex items-center gap-2">
                 <Package className="h-5 w-5 text-ink" />
-                <h2 className="font-semibold text-ink">Lacak Pesanan</h2>
+                <h2 className="font-semibold text-ink">Riwayat Pembelian</h2>
               </div>
-              <form onSubmit={handleTrack} className="flex gap-2">
-                <input
-                  value={trackId}
-                  onChange={(e) => setTrackId(e.target.value)}
-                  placeholder="Masukkan nomor pesanan"
-                  className="field-control flex-1"
-                />
-                <button type="submit" disabled={tracking} className="button-primary px-4">
-                  {tracking ? 'Melacak…' : 'Lacak'}
-                </button>
-              </form>
-              {trackResult && <p className="mt-3 text-sm text-muted">{trackResult}</p>}
-
-              {orders.length > 0 && (
-                <div className="mt-4 space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted">Pesanan Tersimpan</p>
+              {orders.length === 0 ? (
+                <p className="text-sm text-muted">Belum ada pembelian.</p>
+              ) : (
+                <div className="space-y-3">
                   {orders.map((order) => (
-                    <div key={order.id} className="rounded-xl border border-line bg-surface px-3 py-2 text-sm">
-                      <p className="font-medium text-ink">{order.id}</p>
-                      <p className="text-xs text-muted">{new Date(order.createdAt).toLocaleString('id-ID')} · {order.items.length} item</p>
+                    <div key={order.id} className="rounded-xl border border-line bg-surface px-4 py-3 text-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p className="font-medium text-ink">{order.id}</p>
+                          <p className="text-xs text-muted">{new Date(order.createdAt).toLocaleString('id-ID')} · {order.items.length} item</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-semibold text-ink">Rp {order.total.toLocaleString('id-ID')}</p>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedOrder(order)}
+                            className="mt-1 inline-flex items-center gap-1 text-xs text-muted underline hover:text-ink"
+                          >
+                            <FileText className="h-3.5 w-3.5" /> Lihat Invoice
+                          </button>
+                        </div>
+                      </div>
+                      <ul className="mt-2 space-y-1 text-xs text-muted">
+                        {order.items.map((item, i) => (
+                          <li key={i}>
+                            {item.qty}x {item.name}{item.variant ? ` (${item.variant})` : ''}{item.size ? ` - ${item.size}` : ''}
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                   ))}
                 </div>
@@ -276,6 +251,34 @@ export default function AccountPage() {
             </section>
           </main>
         </div>
+
+        {selectedOrder && (
+          <div className="fixed inset-0 z-50 grid place-items-center bg-graphite/55 px-4" onClick={() => setSelectedOrder(null)}>
+            <div className="w-full max-w-lg rounded-2xl bg-card p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+              <div className="mb-4 flex items-center justify-between">
+                <h3 className="font-editorial text-xl font-semibold text-ink">Invoice</h3>
+                <button type="button" onClick={() => setSelectedOrder(null)} className="text-muted hover:text-ink">✕</button>
+              </div>
+              <div className="space-y-2 text-sm">
+                <p><span className="text-muted">No. Invoice:</span> {selectedOrder.id}</p>
+                <p><span className="text-muted">Tanggal:</span> {new Date(selectedOrder.createdAt).toLocaleString('id-ID')}</p>
+                <div className="mt-3 border-t border-line pt-3">
+                  {selectedOrder.items.map((item, i) => (
+                    <div key={i} className="flex justify-between py-1">
+                      <span>{item.qty}x {item.name}{item.variant ? ` (${item.variant})` : ''}{item.size ? ` - ${item.size}` : ''}</span>
+                      <span className="tabular-price">Rp {(item.price * item.qty).toLocaleString('id-ID')}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex justify-between border-t border-line pt-3 font-semibold text-ink">
+                  <span>Total</span>
+                  <span className="tabular-price">Rp {selectedOrder.total.toLocaleString('id-ID')}</span>
+                </div>
+              </div>
+              <button type="button" onClick={() => window.print()} className="button-primary mt-4 w-full">Cetak Invoice</button>
+            </div>
+          </div>
+        )}
 
         <a href="/" className="mt-8 inline-flex items-center gap-1 text-xs text-muted hover:text-ink">
           <ArrowLeft className="h-3.5 w-3.5" /> Kembali ke beranda
