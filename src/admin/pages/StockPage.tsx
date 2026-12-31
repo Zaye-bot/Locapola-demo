@@ -78,6 +78,7 @@ export function StockPage({ actor, autoEditVariant }: { actor: AdminUser; autoEd
       setDelta('1');
       setNote('');
       reload();
+      window.dispatchEvent(new Event('locapola:stock-changed'));
     } catch (err) {
       setFeedback({ error: err instanceof Error ? err.message : 'Gagal mengubah stok.' });
     } finally {

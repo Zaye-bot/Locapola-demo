@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { getAdminDataService } from '../lib/service';
 import { useAsyncData } from '../lib/useAsyncData';
 import { formatDateTime, formatDelta, formatIDR, STOCK_REASON_LABELS } from '../lib/format';
@@ -6,7 +7,12 @@ import { Badge, Card, DataTable, LoadingState, PageHeader, StatCard, Td, Th } fr
 
 export function OverviewPage() {
   const service = getAdminDataService();
-  const { data, loading, error } = useAsyncData(() => service.getOverview());
+  const { data, loading, error, reload } = useAsyncData(() => service.getOverview());
+  useEffect(() => {
+    const handler = () => reload();
+    window.addEventListener('locapola:stock-changed', handler);
+    return () => window.removeEventListener('locapola:stock-changed', handler);
+  }, [reload]);
 
   return (
     <div>
