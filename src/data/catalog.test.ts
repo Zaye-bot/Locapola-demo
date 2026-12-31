@@ -22,7 +22,7 @@ const item: CartItem = {
   id: 'viola-top',
   name: 'Viola Top',
   price: 179000,
-  img: '/images/variants/viola-plaid-brown.png',
+  img: '/images/violatopbluestripe.png',
   size: 'S/M',
   variant: 'Plaid Brown',
   qty: 1,
@@ -136,6 +136,7 @@ test('detail images use explicit mappings and a labeled generic front fallback',
   assert.equal(
     getProductDetailImage(viola, 'Blue Stripe'),
     '/images/variants/Viola%20Top/Viola%20Top-Blue%20Stripe.webp'
+  );
   );
 });
 
