@@ -95,7 +95,7 @@ export function StockPage({ actor, autoEditVariant }: { actor: AdminUser; autoEd
           <Button
             onClick={() => {
               setFeedback({});
-              navigateAdmin(`/admin/stock/edit?variant=${variants[0]?.variant.id ?? ''}`);
+              if (variants[0]?.variant.id) setSelectedVariantId(variants[0].variant.id);
             }}
           >
             Ubah Stok
@@ -143,7 +143,7 @@ export function StockPage({ actor, autoEditVariant }: { actor: AdminUser; autoEd
                       className="px-2.5 py-1.5"
                       onClick={() => {
                         setFeedback({});
-                        navigateAdmin(`/admin/stock/edit?variant=${variant.id}`);
+                        setSelectedVariantId(variant.id);
                       }}
                     >
                       Ubah
