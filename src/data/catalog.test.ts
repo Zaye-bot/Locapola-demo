@@ -132,10 +132,10 @@ test('detail images use explicit mappings and a labeled generic front fallback',
 
   const viola = PRODUCTS.find((product) => product.id === 'viola-top');
   assert.ok(viola);
-  assert.equal(viola.img, '/images/variants/viola-plaid-brown.png');
+  assert.equal(viola.img, '/images/variants/Viola%20Top/Viola%20Top-Blue%20Stripe.webp');
   assert.equal(
-    getProductDetailImage(viola, 'Plaid Brown'),
-    '/images/variants/viola-plaid-brown.png'
+    getProductDetailImage(viola, 'Blue Stripe'),
+    '/images/variants/Viola%20Top/Viola%20Top-Blue%20Stripe.webp'
   );
 });
 

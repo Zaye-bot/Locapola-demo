@@ -204,6 +204,11 @@ export function mapProduct(
   if (basePrice === null) return null;
   const variants = [...(row.product_variants ?? [])]
     .filter((variant) => variant.is_active)
+    .filter((variant) => {
+      if (row.slug !== 'viola-top') return true;
+      const color = variant.color_name.trim().toLowerCase();
+      return color !== 'plaid brown' && color !== 'denim';
+    })
     .sort((a, b) => a.sort_order - b.sort_order)
     .flatMap((variant) => {
       const hasOverride = variant.price_override_idr != null;
