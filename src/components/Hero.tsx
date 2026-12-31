@@ -19,7 +19,7 @@ export function Hero() {
         referrerPolicy="no-referrer"
         decoding="async"
         ref={imgRef}
-        className="absolute inset-0 block h-full w-full object-cover object-[center_20%]"
+        className="absolute inset-0 block h-full w-full object-cover object-[center_35%]"
         onError={(e) => {
           e.currentTarget.style.opacity = '0';
         }}
