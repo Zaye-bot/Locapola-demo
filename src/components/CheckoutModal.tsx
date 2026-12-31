@@ -10,9 +10,11 @@ interface CheckoutModalProps {
   open: boolean;
   items: CartItem[];
   onClose: () => void;
+  onCompleteOrder?: (purchasedItems: CartItem[], orderId: string) => void;
 }
 
 interface OrderReceipt {
+  orderId: string;
   name: string;
   email: string;
   phone: string;
@@ -20,14 +22,17 @@ interface OrderReceipt {
   city: string;
   postal: string;
   total: number;
+  paymentMethod: string;
 }
 
 export function CheckoutModal({
   open,
   items,
   onClose,
+  onCompleteOrder,
 }: CheckoutModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  const [paymentMethod, setPaymentMethod] = useState('QRIS (Fiktif)');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -48,8 +53,8 @@ export function CheckoutModal({
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (items.length === 0) return;
+    let orderId = `ORD-${Date.now()}`;
     try {
-      const orderId = `ORD-${Date.now()}`;
       const saved = JSON.parse(window.localStorage.getItem('locapola_orders_v1') || '[]');
       const next = Array.isArray(saved) ? saved : [];
       next.unshift({
@@ -69,6 +74,7 @@ export function CheckoutModal({
       // ignore storage errors
     }
     setReceipt({
+      orderId,
       name: name.trim(),
       email: email.trim(),
       phone: phone.trim(),
@@ -76,7 +82,9 @@ export function CheckoutModal({
       city: city.trim(),
       postal: postal.trim(),
       total,
+      paymentMethod,
     });
+    onCompleteOrder?.(items, orderId);
   };
 
   const handleFinish = () => {
@@ -142,15 +150,24 @@ export function CheckoutModal({
         {receipt ? (
           <div className="mx-auto max-w-[44rem] p-8 sm:p-10">
             <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-muted">
-              Pratinjau Checkout (Mode Demo)
+              Checkout Mode Demo
             </p>
             <h2 className="font-editorial mb-3 mt-1.5 text-3xl font-semibold text-ink">
-              Belum Ada Pesanan yang Dibuat
+              Pesanan Demo Berhasil
             </h2>
             <p className="mb-5 text-sm text-foreground/78">
-              Status Pembayaran: <strong>TIDAK ADA TRANSAKSI</strong>. Mode demo hanya menampilkan
-              pratinjau dan tidak menghubungi payment gateway.
+              Status Pembayaran: <strong>LUNAS (FIKTIF)</strong>. Pembayaran berhasil secara fiktif tanpa payment gateway.
             </p>
+            <div className="mb-5 space-y-2 border-y border-line py-4 text-[13.5px]">
+              <div className="flex justify-between gap-4">
+                <strong>Nomor Pesanan</strong>
+                <span>{receipt.orderId}</span>
+              </div>
+              <div className="flex justify-between gap-4">
+                <strong>Metode Pembayaran</strong>
+                <span>{receipt.paymentMethod}</span>
+              </div>
+            </div>
             <div className="mb-5 space-y-2 border-y border-line py-4 text-[13.5px]">
               <div className="flex justify-between gap-4">
                 <strong>Penerima</strong>
@@ -174,11 +191,10 @@ export function CheckoutModal({
               </div>
             </div>
             <p className="mb-6 text-sm leading-[1.55] text-foreground/75">
-              <strong>Catatan:</strong> Pratinjau ini tidak mengirim pesanan, membuat token
-              pembayaran, atau menghapus item dari keranjang.
+              <strong>Catatan:</strong> Pesanan demo ini memakai pembayaran fiktif. Tidak ada transaksi nyata ke payment gateway.
             </p>
             <div className="mb-6 rounded-xl border border-line bg-background p-5">
-              <p className="text-sm font-semibold text-ink">Tulis pratinjau ulasan</p>
+              <p className="text-sm font-semibold text-ink">Tulis ulasan</p>
               <p className="mt-1 text-xs text-muted">
                 Ulasan ini hanya disimpan di perangkat ini untuk demo.
               </p>
@@ -211,7 +227,7 @@ export function CheckoutModal({
                   disabled={!commentText.trim()}
                   className="button-primary min-h-10 px-5 text-sm disabled:opacity-50"
                 >
-                  Simpan pratinjau lokal
+                  Simpan ulasan
                 </button>
               </form>
             </div>
@@ -346,17 +362,32 @@ export function CheckoutModal({
                   </div>
                 </div>
 
+                <div>
+                  <p className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+                    Metode Pembayaran (Fiktif)
+                  </p>
+                  <select
+                    value={paymentMethod}
+                    onChange={(e) => setPaymentMethod(e.target.value)}
+                    className="field-control w-full"
+                  >
+                    <option>QRIS (Fiktif)</option>
+                    <option>Transfer Bank (Fiktif)</option>
+                    <option>COD (Fiktif)</option>
+                  </select>
+                </div>
+
                 <div className="border border-line bg-background px-4 py-3 text-xs leading-[1.5] text-ink">
-                  <strong>Integrasi Pembayaran</strong>
+                  <strong>Pembayaran Fiktif</strong>
                   <br />
-                  Mode demo hanya menampilkan pratinjau. Tidak ada pesanan, pembayaran, atau token transaksi yang dibuat.
+                  Mode demo tidak menghubungi payment gateway. Status pembayaran langsung dianggap Lunas setelah pesanan dibuat.
                 </div>
 
                 <button
                   type="submit"
                   className="button-primary mt-1 w-full"
                 >
-                  Lihat Pratinjau
+                  Bayar &amp; Buat Pesanan (Fiktif)
                 </button>
               </form>
             </div>
@@ -406,8 +437,7 @@ export function CheckoutModal({
               </div>
 
               <p className="text-xs leading-[1.45] text-muted">
-                Catatan arsitektur: Harga akhir dan ketersediaan stok akan diverifikasi ulang oleh
-                backend sebelum token transaksi provider pembayaran dibuat.
+                Mode demo: harga dan stok memakai data demo. Pembayaran diproses secara fiktif tanpa payment gateway.
               </p>
             </div>
           </div>

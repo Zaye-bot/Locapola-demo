@@ -36,6 +36,7 @@ import {
 } from '../lib/cart';
 import { consumeFlashToast, getCurrentUser, onAuthUserChange, signOut, type AuthUser } from '../lib/auth';
 import { paymentReturnMessage } from '../lib/payments';
+import { isForcedDemoMode } from '../admin/lib/demoMode';
 import { SeoManager } from '../components/SeoManager';
 import { ProductPage } from './ProductPage';
 import { CategoryPage } from './CategoryPage';
@@ -637,7 +638,7 @@ export default function PublicStorefront() {
         onCheckout={handleCheckout}
       />
 
-      {isSupabaseConfigured ? (
+      {isSupabaseConfigured && !isForcedDemoMode() ? (
         <CommerceCheckoutModal
           open={checkoutOpen}
           items={checkoutItems}
@@ -649,6 +650,7 @@ export default function PublicStorefront() {
           open={checkoutOpen}
           items={checkoutItems}
           onClose={closeCheckout}
+          onCompleteOrder={handleCompleteOrder}
         />
       )}
 
