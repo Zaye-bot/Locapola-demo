@@ -86,8 +86,8 @@ function SidebarContent({
   };
 
   return (
-    <>
-      <div className="flex items-center justify-between gap-2 px-5 py-5">
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex flex-col gap-3 px-5 py-5">
         <div>
           <div className="flex items-center gap-2">
             <img
@@ -102,13 +102,13 @@ function SidebarContent({
         </div>
         <a
           href="/"
-          className="inline-flex items-center gap-1 rounded-lg border border-line bg-card/70 px-2.5 py-1.5 text-[11px] text-ink hover:bg-card"
+          className="inline-flex w-fit items-center gap-1 rounded-lg border border-line bg-card/70 px-2.5 py-1.5 text-[11px] text-ink hover:bg-card"
         >
           <ExternalLink size={12} /> Lihat Website
         </a>
       </div>
 
-      <nav aria-label="Navigasi admin" className="px-3 pb-3 md:pb-6">
+      <nav aria-label="Navigasi admin" className="flex-1 overflow-y-auto px-3 pb-3 md:pb-6">
         <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
           Menu utama
         </p>
@@ -134,7 +134,7 @@ function SidebarContent({
         )}
       </nav>
 
-      <div className="border-t border-line px-5 py-4">
+      <div className="mt-auto border-t border-line px-5 py-4">
         <p className="text-xs font-semibold text-ink">{user.name}</p>
         <p className="truncate text-[11px] text-muted">{user.email}</p>
         <p className="mt-1 text-[11px] font-medium text-plum">Masuk sebagai {user.role}</p>
@@ -146,7 +146,7 @@ function SidebarContent({
           <LogOut size={13} /> Keluar
         </button>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -213,7 +213,7 @@ export function AdminShell({
       </a>
 
       <div className="flex min-h-screen flex-col md:flex-row">
-        <aside className="hidden w-64 shrink-0 border-r border-line bg-surface md:block">
+        <aside className="hidden w-64 shrink-0 border-r border-line bg-surface md:sticky md:top-0 md:flex md:h-screen md:flex-col">
           <SidebarContent
             idPrefix="admin-desktop"
             user={user}

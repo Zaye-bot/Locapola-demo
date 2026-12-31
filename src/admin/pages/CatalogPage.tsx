@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAsyncData } from '../lib/useAsyncData';
+import { ADMIN_PAGE_PATHS, navigateAdmin } from '../lib/router';
 import { formatIDR } from '../lib/format';
 import { FitDataEditor, createEmptyFitProduct } from '../components/FitDataEditor';
 import { getAdminDataService } from '../lib/service';
@@ -26,6 +27,7 @@ import {
 import {
   Badge,
   Button,
+  Card,
   EmptyState,
   Field,
   InlineAlert,
@@ -81,7 +83,7 @@ function resolveCreatedVariantIds(drafts: SiteVariantDraft[], created: SiteVaria
   });
 }
 
-export function CatalogPage({ isDemo = false, actor }: { isDemo?: boolean; actor?: AdminUser }) {
+export function CatalogPage({ isDemo = false, actor, createMode = false }: { isDemo?: boolean; actor?: AdminUser; createMode?: boolean }) {
   const { data, loading, error, reload } = useAsyncData(async () => {
     if (isDemo) {
       return { products: [] as SiteProduct[], categories: [] as SiteCategory[] };
@@ -111,8 +113,22 @@ export function CatalogPage({ isDemo = false, actor }: { isDemo?: boolean; actor
         success: 'Draft produk dibuat. Lengkapi foto dan detail, lalu terbitkan ketika sudah siap.',
       },
     );
+    if (createMode) navigateAdmin(ADMIN_PAGE_PATHS.catalog);
     reload();
   };
+
+  if (createMode) {
+    return (
+      <div>
+        <ProductCreateModal
+          asPage
+          categories={categories}
+          onClose={() => navigateAdmin(ADMIN_PAGE_PATHS.catalog)}
+          onCreated={handleCreated}
+        />
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -127,7 +143,7 @@ export function CatalogPage({ isDemo = false, actor }: { isDemo?: boolean; actor
               disabled={isDemo}
               onClick={() => {
                 setPageFeedback({});
-                setCreateOpen(true);
+                navigateAdmin('/admin/catalog/new');
               }}
             >
               + Tambah produk
@@ -255,10 +271,12 @@ function ProductCreateModal({
   categories,
   onClose,
   onCreated,
+  asPage = false,
 }: {
   categories: SiteCategory[];
   onClose: () => void;
   onCreated: (productId: string, feedback?: Feedback) => void;
+  asPage?: boolean;
 }) {
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
@@ -269,6 +287,7 @@ function ProductCreateModal({
   const [pendingImages, setPendingImages] = useState<PendingProductImage[]>([]);
   const [feedback, setFeedback] = useState<Feedback>({});
   const [saving, setSaving] = useState(false);
+  const hasValidVariant = variants.some((variant) => variant.sizeName.trim().length > 0);
   const fileRef = useRef<HTMLInputElement>(null);
   const pendingImagesRef = useRef<PendingProductImage[]>([]);
 
@@ -292,7 +311,7 @@ function ProductCreateModal({
     setPendingImages((current) =>
       current.map((image) => {
         if (image.variantIndex === null) return image;
-        if (image.variantIndex === index) return { ...image, variantIndex: null };
+        if (image.variantIndex === index) return { ...image, variantIndex: 0 };
         if (image.variantIndex > index) return { ...image, variantIndex: image.variantIndex - 1 };
         return image;
       }),
@@ -301,7 +320,13 @@ function ProductCreateModal({
 
   const addFiles = (files: FileList | null) => {
     if (!files || files.length === 0) return;
+    if (!hasValidVariant) {
+      setFeedback({ error: 'Buat varian dulu (isi ukuran) sebelum memasukkan foto.' });
+      if (fileRef.current) fileRef.current.value = '';
+      return;
+    }
     setFeedback({});
+    const firstValidVariant = variants.findIndex((variant) => variant.sizeName.trim().length > 0);
     const accepted: PendingProductImage[] = [];
     const rejected: string[] = [];
     for (const file of Array.from(files)) {
@@ -311,7 +336,7 @@ function ProductCreateModal({
           key: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
           file,
           previewUrl: URL.createObjectURL(file),
-          variantIndex: null,
+          variantIndex: firstValidVariant >= 0 ? firstValidVariant : 0,
         });
       } catch (err) {
         rejected.push(`${file.name}: ${err instanceof Error ? err.message : 'File tidak valid.'}`);
@@ -381,8 +406,8 @@ function ProductCreateModal({
     }
   };
 
-  return (
-    <Modal open title="Tambah produk baru" onClose={onClose}>
+  const form = (
+    <>
       <div className="flex-1 space-y-4 overflow-y-auto pr-1">
         <InlineAlert {...feedback} />
         <p className="rounded-xl border border-line bg-surface/40 px-3 py-3 text-xs leading-relaxed text-muted">
@@ -493,8 +518,8 @@ function ProductCreateModal({
         <section className="rounded-xl border border-line p-3">
           <h3 className="text-xs font-semibold text-ink">Foto produk (opsional)</h3>
           <p className="mt-1 text-[11px] text-muted">
-            Tambahkan foto sekarang atau nanti di editor. Setiap foto bisa diatur tampil untuk semua varian atau varian
-            tertentu. Foto pertama menjadi foto utama.
+            Buat varian dulu (minimal isi ukuran), lalu tambahkan foto. Setiap foto diatur untuk varian tertentu. Foto
+            pertama menjadi foto utama.
           </p>
           {pendingImages.length > 0 && (
             <ul className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -509,14 +534,11 @@ function ProductCreateModal({
                       <span className="mb-1 block text-[11px] font-medium text-ink">Tampil untuk varian</span>
                       <select
                         aria-label={`Varian untuk foto ${index + 1}`}
-                        value={image.variantIndex === null ? '' : String(image.variantIndex)}
-                        onChange={(event) =>
-                          updateImageVariant(image.key, event.target.value === '' ? null : Number(event.target.value))
-                        }
-                        disabled={saving}
+                        value={String(image.variantIndex ?? 0)}
+                        onChange={(event) => updateImageVariant(image.key, Number(event.target.value))}
+                        disabled={saving || !hasValidVariant}
                         className={inputClass}
                       >
-                        <option value="">Semua varian</option>
                         {variants.map((variant, variantIndex) => (
                           <option key={variantIndex} value={variantIndex}>
                             {variant.colorName.trim() || 'Tanpa warna'} · {variant.sizeName.trim() || `Varian ${variantIndex + 1}`}
@@ -538,6 +560,9 @@ function ProductCreateModal({
             </ul>
           )}
           <div className="mt-3">
+            {!hasValidVariant && (
+              <p className="mb-2 text-[11px] text-[#8A3F3A]">Buat varian dulu (isi ukuran) untuk memasukkan foto.</p>
+            )}
             <Field
               label="Pilih foto"
               hint="Format JPG, PNG, atau WebP, maksimal 5 MB per foto. Bisa pilih beberapa foto sekaligus."
@@ -547,7 +572,7 @@ function ProductCreateModal({
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 multiple
-                disabled={saving}
+                disabled={saving || !hasValidVariant}
                 onChange={(e) => addFiles(e.target.files)}
                 className="block w-full text-xs file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-xl file:border file:border-line file:bg-card file:px-3.5 file:py-2 file:text-xs file:font-medium file:text-ink hover:file:bg-surface disabled:opacity-50"
               />
@@ -562,8 +587,25 @@ function ProductCreateModal({
           {saving ? 'Menyimpan draft…' : 'Simpan sebagai draft'}
         </Button>
       </div>
-    </Modal>
+    </>
   );
+
+  if (asPage) {
+    return (
+      <div className="mx-auto max-w-2xl">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="font-editorial text-3xl font-semibold tracking-tight text-foreground">Tambah produk baru</h1>
+            <p className="mt-1 text-sm text-muted">Halaman baru untuk membuat draft produk.</p>
+          </div>
+          <Button variant="secondary" onClick={onClose}>Kembali</Button>
+        </div>
+        <Card>{form}</Card>
+      </div>
+    );
+  }
+
+  return <Modal open title="Tambah produk baru" onClose={onClose}>{form}</Modal>;
 }
 
 function ProductEditModal({

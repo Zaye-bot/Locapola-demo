@@ -54,6 +54,7 @@ export function normalizePath(pathname: string): string {
 export function parseAdminPage(pathname: string): AdminPageKey | null {
   const path = normalizePath(pathname);
   if (path === '/admin') return 'dashboard';
+  if (path === '/admin/catalog/new') return 'catalog';
   return PATH_TO_PAGE.get(path) ?? null;
 }
 

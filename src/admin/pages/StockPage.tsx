@@ -83,16 +83,6 @@ export function StockPage({ actor }: { actor: AdminUser }) {
       <PageHeader
         title="Stok Produk"
         subtitle="Ubah jumlah stok tiap warna dan ukuran. Setiap perubahan dicatat beserta alasannya."
-        actions={
-          <Button
-            onClick={() => {
-              setFeedback({});
-              setSelectedVariantId(variants[0]?.variant.id ?? null);
-            }}
-          >
-            Ubah Stok
-          </Button>
-        }
       />
       <InlineAlert {...feedback} />
       {loading && <LoadingState />}

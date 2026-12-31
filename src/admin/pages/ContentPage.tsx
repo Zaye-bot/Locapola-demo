@@ -12,6 +12,7 @@ import {
   Field,
   InlineAlert,
   LoadingState,
+  Modal,
   PageHeader,
   inputClass,
 } from '../components/ui';
@@ -122,12 +123,9 @@ export function ContentPage({ isDemo = false, actor }: { isDemo?: boolean; actor
       )}
 
       {editing && (
-        <div className="mt-6">
-          <div className="space-y-4 rounded-2xl border border-line bg-card/80 p-6 shadow-[0_6px_16px_rgba(41,39,35,0.08)]">
-            <div>
-              <h2 className="font-editorial text-2xl">Ubah {contentSectionLabel(editing.id)}</h2>
-              <p className="mt-1 text-xs text-muted">Perubahan hanya berlaku pada bagian informasi ini, bukan membuat section baru.</p>
-            </div>
+        <Modal open title={`Ubah ${contentSectionLabel(editing.id)}`} onClose={() => setEditing(null)}>
+          <div className="space-y-4">
+            <p className="text-xs text-muted">Perubahan hanya berlaku pada bagian informasi ini, bukan membuat section baru.</p>
             <Field label="Judul">
               <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} className={inputClass} />
             </Field>
@@ -176,7 +174,7 @@ export function ContentPage({ isDemo = false, actor }: { isDemo?: boolean; actor
               </Button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );
