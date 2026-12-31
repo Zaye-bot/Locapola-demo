@@ -78,7 +78,7 @@ export function Header({
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const dark = tone === 'down' || tone === 'top';
+  const dark = tone === 'down';
 
   return (
     <header
@@ -91,7 +91,9 @@ export function Header({
             : 'site-header--dark'
           : tone === 'up'
             ? 'glass border-line/85'
-            : 'border-transparent bg-background/95'
+            : tone === 'top'
+              ? 'border-transparent bg-transparent'
+              : 'border-transparent bg-background/95'
       }`}
     >
       <div className="shell-container flex items-center justify-between gap-2 px-3 py-3.5 sm:gap-4 sm:px-8 sm:py-4">
