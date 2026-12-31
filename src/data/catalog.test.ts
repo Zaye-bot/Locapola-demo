@@ -116,7 +116,7 @@ test('detail images use explicit mappings and a labeled generic front fallback',
 
   const camelia = PRODUCTS.find((product) => product.id === 'camelia-blouse');
   assert.ok(camelia);
-  assert.equal(camelia.img, '/images/variants/camelia-porcelain.jpg');
+  assert.equal(camelia.img, '/images/variants/Camelia%20Blouse/Camelia%20Blouse-Porcelain.webp');
   assert.deepEqual(camelia.variants, ['Porcelain', 'Dusty Pink', 'Espresso']);
 
   const kenanga = PRODUCTS.find((product) => product.id === 'kenanga-tunik');

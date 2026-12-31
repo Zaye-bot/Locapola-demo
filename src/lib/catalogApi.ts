@@ -120,6 +120,15 @@ export function mapInventoryRows(rows: ReadonlyArray<Record<string, unknown>>): 
   });
 }
 
+const IMAGE_PATH_REWRITES: Record<string, string> = {
+  '/images/variants/camelia-porcelain.jpg':
+    '/images/variants/Camelia%20Blouse/Camelia%20Blouse-Porcelain.webp',
+  '/images/variants/camelia-dusty-pink.jpg':
+    '/images/variants/Camelia%20Blouse/Camelia%20Blouse-Dusty%20Pink.webp',
+  '/images/variants/camelia-espresso.jpg':
+    '/images/variants/Camelia%20Blouse/Camelia%20Blouse-Espresso.webp',
+};
+
 export function mapProduct(
   row: ProductRow,
   inventoryRows: ReadonlyArray<InventoryRow>,
@@ -138,6 +147,10 @@ export function mapProduct(
     });
   const images = [...(row.product_images ?? [])]
     .filter((img) => Boolean(img.storage_key?.trim()))
+    .map((img) => ({
+      ...img,
+      storage_key: IMAGE_PATH_REWRITES[img.storage_key] ?? img.storage_key,
+    }))
     .sort((a, b) => a.sort_order - b.sort_order);
   const imageAlts: Record<string, string> = {};
   for (const image of images) {
