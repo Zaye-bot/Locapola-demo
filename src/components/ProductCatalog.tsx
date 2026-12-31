@@ -258,10 +258,6 @@ export function ProductCatalog({
           <h2 className="font-editorial text-[2.375rem] font-semibold leading-[1.04] tracking-[-0.02em] text-ink sm:text-[3.125rem]">
             Belanja
           </h2>
-          <p className="max-w-[38ch] text-[15px] leading-[1.55] text-ink/72">
-            {products.length} produk LOCAPOLA. Pilih produk untuk melihat warna,
-            ukuran, dan detail yang tersedia.
-          </p>
         </div>
 
         <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">

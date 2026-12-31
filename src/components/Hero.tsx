@@ -40,7 +40,7 @@ export function Hero() {
         />
 
         <h1
-          className="font-editorial mx-auto max-w-[14ch] text-[2.25rem] font-medium uppercase leading-[0.96] tracking-[0.02em] text-chalk sm:text-[2.75rem] xl:text-[3.4rem]"
+          className="font-hero-display mx-auto max-w-[14ch] text-[2.25rem] font-medium uppercase leading-[0.96] tracking-[0.02em] text-chalk sm:text-[2.75rem] xl:text-[3.4rem]"
           style={{ textWrap: 'balance' }}
         >
           LET
@@ -49,10 +49,6 @@ export function Hero() {
           <br />
           BLOOM
         </h1>
-
-        <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-chalk/90">
-          LOCAPOLA — KOLEKSI SEHARI-HARI
-        </div>
       </div>
     </section>
   );
