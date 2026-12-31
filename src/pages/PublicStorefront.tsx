@@ -18,7 +18,6 @@ import { CampaignBanner } from '../components/CampaignBanner';
 import { CustomerInfoSection } from '../components/CustomerInfoSection';
 import { FaqSection } from '../components/FaqSection';
 import { FloatingWhatsApp } from '../components/FloatingWhatsApp';
-import { AboutSection } from '../components/AboutSection';
 import { Footer } from '../components/Footer';
 import { CartDrawer } from '../components/CartDrawer';
 import { CheckoutModal } from '../components/CheckoutModal';
@@ -52,7 +51,7 @@ import {
 } from '../lib/routes';
 
 const CART_KEY = 'locapola_cart_v1';
-const SECTION_IDS = ['home', 'shop', 'about', 'faq', 'contact'];
+const SECTION_IDS = ['home', 'shop', 'faq', 'contact'];
 
 function loadCart(): CartItem[] {
   try {
@@ -515,11 +514,9 @@ export default function PublicStorefront() {
     if (route.kind === 'collection') {
       return (
         <CollectionPage
-          products={products}
           lookbookItems={lookbookItems}
           onOpenLightbox={(index) => setLightboxIdx(index)}
           onNavigate={navigatePublic}
-          onSelectCategory={(category) => navigatePublic(categoryPath(category))}
         />
       );
     }
@@ -559,8 +556,7 @@ export default function PublicStorefront() {
     return (
       <>
         <Hero />
-        <AboutSection />
-        <CampaignBanner onExplore={() => handleNavigate('shop')} />
+        <CampaignBanner onNavigate={navigatePublic} />
 
         <div id="collection" className="scroll-mt-20" />
         {catalogStatus === 'loading' ? (

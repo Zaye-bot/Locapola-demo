@@ -16,12 +16,6 @@ describe('Admin navigation', () => {
     }
   });
 
-  it('shows Staff only the permitted daily features', () => {
-    const staffItems = getAdminNavigation('Staff');
-    assert.deepEqual(staffItems.map((item) => item.key), ['dashboard', 'stock', 'orders', 'returns']);
-    assert.equal(staffItems.some((item) => item.section === 'advanced'), false);
-  });
-
   it('keeps Admin advanced pages available without exposing Owner-only tools', () => {
     const adminKeys = getAdminNavigation('Admin').map((item) => item.key);
     assert.equal(adminKeys.includes('audit'), true);

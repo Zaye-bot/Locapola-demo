@@ -3,13 +3,19 @@ import { getAdminDataService } from '../lib/service';
 import { useAsyncData } from '../lib/useAsyncData';
 import { formatDateTime } from '../lib/format';
 import type { AdminUser } from '../types/admin';
-import { Badge, Button, Card, DataTable, InlineAlert, LoadingState, PageHeader, Td, Th } from '../components/ui';
+import { Badge, Button, Card, DataTable, Field, InlineAlert, LoadingState, Modal, PageHeader, Td, Th, inputClass } from '../components/ui';
 
 export function AdminUsersPage({ actor }: { actor: AdminUser }) {
   const service = getAdminDataService();
   const { data, loading, error, reload } = useAsyncData(() => service.listAdmins());
   const [feedback, setFeedback] = useState<{ error?: string; success?: string }>({});
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const isOwner = actor.role === 'Owner';
 
   const toggle = async (admin: AdminUser) => {
     setFeedback({});
@@ -26,11 +32,35 @@ export function AdminUsersPage({ actor }: { actor: AdminUser }) {
     }
   };
 
+  const create = async () => {
+    setFeedback({});
+    setSaving(true);
+    try {
+      await service.createAdmin({ name, email, role: 'Admin' }, actor);
+      setFeedback({ success: `Akun admin ${name.trim()} ditambahkan.` });
+      setCreateOpen(false);
+      setName('');
+      setEmail('');
+      reload();
+    } catch (err) {
+      setFeedback({ error: err instanceof Error ? err.message : 'Gagal menambahkan akun admin.' });
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <div>
       <PageHeader
         title="Akun Admin"
-        subtitle="Kelola akses Owner, Admin, dan Staff. Akun yang dinonaktifkan tidak bisa masuk ke pengelolaan toko."
+        subtitle="Kelola akses Owner, Admin. Akun yang dinonaktifkan tidak bisa masuk ke pengelolaan toko."
+        actions={
+          isOwner ? (
+            <Button className="min-h-11" onClick={() => setCreateOpen(true)}>
+              + Tambah Akun Admin
+            </Button>
+          ) : undefined
+        }
       />
       <InlineAlert {...feedback} />
       {loading && <LoadingState />}
@@ -74,6 +104,25 @@ export function AdminUsersPage({ actor }: { actor: AdminUser }) {
             </tbody>
           </DataTable>
         </>
+      )}
+
+      {createOpen && (
+        <Modal open title="Tambah Akun Admin" onClose={() => setCreateOpen(false)}>
+          <div className="space-y-4">
+            <Field label="Nama admin">
+              <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} className={inputClass} />
+            </Field>
+            <Field label="Email admin">
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
+            </Field>
+            <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-4">
+              <Button variant="secondary" className="min-h-11" onClick={() => setCreateOpen(false)}>Batal</Button>
+              <Button className="min-h-11" onClick={create} disabled={saving}>
+                {saving ? 'Menyimpan…' : 'Tambah Akun Admin'}
+              </Button>
+            </div>
+          </div>
+        </Modal>
       )}
     </div>
   );

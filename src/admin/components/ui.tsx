@@ -203,7 +203,7 @@ export function Modal({
     <div
       aria-hidden={!open}
       inert={!open}
-      className={`motion-backdrop fixed inset-0 z-50 flex items-center justify-center bg-graphite/50 p-4 ${open ? '' : 'motion-exit pointer-events-none'}`}
+      className={`motion-backdrop fixed inset-0 z-50 flex justify-end bg-graphite/50 ${open ? '' : 'motion-exit pointer-events-none'}`}
     >
       <div className="absolute inset-0" onClick={onClose} aria-hidden="true" />
       <div
@@ -212,7 +212,7 @@ export function Modal({
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className={`motion-dialog relative w-full max-w-lg rounded-2xl border border-line bg-card p-6 shadow-xl focus:outline-none ${open ? '' : 'motion-exit'}`}
+        className={`motion-dialog relative flex h-full w-full max-w-lg flex-col overflow-y-auto border-l border-line bg-card p-6 shadow-xl focus:outline-none ${open ? '' : 'motion-exit'}`}
       >
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="font-editorial text-2xl text-foreground">{title}</h2>

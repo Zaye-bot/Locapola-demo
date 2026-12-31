@@ -5,7 +5,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
-const STARTER_URL = 'https://api.rajaongkir.com/starter';
+const RAJAONGKIR_URL = 'https://rajaongkir.komerce.id/api/v1';
 const COURIERS = new Set(['jne', 'pos', 'tiki']);
 
 type JsonRecord = Record<string, any>;
@@ -293,60 +293,98 @@ async function verifiedLines(admin: ReturnType<typeof adminClient>, input: unkno
   return result;
 }
 
-async function shippingQuote(body: JsonRecord, weight: number) {
-  const destination = text(body.destination, 20);
-  const courier = text(body.courier, 10).toLowerCase();
-  const service = text(body.service, 100);
-  if (!/^\d+$/.test(destination)) throw new HttpError('Kota tujuan tidak valid.');
-  if (!Number.isInteger(weight) || weight < 1 || weight > 100000) throw new HttpError('Berat paket tidak valid.');
-  if (!COURIERS.has(courier)) throw new HttpError('Kurir harus JNE, POS, atau TIKI.');
-  const key = Deno.env.get('RAJAONGKIR_API_KEY')?.trim();
-  const origin = Deno.env.get('SHIPPING_ORIGIN_CITY_ID')?.trim();
-  if (!key || !origin || !/^\d+$/.test(origin)) throw new HttpError('Konfigurasi RajaOngkir belum lengkap.', 503);
-  const form = new URLSearchParams({ origin, destination, weight: String(weight), courier });
+let shippingOriginCache: string | null = null;
+
+async function rajaongkirRequest(path: string, init: RequestInit = {}): Promise<JsonRecord> {
+  const key = Deno.env.get('RAJAONGKIR_API_KEY')?.trim() || Deno.env.get('KOMERCE_SHIPPING_API_KEY')?.trim();
+  if (!key) throw new HttpError('Konfigurasi RajaOngkir belum lengkap.', 503);
+  const headers = new Headers(init.headers);
+  headers.set('key', key);
+  headers.set('Accept', 'application/json');
   let response: Response;
   try {
-    response = await fetch(`${STARTER_URL}/cost`, {
-      method: 'POST',
-      headers: { key, 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
-      body: form.toString(),
+    response = await fetch(`${RAJAONGKIR_URL}${path}`, {
+      ...init,
+      headers,
       signal: AbortSignal.timeout(15000),
     });
   } catch {
     throw new HttpError('RajaOngkir tidak dapat dihubungi.', 502);
   }
-  const payload = await response.json().catch(() => ({})) as JsonRecord;
-  const status = payload?.rajaongkir?.status;
-  if (!response.ok || Number(status?.code) !== 200) {
-    throw new HttpError(typeof status?.description === 'string' ? status.description : 'Ongkir tidak dapat dihitung.', 502);
+  const payload = await response.json().catch(() => null) as JsonRecord | null;
+  const meta = payload?.meta && typeof payload.meta === 'object' ? payload.meta as JsonRecord : null;
+  if (!response.ok || !payload || !meta || Number(meta.code) !== 200 || meta.status === 'error') {
+    throw new HttpError(typeof meta?.message === 'string' ? meta.message : 'Ongkir tidak dapat dihitung.', 502);
   }
-  const results = Array.isArray(payload?.rajaongkir?.results) ? payload.rajaongkir.results : [];
+  return payload;
+}
+
+async function resolveShippingOrigin(): Promise<string> {
+  if (shippingOriginCache) return shippingOriginCache;
+  const explicit = (
+    Deno.env.get('SHIPPING_ORIGIN_DESTINATION_ID')?.trim() ||
+    Deno.env.get('RAJAONGKIR_ORIGIN_ID')?.trim() ||
+    ''
+  );
+  if (/^\d+$/.test(explicit)) {
+    shippingOriginCache = explicit;
+    return shippingOriginCache;
+  }
+  const search = Deno.env.get('SHIPPING_ORIGIN_SEARCH')?.trim() || 'Semarang';
+  const payload = await rajaongkirRequest(
+    `/destination/domestic-destination?search=${encodeURIComponent(search)}&limit=10&offset=0`,
+  );
+  const rows = Array.isArray(payload.data) ? payload.data as JsonRecord[] : [];
+  const match = rows.find((row) => String(row.city_name || '').toUpperCase().includes(search.toUpperCase())) || rows[0];
+  const id = match?.id === null || match?.id === undefined ? '' : text(match.id, 20);
+  if (!/^\d+$/.test(id)) throw new HttpError('Kota asal pengiriman belum dikonfigurasi.', 503);
+  shippingOriginCache = id;
+  return shippingOriginCache;
+}
+
+async function shippingQuote(body: JsonRecord, weight: number) {
+  const destination = text(body.destination, 20);
+  const courier = text(body.courier, 10).toLowerCase();
+  const service = text(body.service, 100);
+  if (!/^\d+$/.test(destination)) throw new HttpError('Tujuan pengiriman tidak valid.');
+  if (!Number.isInteger(weight) || weight < 1 || weight > 100000) throw new HttpError('Berat paket tidak valid.');
+  if (!COURIERS.has(courier)) throw new HttpError('Kurir harus JNE, POS, atau TIKI.');
+  const origin = await resolveShippingOrigin();
+  const form = new URLSearchParams({
+    origin,
+    destination,
+    weight: String(weight),
+    courier,
+    price: 'lowest',
+  });
+  const payload = await rajaongkirRequest('/calculate/domestic-cost', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: form.toString(),
+  });
+  const results = Array.isArray(payload.data) ? payload.data as JsonRecord[] : [];
   const quotes: JsonRecord[] = [];
-  for (const result of results) {
-    if (!result || !Array.isArray(result.costs)) continue;
-    for (const row of result.costs) {
-      if (!row || typeof row !== 'object' || !Array.isArray(row.cost)) continue;
-      const detail = row.cost[0];
-      const cost = nonNegativeInteger(detail?.value, MAX_ORDER_INTEGER);
-      if (!detail || cost === null) continue;
-      const rowCourier = String(row.code || '').toLowerCase();
-      if (rowCourier !== courier || !String(row.service || '').trim()) continue;
-      quotes.push({
-        courier: rowCourier,
-        courierName: String(row.name || row.code || courier.toUpperCase()),
-        service: String(row.service),
-        description: String(row.description || ''),
-        cost,
-        etd: String(detail.etd || ''),
-        note: String(detail.note || ''),
-      });
-    }
+  for (const row of results) {
+    if (!row || typeof row !== 'object') continue;
+    const cost = nonNegativeInteger(row.cost, MAX_ORDER_INTEGER);
+    if (cost === null) continue;
+    const rowCourier = String(row.code || '').toLowerCase();
+    if (rowCourier !== courier || !String(row.service || '').trim()) continue;
+    quotes.push({
+      courier: rowCourier,
+      courierName: String(row.name || row.code || courier.toUpperCase()),
+      service: String(row.service),
+      description: String(row.description || ''),
+      cost,
+      etd: String(row.etd || ''),
+      note: '',
+    });
   }
   const quote = quotes.find((row) => normalize(row.service) === normalize(service));
   if (!quote) {
     throw new HttpError('Layanan pengiriman yang dipilih tidak tersedia. Pilih ongkir lagi.', 409);
   }
-  return { ...quote, destination: payload?.rajaongkir?.destination_details || null };
+  return { ...quote, destination: null };
 }
 
 function discountFor(totalQty: number): number {

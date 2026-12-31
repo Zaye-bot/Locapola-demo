@@ -8,12 +8,14 @@ import {
   type InventoryRow,
 } from './inventory';
 import {
+  LOOKBOOK_ITEMS,
   PRODUCTS,
   type CategoryItem,
   type InfoModalKey,
   type LookbookItem,
   type Product,
 } from '../data/catalog';
+import { mapLiveFitProduct } from '../fit/productFitData';
 
 type CategoryRow = {
   slug: string;
@@ -57,6 +59,7 @@ type ProductRow = {
   category: { slug: string; name: string } | null;
   product_variants: VariantRow[];
   product_images: ImageRow[];
+  product_fit_assistant?: unknown;
 };
 
 type ContentBlockRow = {
@@ -209,6 +212,7 @@ export function mapProduct(
     imageAlts,
     hasPriceOverrides: variants.some((variant) => variant.price_override_idr != null),
     variantOptions,
+    fitProduct: mapLiveFitProduct(row.slug, row.category?.slug ?? row.category?.name ?? normalizeCategory(row.category?.slug, row.category?.name), row.product_fit_assistant),
   };
 }
 
@@ -251,7 +255,7 @@ export async function fetchCatalogData(): Promise<CatalogData> {
     supabase
       .from('products')
       .select(
-        'slug,name,description,short_description,base_price_idr,status,is_featured,is_new,measurement_spec,category:categories(slug,name),product_variants(id,color_name,size_name,sort_order,is_active,price_override_idr),product_images(variant_id,storage_key,alt_text,sort_order,is_primary)'
+        'slug,name,description,short_description,base_price_idr,status,is_featured,is_new,measurement_spec,category:categories(slug,name),product_variants(id,color_name,size_name,sort_order,is_active,price_override_idr),product_images(variant_id,storage_key,alt_text,sort_order,is_primary),product_fit_assistant(category,enabled,sizes)'
       )
       .eq('status', 'published'),
     supabase
@@ -291,17 +295,10 @@ export async function fetchCatalogData(): Promise<CatalogData> {
   };
 }
 
-/** Lookbook is a curated editorial section; we keep it static but only show items whose product exists. */
+/** Lookbook is a curated editorial section; keep the photos whose product exists in the live catalog. */
 export function buildLookbookItems(products: Product[]): LookbookItem[] {
   const has = new Set(products.map((p) => p.id));
-  const items: LookbookItem[] = [
-    { src: '/images/locapola-hero.jpg', cap: 'Gaya 01 — Viola Top', productId: 'viola-top' },
-    { src: '/images/locapola-polka-alt.jpg', cap: 'Gaya 02 — Detail Polka Jacket', productId: 'polka-jacket' },
-    { src: '/images/locapola-ivy-pants.jpg', cap: 'Gaya 03 — Ivy Pleats Pants', productId: 'ivy-pleats-pants' },
-    { src: '/images/locapola-aster.jpg', cap: 'Gaya 04 — Aster Blouse warna Mahogany', productId: 'aster-blouse' },
-    { src: '/images/locapola-petal-mahogany.jpg', cap: 'Gaya 05 — Petal Blouse warna Mahogany', productId: 'petal-blouse' },
-  ];
-  return items.filter((item) => has.has(item.productId));
+  return LOOKBOOK_ITEMS.filter((item) => has.has(item.productId));
 }
 
 /** Category cards keep their curated marketing images/copy. */

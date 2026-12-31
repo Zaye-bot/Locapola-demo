@@ -11,6 +11,7 @@ import { DomainError, PermissionError } from './errors';
 import type {
   AdminSettings,
   AdminUser,
+  AdminRole,
   AdjustStockInput,
   AuditLogRecord,
   ContentBlock,
@@ -75,8 +76,7 @@ function friendlyError(error: unknown, fallback: string): Error {
 function toRole(value: unknown): AdminUser['role'] {
   const role = String(value ?? '').toLowerCase();
   if (role === 'owner') return 'Owner';
-  if (role === 'admin') return 'Admin';
-  return 'Staff';
+  return 'Admin';
 }
 
 function toProductStatus(value: unknown): ProductRecord['status'] {
@@ -406,7 +406,7 @@ export class SupabaseAdminDataService {
     try {
       recentAudit = (await this.listAuditLog()).slice(0, 5);
     } catch (error) {
-      // Staff can use the dashboard without the audit-log permission.
+      // Users without audit-log permission can still use the dashboard.
       if (!(error instanceof PermissionError) && !/row-level security|permission denied|akses ditolak/i.test(messageOf(error))) {
         throw error;
       }
@@ -721,6 +721,28 @@ export class SupabaseAdminDataService {
   async listAdmins(): Promise<AdminUser[]> {
     const rows = await this.select('admin_users', '*', (query) => query.order('created_at', { ascending: true }));
     return rows.map(mapAdmin);
+  }
+
+  async createAdmin(input: { name: string; email: string; role?: AdminRole }, actor: AdminUser): Promise<AdminUser> {
+    this.assert(actor, 'canManageAdmins');
+    const name = input.name.trim();
+    const email = input.email.trim().toLowerCase();
+    if (!name || name.length > 80) throw new DomainError('Nama admin tidak valid.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new DomainError('Email admin tidak valid.');
+    const role: AdminRole = input.role === 'Owner' ? 'Owner' : 'Admin';
+    await this.rpc('admin_create_admin', {
+      p_display_name: name,
+      p_email: email,
+      p_role: role.toLowerCase(),
+    });
+    const admins = await this.listAdmins();
+    const created = admins.find((admin) => admin.email.toLowerCase() === email);
+    if (!created) throw new DomainError('Admin tidak ditemukan setelah dibuat.');
+    return created;
+  }
+
+  async addAdmin(input: { name: string; email: string; role?: AdminRole }, actor: AdminUser): Promise<AdminUser> {
+    return this.createAdmin(input, actor);
   }
 
   async setAdminStatus(adminId: string, status: AdminUser['status'], actor: AdminUser): Promise<AdminUser> {

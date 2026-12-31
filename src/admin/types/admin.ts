@@ -1,4 +1,4 @@
-export type AdminRole = 'Owner' | 'Admin' | 'Staff';
+export type AdminRole = 'Owner' | 'Admin';
 
 export type OrderStatus =
   | 'Pending Payment'

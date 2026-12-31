@@ -16,7 +16,6 @@ test('logged-out navbar keeps the login action and uses the Locapola wordmark', 
   assert.match(html, /Masuk owner\/admin/);
   assert.match(html, /locapola-logo\.svg/);
   assert.doesNotMatch(html, /href="\/account"/);
-  assert.doesNotMatch(html, /Buka menu navigasi/);
   assert.doesNotMatch(html, /id="site-menu"/);
 });
 

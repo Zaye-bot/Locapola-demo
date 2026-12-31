@@ -33,8 +33,7 @@ export class AuthError extends Error {
 
 function toRole(role: string): AdminRole {
   if (role === 'owner') return 'Owner';
-  if (role === 'admin') return 'Admin';
-  return 'Staff';
+  return 'Admin';
 }
 
 function translateAuthError(message: string): string {
@@ -227,7 +226,7 @@ class DemoAuthService implements AuthService {
       id: identity.id,
       name: identity.label.replace(' (DEMO)', ''),
       email: identity.email,
-      role: identity.id === 'demo-owner' ? 'Owner' : identity.id === 'demo-admin' ? 'Admin' : 'Staff',
+      role: identity.id === 'demo-owner' ? 'Owner' : 'Admin',
       status: 'Active',
       lastLoginAt: new Date().toISOString(),
     };

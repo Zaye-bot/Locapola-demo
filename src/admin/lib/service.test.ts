@@ -12,8 +12,6 @@ const admin: AdminUser = {
   status: 'Active',
 };
 
-const staff: AdminUser = { ...admin, role: 'Staff' };
-
 const fitProduct: FitProduct = {
   productId: 'viola-top',
   category: 'tops',
@@ -30,13 +28,6 @@ const fitProduct: FitProduct = {
 };
 
 describe('Fit Assistant admin data validation', () => {
-  it('requires product-management permission', async () => {
-    await assert.rejects(
-      getAdminDataService().saveFitProduct(fitProduct, staff),
-      /tidak memiliki izin/i,
-    );
-  });
-
   it('rejects duplicate size labels', async () => {
     const duplicate = {
       ...fitProduct,

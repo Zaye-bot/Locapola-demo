@@ -7,15 +7,13 @@ import {
   checkPaymentStatus,
   createPaymentOrder,
   fetchPaymentMethods,
-  fetchShippingCities,
   fetchShippingCosts,
-  fetchShippingProvinces,
   isQrisPaymentMethod,
   paymentMethodValue,
+  searchShippingDestinations,
   type PaymentMethod,
-  type ShippingCity,
   type ShippingCost,
-  type ShippingProvince,
+  type ShippingDestination,
 } from '../lib/commerce';
 import { isFinishedPaymentStatus, isPaidPaymentStatus, safePaymentUrl } from '../lib/commerceLogic';
 import { clearGuestPayment, loadGuestPayment, saveGuestPayment, type StoredGuestPayment } from '../lib/guestPayment';
@@ -50,9 +48,11 @@ export function CommerceCheckoutModal({
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
   const [postal, setPostal] = useState('');
-  const [provinces, setProvinces] = useState<ShippingProvince[]>([]);
-  const [provinceId, setProvinceId] = useState('');
-  const [cities, setCities] = useState<ShippingCity[]>([]);
+  const [destinationQuery, setDestinationQuery] = useState('');
+  const [destinations, setDestinations] = useState<ShippingDestination[]>([]);
+  const [selectedDestination, setSelectedDestination] = useState<ShippingDestination | null>(null);
+  const [destinationsLoading, setDestinationsLoading] = useState(false);
+  const [destinationsError, setDestinationsError] = useState<string | null>(null);
   const [destination, setDestination] = useState('');
   const [weight, setWeight] = useState('');
   const [courier, setCourier] = useState('jne');
@@ -65,7 +65,6 @@ export function CommerceCheckoutModal({
   const [status, setStatus] = useState('PENDING');
   const [reconciliationRequired, setReconciliationRequired] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [citiesLoading, setCitiesLoading] = useState(false);
   const [quotesLoading, setQuotesLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -94,29 +93,20 @@ export function CommerceCheckoutModal({
     setShippingError(null);
     setMethodsError(null);
     setPaymentSelection('');
-    Promise.allSettled([fetchShippingProvinces(), fetchPaymentMethods()])
-      .then(([provinceResult, paymentResult]) => {
+    fetchPaymentMethods()
+      .then((paymentRows) => {
         if (cancelled) return;
-        if (provinceResult.status === 'fulfilled') setProvinces(provinceResult.value);
-        else {
-          setProvinces([]);
-          setShippingError(provinceResult.reason instanceof Error ? provinceResult.reason.message : 'Daftar provinsi tidak dapat dimuat.');
-        }
-        if (paymentResult.status === 'fulfilled') {
-          const paymentRows = paymentResult.value;
-          setPaymentMode(paymentRows.mode);
-          setMethods(paymentRows.methods);
-          const firstQris = paymentRows.methods.find(isQris);
-          const firstMethod = paymentRows.methods[0];
-          setPaymentSelection(firstQris ? 'qris' : firstMethod && !isQris(firstMethod) ? paymentMethodValue(firstMethod) : '');
-        } else {
-          setPaymentMode(null);
-          setMethods([]);
-          setMethodsError(paymentResult.reason instanceof Error ? paymentResult.reason.message : 'Metode pembayaran tidak dapat dimuat.');
-        }
+        setPaymentMode(paymentRows.mode);
+        setMethods(paymentRows.methods);
+        const firstQris = paymentRows.methods.find(isQris);
+        const firstMethod = paymentRows.methods[0];
+        setPaymentSelection(firstQris ? 'qris' : firstMethod && !isQris(firstMethod) ? paymentMethodValue(firstMethod) : '');
       })
       .catch((cause) => {
-        if (!cancelled) setMethodsError(cause instanceof Error ? cause.message : 'Checkout tidak dapat dimuat.');
+        if (cancelled) return;
+        setPaymentMode(null);
+        setMethods([]);
+        setMethodsError(cause instanceof Error ? cause.message : 'Metode pembayaran tidak dapat dimuat.');
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -127,28 +117,36 @@ export function CommerceCheckoutModal({
   }, [open]);
 
   useEffect(() => {
-    if (!open || !provinceId) {
-      setCities([]);
-      setCitiesLoading(false);
+    const query = destinationQuery.trim();
+    if (!open || selectedDestination || query.length < 3) {
+      setDestinations([]);
+      setDestinationsLoading(false);
+      setDestinationsError(null);
       return;
     }
     let cancelled = false;
-    setCitiesLoading(true);
-    setShippingError(null);
-    fetchShippingCities(provinceId)
-      .then((rows) => {
-        if (!cancelled) setCities(rows);
-      })
-      .catch((cause) => {
-        if (!cancelled) setShippingError(cause instanceof Error ? cause.message : 'Daftar kota tidak dapat dimuat.');
-      })
-      .finally(() => {
-        if (!cancelled) setCitiesLoading(false);
-      });
+    const timer = window.setTimeout(() => {
+      setDestinationsLoading(true);
+      setDestinationsError(null);
+      searchShippingDestinations(query)
+        .then((rows) => {
+          if (!cancelled) setDestinations(rows);
+        })
+        .catch((cause) => {
+          if (!cancelled) {
+            setDestinations([]);
+            setDestinationsError(cause instanceof Error ? cause.message : 'Tujuan pengiriman tidak dapat dimuat.');
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setDestinationsLoading(false);
+        });
+    }, 400);
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
     };
-  }, [open, provinceId]);
+  }, [open, destinationQuery, selectedDestination]);
 
   useEffect(() => {
     if (!open || !destination || !weight) {
@@ -218,7 +216,6 @@ export function CommerceCheckoutModal({
     };
   }, [open, result, status, reconciliationRequired]);
 
-  const selectedCity = cities.find((city) => city.id === destination);
   const selectedQuote = quotes.find((quote) => quote.service === service);
   const totals = useMemo(() => calculateCartTotals(items), [items]);
   const grandTotal = calculateCheckoutTotal(totals.total, selectedQuote?.cost || 0);
@@ -229,8 +226,8 @@ export function CommerceCheckoutModal({
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (!items.length || submitting) return;
-    if (!selectedQuote || !selectedCity) {
-      setError('Pilih kota tujuan dan layanan pengiriman terlebih dahulu.');
+    if (!selectedQuote || !selectedDestination) {
+      setError('Pilih tujuan pengiriman dan layanan pengiriman terlebih dahulu.');
       return;
     }
     if (!paymentSelection) {
@@ -246,9 +243,9 @@ export function CommerceCheckoutModal({
         email,
         phone,
         address,
-        city: `${selectedCity.type} ${selectedCity.name}`,
-        postal,
-        destination: selectedCity.id,
+        city: selectedDestination.city || selectedDestination.label,
+        postal: selectedDestination.postalCode || postal,
+        destination: selectedDestination.id,
         weight: Number(weight),
         courier,
         service: selectedQuote.service,
@@ -284,7 +281,9 @@ export function CommerceCheckoutModal({
     setPhone('');
     setAddress('');
     setPostal('');
-    setProvinceId('');
+    setDestinationQuery('');
+    setDestinations([]);
+    setSelectedDestination(null);
     setDestination('');
     setQuotes([]);
     setService('');
@@ -324,7 +323,7 @@ export function CommerceCheckoutModal({
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Pesanan {result.orderNumber}</p>
             <h2 className="font-editorial mb-2 mt-1 text-3xl font-semibold text-ink">Pembayaran</h2>
             <p className="mb-5 text-sm text-foreground/75">
-              Status: <strong>{status}</strong>. {result.mode === 'sandbox' ? 'Mode sandbox, tidak ada pembayaran nyata.' : 'Mode production.'}
+              Status: <strong>{status}</strong>. {result.mode === 'sandbox' ? 'Mode developer (sandbox), tidak ada pembayaran nyata.' : 'Mode production.'}
             </p>
             {result.accessToken && <p className="mb-5 text-xs text-muted">Pembayaran tamu pending tersimpan di sesi browser ini agar dapat dilanjutkan.</p>}
             <div className="mb-5 rounded-xl border border-line bg-background p-5">
@@ -386,7 +385,7 @@ export function CommerceCheckoutModal({
             <div className="border-b border-line p-6 sm:p-8 md:border-b-0 md:border-r">
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Checkout LOCAPOLA</p>
               <h2 className="font-editorial mt-1 text-2xl font-semibold text-ink">Pengiriman &amp; Pembayaran</h2>
-              {paymentMode && <p className="mt-2 text-xs font-medium text-muted">{paymentMode === 'sandbox' ? 'Mode sandbox — transaksi dan pembayaran bersifat simulasi.' : 'Mode production — pembayaran nyata.'}</p>}
+              {paymentMode && <p className="mt-2 text-xs font-medium text-muted">{paymentMode === 'sandbox' ? 'Mode developer (sandbox) — transaksi dan pembayaran bersifat simulasi.' : 'Mode production — pembayaran nyata.'}</p>}
               <form onSubmit={handleSubmit} className="mt-4 grid grid-cols-1 gap-3.5">
                 <div>
                   <label htmlFor="commerce-name" className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Nama Lengkap *</label>
@@ -406,21 +405,71 @@ export function CommerceCheckoutModal({
                   <label htmlFor="commerce-address" className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Alamat Pengiriman *</label>
                   <textarea id="commerce-address" required rows={2} maxLength={500} value={address} onChange={(event) => setAddress(event.target.value)} className="field-control w-full" placeholder="Nama jalan, nomor rumah, kecamatan" />
                 </div>
-                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                  <div>
-                    <label htmlFor="commerce-province" className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Provinsi *</label>
-                    <select id="commerce-province" required value={provinceId} onChange={(event) => { setProvinceId(event.target.value); setDestination(''); setQuotes([]); setService(''); }} className="field-control w-full" disabled={loading}>
-                      <option value="">Pilih provinsi</option>
-                      {provinces.map((province) => <option key={province.id} value={province.id}>{province.name}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <label htmlFor="commerce-city" className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Kota / Kabupaten *</label>
-                    <select id="commerce-city" required value={destination} onChange={(event) => setDestination(event.target.value)} className="field-control w-full" disabled={!provinceId || citiesLoading}>
-                      <option value="">{citiesLoading ? 'Memuat kota…' : 'Pilih kota'}</option>
-                      {cities.map((city) => <option key={city.id} value={city.id}>{city.type} {city.name}</option>)}
-                    </select>
-                  </div>
+                        <div>
+                  <label htmlFor="commerce-destination" className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Kecamatan / Kota Tujuan *</label>
+                  {selectedDestination ? (
+                    <div className="flex items-start justify-between gap-3 rounded-xl border border-line bg-background p-3">
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-ink">{selectedDestination.label}</p>
+                        <p className="mt-0.5 text-xs text-muted">Tujuan pengiriman terpilih</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedDestination(null);
+                          setDestination('');
+                          setDestinationQuery('');
+                          setQuotes([]);
+                          setService('');
+                        }}
+                        className="shrink-0 text-xs font-semibold underline underline-offset-2"
+                      >
+                        Ganti
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <input
+                        id="commerce-destination"
+                        required
+                        autoComplete="off"
+                        value={destinationQuery}
+                        onChange={(event) => setDestinationQuery(event.target.value)}
+                        className="field-control w-full"
+                        placeholder="Cari kecamatan atau kota, contoh: Semarang"
+                        aria-describedby="commerce-destination-hint"
+                      />
+                      <p id="commerce-destination-hint" className="mt-1 text-xs text-muted">Ketik minimal 3 huruf lalu pilih salah satu hasil.</p>
+                      {destinationsLoading && <p className="mt-2 text-xs text-muted">Mencari tujuan…</p>}
+                      {destinationsError && <p className="mt-2 text-xs text-red-700">{destinationsError}</p>}
+                      {!destinationsLoading && !destinationsError && destinationQuery.trim().length >= 3 && destinations.length === 0 && (
+                        <p className="mt-2 text-xs text-muted">Tujuan tidak ditemukan. Coba nama kecamatan atau kota lain.</p>
+                      )}
+                      {destinations.length > 0 && (
+                        <ul className="mt-2 max-h-48 space-y-1 overflow-y-auto rounded-xl border border-line bg-background p-1">
+                          {destinations.map((row) => (
+                            <li key={row.id}>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedDestination(row);
+                                  setDestination(row.id);
+                                  if (row.postalCode) setPostal(row.postalCode);
+                                  setDestinations([]);
+                                  setQuotes([]);
+                                  setService('');
+                                  setShippingError(null);
+                                }}
+                                className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-surface-2 focus-visible:bg-surface-2"
+                              >
+                                {row.label}
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </>
+                  )}
                 </div>
                 <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
                   <div>

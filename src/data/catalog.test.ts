@@ -290,3 +290,15 @@ test('all local catalog and editorial image references exist', () => {
     assert.ok(fs.existsSync(filePath), `Missing local image: ${imagePath}`);
   }
 });
+
+test('every product description follows the structured seller format', () => {
+  for (const product of PRODUCTS) {
+    const description = product.description;
+    assert.ok(description.startsWith(`${product.name}`), `${product.id} must open with the product name`);
+    assert.match(description, /\n\n/, `${product.id} must keep paragraph line breaks`);
+    assert.match(description, /\n- /, `${product.id} must list measurements as bullets`);
+    assert.match(description, /(Ukuran|Size|Atasan|Celana)/, `${product.id} must include a size section`);
+    assert.ok(description.includes('Wajib video unboxing'), `${product.id} must include the unboxing note`);
+    assert.ok(description.length <= 1000, `${product.id} exceeds the 1000-character admin limit`);
+  }
+});

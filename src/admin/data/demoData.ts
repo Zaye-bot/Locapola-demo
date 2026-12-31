@@ -43,13 +43,6 @@ export const DEMO_IDENTITIES: DemoIdentity[] = [
     label: 'Admin',
     description: 'Produk, pesanan, stok, dan pengaturan toko',
   },
-  {
-    id: 'demo-staff',
-    email: 'staff@demo.locapola',
-    password: 'demo-staff',
-    label: 'Staff',
-    description: 'Stok, pesanan, dan pengembalian saja',
-  },
 ];
 
 const ISO = (offsetDays: number) =>
@@ -65,7 +58,7 @@ function buildProducts(): ProductRecord[] {
         color,
         size,
         price: product.price,
-        stock: product.id === 'aster-blouse' ? 1 : [12, 4, 18, 2, 9, 25, 3, 14][(index * 2 + cIdx + sIdx) % 8],
+        stock: 0,
         isActive: true,
       }))
     );
@@ -100,193 +93,9 @@ export function createDemoDataStore(): DemoDataStore {
       status: 'Active',
       lastLoginAt: ISO(-2),
     },
-    {
-      id: 'demo-staff',
-      name: 'Dika',
-      email: 'staff@demo.locapola',
-      role: 'Staff',
-      status: 'Active',
-      lastLoginAt: ISO(-3),
-    },
   ];
 
   const products = buildProducts();
-  const firstVariant = products[0].variants[0];
-  const secondVariant = products[1].variants[0];
-  const thirdVariant = products[2].variants[1] ?? products[2].variants[0];
-
-  const movements: StockMovement[] = [
-    {
-      id: 'demo-mov-001',
-      variantId: firstVariant.id,
-      productName: products[0].name,
-      variantLabel: `${firstVariant.color} / ${firstVariant.size}`,
-      delta: 20,
-      beforeStock: 0,
-      afterStock: 20,
-      reason: 'Initial stock',
-      actorName: 'Rani',
-      actorRole: 'Admin',
-      createdAt: ISO(-12),
-      referenceType: 'system',
-    },
-    {
-      id: 'demo-mov-002',
-      variantId: firstVariant.id,
-      productName: products[0].name,
-      variantLabel: `${firstVariant.color} / ${firstVariant.size}`,
-      delta: -8,
-      beforeStock: 20,
-      afterStock: 12,
-      reason: 'Order reserved',
-      actorName: 'Sistem',
-      actorRole: 'Admin',
-      createdAt: ISO(-5),
-      referenceType: 'order',
-      referenceId: 'LC-2026-0104',
-    },
-    {
-      id: 'demo-mov-003',
-      variantId: secondVariant.id,
-      productName: products[1].name,
-      variantLabel: `${secondVariant.color} / ${secondVariant.size}`,
-      delta: -2,
-      beforeStock: 6,
-      afterStock: 4,
-      reason: 'Damaged',
-      note: 'DEMO: catatan kerusakan saat sortir',
-      actorName: 'Dika',
-      actorRole: 'Staff',
-      createdAt: ISO(-2),
-      referenceType: 'manual',
-    },
-  ];
-
-  const orders: OrderRecord[] = [
-    {
-      id: 'demo-order-001',
-      orderNumber: 'LC-2026-0104',
-      customerId: 'demo-cust-001',
-      customerName: 'Nadia Putri',
-      customerPhone: '0812-0000-0001',
-      customerEmail: 'nadia@demo.example',
-      address: 'Jl. Contoh No. 1, Jakarta (alamat DEMO)',
-      items: [
-        {
-          variantId: firstVariant.id,
-          productName: products[0].name,
-          variantLabel: `${firstVariant.color} / ${firstVariant.size}`,
-          qty: 2,
-          price: firstVariant.price,
-        },
-      ],
-      subtotal: firstVariant.price * 2,
-      shippingFee: 15000,
-      total: firstVariant.price * 2 + 15000,
-      status: 'Paid',
-      paymentStatus: 'Paid',
-      shippingStatus: 'Not Shipped',
-      createdAt: ISO(-5),
-      updatedAt: ISO(-5),
-    },
-    {
-      id: 'demo-order-002',
-      orderNumber: 'LC-2026-0105',
-      customerId: 'demo-cust-002',
-      customerName: 'Arga Pratama',
-      customerPhone: '0812-0000-0002',
-      customerEmail: 'arga@demo.example',
-      address: 'Jl. Contoh No. 2, Bandung (alamat DEMO)',
-      items: [
-        {
-          variantId: secondVariant.id,
-          productName: products[1].name,
-          variantLabel: `${secondVariant.color} / ${secondVariant.size}`,
-          qty: 1,
-          price: secondVariant.price,
-        },
-        {
-          variantId: thirdVariant.id,
-          productName: products[2].name,
-          variantLabel: `${thirdVariant.color} / ${thirdVariant.size}`,
-          qty: 1,
-          price: thirdVariant.price,
-        },
-      ],
-      subtotal: secondVariant.price + thirdVariant.price,
-      shippingFee: 20000,
-      total: secondVariant.price + thirdVariant.price + 20000,
-      status: 'Pending Payment',
-      paymentStatus: 'Awaiting Payment',
-      shippingStatus: 'Not Shipped',
-      createdAt: ISO(-1),
-      updatedAt: ISO(-1),
-    },
-    {
-      id: 'demo-order-003',
-      orderNumber: 'LC-2026-0103',
-      customerId: 'demo-cust-001',
-      customerName: 'Nadia Putri',
-      customerPhone: '0812-0000-0001',
-      customerEmail: 'nadia@demo.example',
-      address: 'Jl. Contoh No. 1, Jakarta (alamat DEMO)',
-      items: [
-        {
-          variantId: secondVariant.id,
-          productName: products[1].name,
-          variantLabel: `${secondVariant.color} / ${secondVariant.size}`,
-          qty: 1,
-          price: secondVariant.price,
-        },
-      ],
-      subtotal: secondVariant.price,
-      shippingFee: 15000,
-      total: secondVariant.price + 15000,
-      status: 'Return Requested',
-      paymentStatus: 'Paid',
-      shippingStatus: 'Delivered',
-      createdAt: ISO(-9),
-      updatedAt: ISO(-2),
-    },
-  ];
-
-  const customers: CustomerRecord[] = [
-    {
-      id: 'demo-cust-001',
-      name: 'Nadia Putri',
-      email: 'nadia@demo.example',
-      phone: '0812-0000-0001',
-      address: 'Jl. Contoh No. 1, Jakarta (alamat DEMO)',
-      totalOrders: 2,
-      totalSpent: firstVariant.price * 2 + 15000 + secondVariant.price + 15000,
-      lastOrderAt: ISO(-5),
-    },
-    {
-      id: 'demo-cust-002',
-      name: 'Arga Pratama',
-      email: 'arga@demo.example',
-      phone: '0812-0000-0002',
-      address: 'Jl. Contoh No. 2, Bandung (alamat DEMO)',
-      totalOrders: 1,
-      totalSpent: secondVariant.price + thirdVariant.price + 20000,
-      lastOrderAt: ISO(-1),
-    },
-  ];
-
-  const returns: ReturnCase[] = [
-    {
-      id: 'demo-return-001',
-      orderId: 'demo-order-003',
-      orderNumber: 'LC-2026-0103',
-      customerName: 'Nadia Putri',
-      reason: 'Ukuran tidak cocok',
-      items: orders[2].items,
-      requestedAt: ISO(-2),
-      inspectionStatus: 'Pending',
-      restocked: false,
-      refundStatus: 'None',
-    },
-  ];
 
   const content: ContentBlock[] = [
     {
@@ -312,31 +121,6 @@ export function createDemoDataStore(): DemoDataStore {
       body: 'Kebijakan pengembalian menunggu konfirmasi pemilik. (Teks DEMO)',
       updatedAt: ISO(-20),
       updatedBy: 'Locapola Owner',
-    },
-  ];
-
-  const auditLog: AuditLogRecord[] = [
-    {
-      id: 'demo-audit-001',
-      action: 'stock.adjust',
-      entityType: 'variant',
-      entityId: secondVariant.id,
-      summary: 'Penyesuaian stok -2 (Damaged) pada Aster Blouse',
-      actorName: 'Dika',
-      actorRole: 'Staff',
-      createdAt: ISO(-2),
-      metadata: { before: 6, after: 4, delta: -2, mode: 'DEMO' },
-    },
-    {
-      id: 'demo-audit-002',
-      action: 'order.status_transition',
-      entityType: 'order',
-      entityId: 'demo-order-003',
-      summary: 'Status order LC-2026-0103 -> Return Requested',
-      actorName: 'Rani',
-      actorRole: 'Admin',
-      createdAt: ISO(-2),
-      metadata: { mode: 'DEMO' },
     },
   ];
 
@@ -373,12 +157,12 @@ export function createDemoDataStore(): DemoDataStore {
   return {
     admins,
     products,
-    movements,
-    orders,
-    returns,
-    customers,
+    movements: [],
+    orders: [],
+    returns: [],
+    customers: [],
     content,
-    auditLog,
+    auditLog: [],
     settings,
     shippingMethods,
     sequence: 100,

@@ -27,19 +27,6 @@ export const ROLE_PERMISSIONS: Record<AdminRole, PermissionSet> = {
     canViewAuditLog: true,
     canManageSettings: true,
   },
-  Staff: {
-    canViewDashboard: true,
-    canManageProducts: false,
-    canManageStock: true,
-    canManageOrders: true,
-    canManageCustomers: false,
-    canManageContent: false,
-    canManageShipping: false,
-    canManagePromotions: false,
-    canManageAdmins: false,
-    canViewAuditLog: false,
-    canManageSettings: false,
-  },
 };
 
 export function hasPermission(role: AdminRole, permission: keyof PermissionSet): boolean {
@@ -49,5 +36,4 @@ export function hasPermission(role: AdminRole, permission: keyof PermissionSet):
 export const ROLE_LABELS: Record<AdminRole, string> = {
   Owner: 'Owner',
   Admin: 'Admin',
-  Staff: 'Staff',
 };

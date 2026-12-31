@@ -8,7 +8,6 @@ import type { FitProduct } from '../../fit/recommendation';
 const owner: AdminUser = {
   id: 'owner-1', name: 'Owner', email: 'owner@example.test', role: 'Owner', status: 'Active',
 };
-const staff: AdminUser = { ...owner, id: 'staff-1', role: 'Staff' };
 
 class FakeQuery {
   private filters: Array<[string, unknown]> = [];
@@ -132,13 +131,6 @@ describe('Supabase admin data adapter', () => {
     assert.equal(db.rpcCalls[0].args.p_idempotency_key, 'stock-test');
     assert.equal('actor' in db.rpcCalls[0].args, false);
     assert.equal('p_actor' in db.rpcCalls[0].args, false);
-  });
-
-  it('rejects a staff product mutation before calling RPC', async () => {
-    const db = new FakeSupabase(catalogTables());
-    const service = new SupabaseAdminDataService(db.asClient());
-    await assert.rejects(service.setProductStatus('product-1', 'Draft', staff), /tidak memiliki izin/i);
-    assert.equal(db.rpcCalls.length, 0);
   });
 
   it('saves Fit Assistant data against the resolved database product id', async () => {

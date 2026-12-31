@@ -454,7 +454,7 @@
 }
 
 .shell-container {
-  max-width: 88rem;
+  max-width: none;
   margin-inline: auto;
   width: 100%;
 }
@@ -686,6 +686,7 @@ select.field-control option {
 .cat-active .cat-underline::after {
   transform: scaleX(1);
 }
+
 
 .glass {
   background: var(--locapola-card);

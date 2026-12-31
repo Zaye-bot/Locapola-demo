@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAsyncData } from '../lib/useAsyncData';
 import { formatIDR } from '../lib/format';
 import { FitDataEditor, createEmptyFitProduct } from '../components/FitDataEditor';
@@ -8,13 +8,16 @@ import {
   createSiteProduct,
   deleteProductImage,
   listSiteCategories,
+  listSiteProductVariants,
   listSiteProducts,
   setPrimaryProductImage,
   updateSiteProduct,
   uploadProductImage,
+  validateProductImageFile,
   type SiteCategory,
   type SiteImage,
   type SiteProduct,
+  type SiteVariant,
 } from '../lib/siteApi';
 import {
   productPublishIssues,
@@ -51,6 +54,33 @@ function emptyVariant(): SiteVariantDraft {
   return { colorName: '', sizeName: '' };
 }
 
+type PendingProductImage = {
+  key: string;
+  file: File;
+  previewUrl: string;
+  variantIndex: number | null;
+};
+
+function resolveCreatedVariantIds(drafts: SiteVariantDraft[], created: SiteVariant[]): Array<string | null> {
+  const normalize = (colorName: string, sizeName: string) =>
+    `${colorName.trim().toLowerCase()}\u0000${sizeName.trim().toLowerCase()}`;
+  const byKey = new Map(created.map((variant) => [normalize(variant.colorName, variant.sizeName), variant.id]));
+  const used = new Set<string>();
+  return drafts.map((draft, index) => {
+    const matched = byKey.get(normalize(draft.colorName, draft.sizeName));
+    if (matched && !used.has(matched)) {
+      used.add(matched);
+      return matched;
+    }
+    const fallback = created[index]?.id;
+    if (fallback && !used.has(fallback)) {
+      used.add(fallback);
+      return fallback;
+    }
+    return null;
+  });
+}
+
 export function CatalogPage({ isDemo = false, actor }: { isDemo?: boolean; actor?: AdminUser }) {
   const { data, loading, error, reload } = useAsyncData(async () => {
     if (isDemo) {
@@ -73,12 +103,14 @@ export function CatalogPage({ isDemo = false, actor }: { isDemo?: boolean; actor
   );
   const editing = products.find((product) => product.id === editingId) ?? null;
 
-  const handleCreated = (productId: string) => {
+  const handleCreated = (productId: string, feedback?: Feedback) => {
     setCreateOpen(false);
     setEditingId(productId);
-    setPageFeedback({
-      success: 'Draft produk dibuat. Lengkapi foto dan detail, lalu terbitkan ketika sudah siap.',
-    });
+    setPageFeedback(
+      feedback ?? {
+        success: 'Draft produk dibuat. Lengkapi foto dan detail, lalu terbitkan ketika sudah siap.',
+      },
+    );
     reload();
   };
 
@@ -226,7 +258,7 @@ function ProductCreateModal({
 }: {
   categories: SiteCategory[];
   onClose: () => void;
-  onCreated: (productId: string) => void;
+  onCreated: (productId: string, feedback?: Feedback) => void;
 }) {
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
@@ -234,11 +266,74 @@ function ProductCreateModal({
   const [description, setDescription] = useState('');
   const [detail, setDetail] = useState('');
   const [variants, setVariants] = useState<SiteVariantDraft[]>([emptyVariant()]);
+  const [pendingImages, setPendingImages] = useState<PendingProductImage[]>([]);
   const [feedback, setFeedback] = useState<Feedback>({});
   const [saving, setSaving] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const pendingImagesRef = useRef<PendingProductImage[]>([]);
+
+  useEffect(() => {
+    pendingImagesRef.current = pendingImages;
+  }, [pendingImages]);
+
+  useEffect(
+    () => () => {
+      pendingImagesRef.current.forEach((image) => URL.revokeObjectURL(image.previewUrl));
+    },
+    [],
+  );
 
   const updateVariant = (index: number, field: keyof SiteVariantDraft, value: string) => {
     setVariants((current) => current.map((variant, i) => (i === index ? { ...variant, [field]: value } : variant)));
+  };
+
+  const removeVariant = (index: number) => {
+    setVariants((current) => current.filter((_, i) => i !== index));
+    setPendingImages((current) =>
+      current.map((image) => {
+        if (image.variantIndex === null) return image;
+        if (image.variantIndex === index) return { ...image, variantIndex: null };
+        if (image.variantIndex > index) return { ...image, variantIndex: image.variantIndex - 1 };
+        return image;
+      }),
+    );
+  };
+
+  const addFiles = (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    setFeedback({});
+    const accepted: PendingProductImage[] = [];
+    const rejected: string[] = [];
+    for (const file of Array.from(files)) {
+      try {
+        validateProductImageFile(file);
+        accepted.push({
+          key: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          file,
+          previewUrl: URL.createObjectURL(file),
+          variantIndex: null,
+        });
+      } catch (err) {
+        rejected.push(`${file.name}: ${err instanceof Error ? err.message : 'File tidak valid.'}`);
+      }
+    }
+    if (accepted.length > 0) setPendingImages((current) => [...current, ...accepted]);
+    if (rejected.length > 0) setFeedback({ error: rejected.join(' ') });
+    if (fileRef.current) fileRef.current.value = '';
+  };
+
+  const updateImageVariant = (key: string, variantIndex: number | null) => {
+    setPendingImages((current) =>
+      current.map((image) => (image.key === key ? { ...image, variantIndex } : image)),
+    );
+  };
+
+  const removePendingImage = (key: string) => {
+    setPendingImages((current) => {
+      const removed = current.find((image) => image.key === key);
+      if (removed) URL.revokeObjectURL(removed.previewUrl);
+      return current.filter((image) => image.key !== key);
+    });
   };
 
   const create = async () => {
@@ -248,8 +343,9 @@ function ProductCreateModal({
       return;
     }
     setSaving(true);
+    let productId: string | null = null;
     try {
-      const productId = await createSiteProduct({
+      productId = await createSiteProduct({
         name,
         categoryId,
         price: Number(price),
@@ -257,9 +353,29 @@ function ProductCreateModal({
         detail,
         variants,
       });
-      onCreated(productId);
+      let uploadedCount = 0;
+      if (pendingImages.length > 0) {
+        const createdVariants = await listSiteProductVariants(productId);
+        const variantIds = resolveCreatedVariantIds(variants, createdVariants);
+        for (const image of pendingImages) {
+          const variantId = image.variantIndex === null ? null : variantIds[image.variantIndex] ?? null;
+          await uploadProductImage(productId, image.file, variantId);
+          uploadedCount += 1;
+        }
+      }
+      onCreated(
+        productId,
+        uploadedCount > 0
+          ? { success: `Draft produk dibuat dengan ${uploadedCount} foto. Lengkapi detail lalu terbitkan ketika sudah siap.` }
+          : undefined,
+      );
     } catch (err) {
-      setFeedback({ error: err instanceof Error ? err.message : 'Gagal membuat draft produk.' });
+      const message = err instanceof Error ? err.message : 'Gagal membuat draft produk.';
+      if (productId) {
+        onCreated(productId, { error: `Draft produk dibuat, tetapi unggah foto gagal: ${message}` });
+      } else {
+        setFeedback({ error: message });
+      }
     } finally {
       setSaving(false);
     }
@@ -271,7 +387,7 @@ function ProductCreateModal({
         <InlineAlert {...feedback} />
         <p className="rounded-xl border border-line bg-surface/40 px-3 py-3 text-xs leading-relaxed text-muted">
           Produk akan disimpan sebagai <strong>draft</strong> dan belum tampil di website. Stok setiap varian awalnya 0.
-          Lengkapi foto pada editor berikutnya sebelum menekan Terbitkan.
+          Kamu bisa menambahkan foto sekarang dan mengatur variannya, atau melengkapinya pada editor berikutnya.
         </p>
 
         <Field label="Nama produk *">
@@ -365,12 +481,77 @@ function ProductCreateModal({
                   variant="ghost"
                   className="mt-2 min-h-11 px-2"
                   disabled={variants.length === 1}
-                  onClick={() => setVariants((current) => current.filter((_, i) => i !== index))}
+                  onClick={() => removeVariant(index)}
                 >
                   Hapus varian ini
                 </Button>
               </div>
             ))}
+          </div>
+        </section>
+
+        <section className="rounded-xl border border-line p-3">
+          <h3 className="text-xs font-semibold text-ink">Foto produk (opsional)</h3>
+          <p className="mt-1 text-[11px] text-muted">
+            Tambahkan foto sekarang atau nanti di editor. Setiap foto bisa diatur tampil untuk semua varian atau varian
+            tertentu. Foto pertama menjadi foto utama.
+          </p>
+          {pendingImages.length > 0 && (
+            <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+              {pendingImages.map((image, index) => (
+                <li key={image.key} className="overflow-hidden rounded-xl border border-line bg-surface/40">
+                  <div className="aspect-[4/3] w-full bg-surface/60">
+                    <img src={image.previewUrl} alt="" className="h-full w-full object-cover" />
+                  </div>
+                  <div className="space-y-2 p-2">
+                    <p className="truncate text-[11px] text-muted">{image.file.name}</p>
+                    <label className="block">
+                      <span className="mb-1 block text-[11px] font-medium text-ink">Tampil untuk varian</span>
+                      <select
+                        aria-label={`Varian untuk foto ${index + 1}`}
+                        value={image.variantIndex === null ? '' : String(image.variantIndex)}
+                        onChange={(event) =>
+                          updateImageVariant(image.key, event.target.value === '' ? null : Number(event.target.value))
+                        }
+                        disabled={saving}
+                        className={inputClass}
+                      >
+                        <option value="">Semua varian</option>
+                        {variants.map((variant, variantIndex) => (
+                          <option key={variantIndex} value={variantIndex}>
+                            {variant.colorName.trim() || 'Tanpa warna'} · {variant.sizeName.trim() || `Varian ${variantIndex + 1}`}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <Button
+                      variant="ghost"
+                      className="min-h-11 w-full px-2"
+                      disabled={saving}
+                      onClick={() => removePendingImage(image.key)}
+                    >
+                      Hapus foto
+                    </Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="mt-3">
+            <Field
+              label="Pilih foto"
+              hint="Format JPG, PNG, atau WebP, maksimal 5 MB per foto. Bisa pilih beberapa foto sekaligus."
+            >
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                disabled={saving}
+                onChange={(e) => addFiles(e.target.files)}
+                className="block w-full text-xs file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-xl file:border file:border-line file:bg-card file:px-3.5 file:py-2 file:text-xs file:font-medium file:text-ink hover:file:bg-surface disabled:opacity-50"
+              />
+            </Field>
           </div>
         </section>
       </div>

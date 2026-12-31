@@ -245,6 +245,22 @@ export async function listProductImages(productId: string): Promise<SiteImage[]>
   return (data ?? []) as SiteImage[];
 }
 
+export async function listSiteProductVariants(productId: string): Promise<SiteVariant[]> {
+  const { data, error } = await client()
+    .from('product_variants')
+    .select('id,color_name,size_name,sort_order')
+    .eq('product_id', productId)
+    .eq('is_active', true)
+    .order('sort_order', { ascending: true });
+  if (error) throw friendlyError(error, 'Gagal memuat varian produk.');
+  return ((data ?? []) as Array<{ id: string; color_name: string; size_name: string; sort_order: number }>).map((row) => ({
+    id: row.id,
+    colorName: row.color_name,
+    sizeName: row.size_name,
+    sortOrder: row.sort_order,
+  }));
+}
+
 function extensionFor(file: File): string {
   if (file.type === 'image/png') return 'png';
   if (file.type === 'image/webp') return 'webp';
@@ -270,17 +286,21 @@ async function validateFileContent(file: File): Promise<void> {
   if (!valid) throw new Error('File bukan gambar yang valid. Unggah file JPG, PNG, atau WebP yang asli.');
 }
 
-export async function uploadProductImage(
-  productId: string,
-  file: File,
-  variantId: string | null = null
-): Promise<SiteImage[]> {
+export function validateProductImageFile(file: File): void {
   if (!ALLOWED_TYPES.includes(file.type)) {
     throw new Error('Format foto harus JPG, PNG, atau WebP.');
   }
   if (file.size > MAX_UPLOAD_BYTES) {
     throw new Error('Ukuran foto terlalu besar (maksimal 5 MB).');
   }
+}
+
+export async function uploadProductImage(
+  productId: string,
+  file: File,
+  variantId: string | null = null
+): Promise<SiteImage[]> {
+  validateProductImageFile(file);
   await validateFileContent(file);
   const db = client();
   const objectPath = `${productId}/${Date.now()}-${randomId()}.${extensionFor(file)}`;

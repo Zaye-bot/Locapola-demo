@@ -1,36 +1,22 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
-import type { LookbookItem, Product } from '../data/catalog';
+import type { LookbookItem } from '../data/catalog';
 import { Breadcrumb } from '../components/Breadcrumb';
 import { LookbookSection } from '../components/LookbookSection';
-import { CategorySpread } from '../components/CategorySpread';
 import { productPath } from '../lib/routes';
 
 interface CollectionPageProps {
-  products: Product[];
   lookbookItems: LookbookItem[];
   onOpenLightbox: (index: number) => void;
   onNavigate: (path: string) => void;
-  onSelectCategory: (category: 'Tops' | 'Outerwear' | 'Bottoms') => void;
 }
 
 export function CollectionPage({
-  products,
   lookbookItems,
   onOpenLightbox,
   onNavigate,
-  onSelectCategory,
 }: CollectionPageProps) {
-  const slides = useMemo(() => {
-    const combined: LookbookItem[] = [...lookbookItems];
-    for (const product of products) {
-      const src = product.img || product.images[0];
-      if (src && !combined.some((item) => item.src === src)) {
-        combined.push({ src, cap: product.name, productId: product.id });
-      }
-    }
-    return combined;
-  }, [lookbookItems, products]);
+  const slides = lookbookItems;
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -70,7 +56,7 @@ export function CollectionPage({
       />
 
       <section className="bg-background">
-        <div className="shell-container px-5 pb-10 pt-8 sm:px-8 sm:pt-10">
+        <div className="shell-container px-5 pb-8 pt-6 sm:px-8 sm:pt-8">
           <p className="text-[11px] font-medium tracking-[0.12em] text-muted">Koleksi</p>
           <h1 className="font-editorial mt-3 max-w-[16ch] text-[2.5rem] font-semibold leading-[1.03] tracking-[-0.02em] text-ink sm:text-[3.5rem]">
             Gaya di setiap momen.
@@ -106,12 +92,12 @@ export function CollectionPage({
                   key={activeSlide.src}
                   src={activeSlide.src}
                   alt={activeSlide.cap}
-                  width={1350}
-                  height={844}
+                  width={1122}
+                  height={1402}
                   loading="eager"
                   decoding="async"
                   referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover object-[center_22%]"
+                  className="h-full w-full object-cover object-[center_25%]"
                 />
               </button>
             )}
@@ -132,7 +118,7 @@ export function CollectionPage({
                     event.preventDefault();
                     onNavigate(productPath(activeSlide.productId));
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-chalk/60 bg-graphite/40 px-4 py-2 text-xs font-medium text-chalk backdrop-blur-none transition-colors hover:bg-chalk hover:text-graphite"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-chalk/60 bg-graphite/40 px-4 py-2 text-xs font-medium text-chalk transition-colors hover:bg-chalk hover:text-graphite"
                 >
                   Lihat produk
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -182,8 +168,6 @@ export function CollectionPage({
       </section>
 
       <LookbookSection items={lookbookItems} onOpenLightbox={onOpenLightbox} />
-
-      <CategorySpread onSelectCategory={onSelectCategory} />
     </>
   );
 }

@@ -297,6 +297,10 @@ function ProductCard({
       <div className="relative aspect-[4/5] overflow-hidden bg-surface">
         <a
           href={productPath(product.id)}
+          onClick={(event) => {
+            event.preventDefault();
+            onOpenProduct(product);
+          }}
           aria-label={`Lihat detail ${product.name}`}
           className="block h-full w-full"
         >
@@ -335,6 +339,10 @@ function ProductCard({
       <div className="flex flex-1 flex-col gap-1 p-3">
         <a
           href={productPath(product.id)}
+          onClick={(event) => {
+            event.preventDefault();
+            onOpenProduct(product);
+          }}
           className="block"
           aria-label={`Lihat detail ${product.name}`}
         >

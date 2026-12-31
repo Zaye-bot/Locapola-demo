@@ -115,7 +115,7 @@ export function Lightbox({ index, items, onClose, onChangeIndex }: LightboxProps
         src={item.src}
         alt={item.cap}
         referrerPolicy="no-referrer"
-        className="max-h-[80vh] max-w-[min(90vw,56rem)] rounded-[1.25rem] object-contain"
+        className="max-h-[80vh] max-w-[min(90vw,56rem)] rounded-2xl object-contain"
       />
 
       <button

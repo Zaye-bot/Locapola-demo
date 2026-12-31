@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Menu, X } from 'lucide-react';
 import { BRAND_ASSETS, NAV_ITEMS } from '../data/catalog';
 import { sectionHref } from '../lib/routes';
 import type { AuthUser } from '../lib/auth';
@@ -30,6 +30,7 @@ export function Header({
   onOpenBag,
 }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [adminRole, setAdminRole] = useState<string | null>(null);
   const accountMenuRef = useRef<HTMLDivElement | null>(null);
@@ -76,6 +77,7 @@ export function Header({
   }, [overlay]);
 
   return (
+    <>
     <header
       id="siteHeader"
       className={`site-header sticky top-0 z-40 transition-colors duration-300 ${
@@ -141,6 +143,18 @@ export function Header({
             })}
           </ul>
         </nav>
+
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen(true)}
+          aria-label="Buka menu navigasi"
+          aria-expanded={mobileMenuOpen}
+          className={`grid h-9 w-9 place-items-center rounded-full transition-colors lg:hidden ${
+            transparent ? 'text-chalk/80 hover:bg-white/10 hover:text-chalk' : 'text-muted hover:bg-surface hover:text-ink'
+          }`}
+        >
+          <Menu className="h-5 w-5" aria-hidden="true" />
+        </button>
 
         <div className="header-utilities flex shrink-0 items-center gap-3 sm:gap-5 lg:gap-6">
           {authUser ? (
@@ -223,7 +237,6 @@ export function Header({
             className="header-utility"
           >
             <HeaderUtilityIcon name="search" />
-            <span className="header-utility-label hidden whitespace-nowrap sm:inline">Cari</span>
           </button>
 
           <button
@@ -233,7 +246,6 @@ export function Header({
             className="header-utility"
           >
             <HeaderUtilityIcon name="bag" />
-            <span className="header-utility-label hidden whitespace-nowrap lg:inline">Tas</span>
             <span className="header-utility-count tabular-price">
               {bagCount}
             </span>
@@ -241,5 +253,41 @@ export function Header({
         </div>
       </div>
     </header>
+
+    {mobileMenuOpen && (
+      <div className="fixed inset-0 z-50 lg:hidden">
+        <div className="absolute inset-0 bg-graphite/50" onClick={() => setMobileMenuOpen(false)} aria-hidden="true" />
+        <div className="absolute left-0 top-0 flex h-full w-72 max-w-[85vw] flex-col border-r border-line bg-surface shadow-xl">
+          <div className="flex items-center justify-between border-b border-line px-4 py-3">
+            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">Menu</span>
+            <button type="button" onClick={() => setMobileMenuOpen(false)} aria-label="Tutup menu" className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-ink hover:bg-background">
+              <X size={18} aria-hidden="true" />
+            </button>
+          </div>
+          <nav className="flex-1 overflow-y-auto px-3 py-3" aria-label="Navigasi utama mobile">
+            <ul className="flex flex-col gap-1">
+              {NAV_ITEMS.map((item) => (
+                <li key={item.id}>
+                  <a
+                    href={sectionHref(item.id)}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      setMobileMenuOpen(false);
+                      onNavigate(item.id);
+                    }}
+                    className={`block rounded-xl px-3 py-2.5 text-sm font-medium ${
+                      activeSection === item.id ? 'bg-ink text-on-ink' : 'text-ink hover:bg-surface'
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      </div>
+    )}
+    </>
   );
 }

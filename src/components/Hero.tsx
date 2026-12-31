@@ -13,8 +13,8 @@ export function Hero() {
       <img
         src={BRAND_ASSETS.heroBase}
         alt="Editorial busana wanita kontemporer LOCAPOLA"
-        width={1350}
-        height={1688}
+        width={1122}
+        height={1402}
         fetchPriority="high"
         referrerPolicy="no-referrer"
         decoding="async"

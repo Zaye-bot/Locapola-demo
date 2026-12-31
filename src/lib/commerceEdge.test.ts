@@ -126,11 +126,10 @@ function makeProvider(
         { payment_type: 'va', channel_code: 'bca', display_name: 'BCA', min_amount: 10000, max_amount: 10000000, currency: 'IDR' },
       ]);
     }
-    if (url === 'https://api.rajaongkir.com/starter/cost') {
-      return Response.json({ rajaongkir: {
-        status: { code: 200 }, destination_details: { city_name: 'Semarang', postal_code: '50135' },
-        results: [{ costs: [{ code: 'jne', name: 'JNE', service: 'REG', description: 'Reguler', cost: [{ value: 10000, etd: '2' }] }] }],
-      } });
+    if (url === 'https://rajaongkir.komerce.id/api/v1/calculate/domestic-cost') {
+      return Response.json({ meta: { code: 200, status: 'success' }, data: [
+        { code: 'jne', name: 'JNE', service: 'REG', description: 'Reguler', cost: 10000, etd: '2' },
+      ] });
     }
     if (url.endsWith('/api/v1/user/payment/create')) {
       const response: RecordValue = { payment_id: 'pay-1', qr_string: 'qr-data', status: 'PENDING', ...createResponse };
@@ -162,7 +161,7 @@ async function loadCommerce(admin: FakeAdmin, providerFetch: typeof fetch) {
   const env: RecordValue = {
     SUPABASE_URL: 'https://example.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'server-key',
     KOMERCE_PAYMENT_API_KEY: 'provider-key', RAJAONGKIR_API_KEY: 'shipping-key',
-    SHIPPING_ORIGIN_CITY_ID: '399', KOMERCE_API_ENV: 'sandbox',
+    SHIPPING_ORIGIN_DESTINATION_ID: '31555', KOMERCE_API_ENV: 'sandbox',
   };
   const context: RecordValue = {
     Deno: { env: { get: (key: string) => env[key] } },

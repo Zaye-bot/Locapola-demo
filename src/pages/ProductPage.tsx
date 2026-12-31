@@ -262,7 +262,7 @@ export function ProductPage({
                 </div>
               </div>
 
-              <p className="text-sm leading-[1.75] text-foreground/80">
+              <p className="whitespace-pre-line text-sm leading-[1.75] text-foreground/80">
                 {product.description || product.deets}
               </p>
               <ProductMeta availability={activeAvailability} />

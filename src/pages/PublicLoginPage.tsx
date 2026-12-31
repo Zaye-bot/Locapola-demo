@@ -95,7 +95,13 @@ export default function PublicLoginPage() {
     setError(null);
     const { error: err } = await supabase.auth.signInWithOAuth({
       provider,
-      options: { redirectTo: window.location.origin + '/login' },
+      options: {
+        redirectTo: window.location.origin + '/login',
+        queryParams:
+          provider === 'google'
+            ? { prompt: 'select_account' }
+            : { auth_type: 'rerequest' },
+      },
     });
     if (err) setError(err.message);
   };

@@ -2,6 +2,7 @@ import { createDemoDataStore, type DemoDataStore } from '../data/demoData';
 import type {
   AdminSettings,
   AdminUser,
+  AdminRole,
   AdjustStockInput,
   AuditLogRecord,
   ContentBlock,
@@ -51,6 +52,8 @@ export interface AdminDataService {
   updateContent(id: string, title: string, body: string, actor: AdminUser, isPublished?: boolean): Promise<ContentBlock>;
   listShippingMethods(): Promise<ShippingMethod[]>;
   listAdmins(): Promise<AdminUser[]>;
+  createAdmin(input: { name: string; email: string; role?: AdminRole }, actor: AdminUser): Promise<AdminUser>;
+  addAdmin(input: { name: string; email: string; role?: AdminRole }, actor: AdminUser): Promise<AdminUser>;
   setAdminStatus(adminId: string, status: AdminUser['status'], actor: AdminUser): Promise<AdminUser>;
   listAuditLog(): Promise<AuditLogRecord[]>;
   getSettings(): Promise<AdminSettings>;
@@ -535,6 +538,32 @@ export class DemoAdminDataService implements AdminDataService {
 
   async listAdmins(): Promise<AdminUser[]> {
     return this.store.admins;
+  }
+
+  async createAdmin(input: { name: string; email: string; role?: AdminRole }, actor: AdminUser): Promise<AdminUser> {
+    this.assert(actor, 'canManageAdmins');
+    const name = input.name.trim();
+    const email = input.email.trim().toLowerCase();
+    if (!name || name.length > 80) throw new DomainError('Nama admin tidak valid.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new DomainError('Email admin tidak valid.');
+    if (this.store.admins.some((admin) => admin.email.toLowerCase() === email)) {
+      throw new DomainError('Email admin sudah terdaftar.');
+    }
+    const role: AdminRole = input.role === 'Owner' ? 'Owner' : 'Admin';
+    const admin: AdminUser = {
+      id: this.nextId('admin'),
+      name,
+      email,
+      role,
+      status: 'Active',
+    };
+    this.store.admins = [...this.store.admins, admin];
+    this.audit('admin.create', 'admin', admin.id, `Admin ${name} ditambahkan`, actor, { role });
+    return admin;
+  }
+
+  async addAdmin(input: { name: string; email: string; role?: AdminRole }, actor: AdminUser): Promise<AdminUser> {
+    return this.createAdmin(input, actor);
   }
 
   async setAdminStatus(adminId: string, status: AdminUser['status'], actor: AdminUser): Promise<AdminUser> {

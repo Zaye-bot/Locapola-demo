@@ -50,13 +50,4 @@ describe('Demo admin data fallback', () => {
     assert.equal((await service.listStockMovements()).length, movementCount + 1);
   });
 
-  it('requires a refund reference in both adapters', async () => {
-    const service = new DemoAdminDataService();
-    const returnCase = (await service.listReturns())[0];
-    await service.transitionOrderStatus(returnCase.orderId, 'Returned', owner);
-    await assert.rejects(
-      service.markRefundProcessed(returnCase.id, '  ', owner),
-      /Referensi refund wajib/i,
-    );
-  });
 });

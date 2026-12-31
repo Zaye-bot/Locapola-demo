@@ -1,4 +1,5 @@
 import type { ProductAvailability } from '../lib/inventory';
+import type { FitProduct } from '../fit/recommendation';
 
 export type CategoryFilter = 'All' | 'Tops' | 'Outerwear' | 'Bottoms';
 export type SortMode = 'featured' | 'price-asc' | 'price-desc' | 'newest';
@@ -52,6 +53,8 @@ export interface Product {
   hasPriceOverrides?: boolean;
   /** Exact active color/size rows when supplied by the live catalog. */
   variantOptions?: ProductVariantOption[];
+  /** Live Fit Assistant data when available; null marks no live row. */
+  fitProduct?: FitProduct | null;
 }
 
 export interface LookbookItem {
@@ -254,7 +257,7 @@ export const PRODUCTS: Product[] = [
     },
     deets: 'Tersedia S/M & L/XL',
     description:
-      'Viola Top adalah atasan harian dengan siluet kotak dan potongan rapi yang mudah dipadukan dengan celana lipit, rok, maupun outerwear. Tersedia dalam empat pilihan warna — Plaid Brown, Denim, Blue Stripe, dan Ivory. Ukuran S/M memiliki lingkar dada 100 cm dan panjang 60 cm, sedangkan L/XL memiliki lingkar dada 110 cm dan panjang 60 cm.',
+      'Viola Top\n\nBlouse dengan model peplum fitted yang memberikan siluet lebih ramping. Dilengkapi tali di bagian belakang yang bisa di-adjust sesuai bentuk badan, sehingga nyaman dipakai dan tetap terlihat rapi. Cocok untuk daily wear, kerja, hingga acara semi formal.\n\nSize S/M:\n- Lingkar dada: 100 cm\n- Panjang baju: 60 cm\n\nSize L/XL:\n- Lingkar dada: 110 cm\n- Panjang baju: 60 cm\n\nMaterial menurut warna:\n- Denim: soft jeans\n- Blue Stripe: cotton linen\n- Plaid Brown: cotton flannel\n- Ivory: soft jeans\n\nWajib video unboxing untuk klaim pengembalian apabila terdapat kerusakan pada produk.',
   },
   {
     id: 'aster-blouse',
@@ -289,16 +292,19 @@ export const PRODUCTS: Product[] = [
     },
     sizes: ['S-M', 'L-XL'],
     measurements: {
-      'S-M': 'LD 102 cm · Panjang 58 cm',
-      'L-XL': 'LD 110 cm · Panjang 60 cm',
+      'S-M': 'LD 102 cm · Ketiak 46 cm · Panjang 58 cm · Tangan 53 cm',
+      'L-XL': 'LD 110 cm · Ketiak 50 cm · Panjang 63 cm · Tangan 53 cm',
     },
     sizeTable: {
-      head: 'Size | Bust | Length',
-      rows: ['S-M | 102 cm | 58 cm', 'L-XL | 110 cm | 60 cm'],
+      head: 'Size | Bust | Armhole | Length | Sleeve',
+      rows: [
+        'S-M | 102 cm | 46 cm | 58 cm | 53 cm',
+        'L-XL | 110 cm | 50 cm | 63 cm | 53 cm',
+      ],
     },
     deets: 'Tersedia S-M & L-XL',
     description:
-      'Aster Blouse adalah blus berpotongan lembut yang nyaman dipakai untuk kegiatan santai hingga kerja sehari-hari. Tersedia dalam lima pilihan warna: Mahogany, Broken White, Baby Pink, Butter, dan Soft Blue. Ukuran S-M memiliki lingkar dada 102 cm dan panjang 58 cm, sedangkan L-XL memiliki lingkar dada 110 cm dan panjang 60 cm. Mudah dipadukan dengan celana lipit, rok, atau outerwear.',
+      'Aster Blouse (Lengan Panjang)\n\nBlouse peplum/pleated dengan kerah mandarin dan potongan fitted bergaya basic minimalis. Nyaman dipakai untuk sehari-hari maupun ke kantor.\n\nUkuran S-M:\n- Lingkar dada: 102 cm\n- Lingkar ketiak: 46 cm\n- Panjang baju: 58 cm\n- Panjang tangan: 53 cm\n\nUkuran L-XL:\n- Lingkar dada: 110 cm\n- Lingkar ketiak: 50 cm\n- Panjang baju: 63 cm\n- Panjang tangan: 53 cm\n\nMaterial: katun poplin & katun denim (khusus denim).\nKarakteristik: breathable, menyerap keringat, lembut, dan nyaman dipakai untuk sehari-hari.\n\nWajib video unboxing untuk klaim pengembalian apabila terdapat kerusakan pada produk.',
   },
   {
     id: 'polka-jacket',
@@ -336,7 +342,7 @@ export const PRODUCTS: Product[] = [
     },
     deets: 'One Size · LD 100 cm',
     description:
-      'Polka Jacket adalah outerwear bermotif polka dengan empat pilihan warna: dark choco, white-black, oat, dan hazelnut. Ukuran One Size dengan lingkar dada 100 cm dan panjang 50 cm. Potongannya pas untuk layering di atas blouse, tunik, atau atasan harian tanpa membuat tampilan terasa berat.',
+      'Polka Jacket\n\nOuterwear cropped high neck dengan motif polkadot. Cocok dipakai sebagai jaket casual untuk aktivitas harian hingga acara formal, mudah dipadukan dengan atasan maupun tunik.\n\nUkuran One Size:\n- Lingkar dada: 100 cm\n- Panjang baju: 50 cm\n\nWajib video unboxing untuk klaim pengembalian apabila terdapat kerusakan pada produk.',
   },
   {
     id: 'petal-blouse',
@@ -367,7 +373,7 @@ export const PRODUCTS: Product[] = [
     },
     deets: 'Tali samping dapat disesuaikan',
     description:
-      'Petal Blouse adalah blus ukuran One Size dengan tali samping yang dapat disesuaikan mengikuti bentuk tubuh. Tersedia dalam warna Mahogany, Black, dan Oat. Lingkar dada 100 cm dengan panjang 60 cm, nyaman dipakai untuk acara santai maupun sehari-hari.',
+      'Petal Blouse\n\nAtasan tali fitted asimetris dari linen dengan tali samping yang dapat disesuaikan mengikuti bentuk tubuh. Cocok sebagai summer top untuk acara santai maupun sehari-hari.\n\nUkuran One Size:\n- Lingkar dada: 100 cm\n- Panjang baju: 60 cm\n\nMaterial: linen.\n\nWajib video unboxing untuk klaim pengembalian apabila terdapat kerusakan pada produk.',
   },
   {
     id: 'ivy-pleats-pants',
@@ -411,7 +417,7 @@ export const PRODUCTS: Product[] = [
     },
     deets: 'Tersedia S/M & L/XL',
     description:
-      'Ivy Pleats Pants adalah celana dengan lipit depan yang menambah volume rapi pada siluet. Tersedia dalam empat pilihan warna: Ivory, Beige, Mahogany, dan Black. Ukuran S/M memiliki pinggang 66–72 cm, pinggul 94 cm, dan panjang 100 cm; ukuran L/XL memiliki pinggang 70–85 cm, pinggul 100 cm, dan panjang 100 cm.',
+      'Ivy Pleats Pants\n\nCelana dengan lipit depan yang menambah volume rapi pada siluet. Nyaman dipadukan dengan blouse, atasan, maupun outerwear.\n\nUkuran S/M:\n- Lingkar pinggang: 66–72 cm\n- Lingkar pinggul: 94 cm\n- Panjang celana: 100 cm\n\nUkuran L/XL:\n- Lingkar pinggang: 70–85 cm\n- Lingkar pinggul: 100 cm\n- Panjang celana: 100 cm\n\nWajib video unboxing untuk klaim pengembalian apabila terdapat kerusakan pada produk.',
   },
   {
     id: 'mariposa-oneset',
@@ -445,7 +451,7 @@ export const PRODUCTS: Product[] = [
     },
     deets: 'Top + Pants · Pinggang 60–85 cm · Panjang 95 cm',
     description:
-      'Mariposa Oneset adalah set atasan dan celana dalam satu paket dengan tiga pilihan warna: olive, nude, dan black. Tersedia ukuran S/M dan L/XL. Atasan memiliki bust fit to 115 cm, panjang 55–85 cm, dan lengan 51 cm, sedangkan celana memiliki pinggang 60–85 cm dan panjang 95 cm.',
+      'Mariposa Oneset\n\nSatu set atasan batwing dan celana dengan motif emboss kupu-kupu. Bahan jatuh, tebal tidak menerawang meskipun warna cerah, karakteristik lembut dan dingin. Sangat nyaman dipakai di hari raya.\n\nAtasan:\n- Lingkar dada: fit to 115 cm\n- Panjang: 55–85 cm\n- Panjang tangan: 51 cm\n- Lingkar ketiak: 50 cm\n\nCelana:\n- Lingkar pinggang: 60–85 cm (karet pinggang belakang)\n- Pinggul: 100 cm\n- Panjang: 95 cm\n\nMaterial: satin silk jacquard.\n*Toleransi ukuran 2-3 cm*\n\nWajib video unboxing untuk klaim pengembalian apabila terdapat kerusakan pada produk.',
   },
   {
     id: 'leody-oneset',
@@ -470,7 +476,7 @@ export const PRODUCTS: Product[] = [
     },
     deets: 'Top + Skirt · Pinggang 60–85 cm · Panjang 95 cm',
     description:
-      'Leody Oneset adalah set atasan dan rok dalam satu paket untuk tampilan serasi tanpa perlu repot memadukan. Tersedia ukuran S/M dengan bust 100 cm dan L/XL dengan bust 110 cm. Panjang atasan 55–85 cm dengan lengan 51 cm, serta rok dengan pinggang 60–85 cm dan panjang 95 cm.',
+      'Leody Oneset\n\nSet atasan dan rok dalam satu paket untuk tampilan serasi tanpa perlu repot memadukan. Nyaman dipakai untuk acara santai maupun semi formal.\n\nAtasan:\n- Lingkar dada S/M: 100 cm\n- Lingkar dada L/XL: 110 cm\n- Panjang: 55–85 cm\n- Panjang tangan: 51 cm\n- Lingkar ketiak: 50 cm\n\nRok:\n- Lingkar pinggang: 60–85 cm\n- Panjang: 95 cm\n\nWajib video unboxing untuk klaim pengembalian apabila terdapat kerusakan pada produk.',
   },
   {
     id: 'kenanga-tunik',
@@ -511,7 +517,7 @@ export const PRODUCTS: Product[] = [
     },
     deets: 'Tersedia S/M & L/XL',
     description:
-      'Kenanga Tunik adalah tunik berpotongan nyaman untuk aktivitas sehari-hari. Tersedia dalam empat warna: Sage Green, Soft Pink, Rose Pink, dan Ivory. Ukuran S/M memiliki bust 100 cm dan ukuran L/XL memiliki bust 110 cm, dengan panjang 55–85 cm dan lengan 51 cm.',
+      'Kenanga Tunik\n\nTunik dengan bordir bunga premium untuk tampilan kondangan dan Lebaran. Potongan nyaman untuk aktivitas sehari-hari maupun acara spesial.\n\nUkuran S/M:\n- Lingkar dada: 100 cm\n- Panjang: 55–85 cm\n- Panjang tangan: 51 cm\n- Lingkar ketiak: 50 cm\n\nUkuran L/XL:\n- Lingkar dada: 110 cm\n- Panjang: 55–85 cm\n- Panjang tangan: 51 cm\n- Lingkar ketiak: 50 cm\n\nWajib video unboxing untuk klaim pengembalian apabila terdapat kerusakan pada produk.',
   },
   {
     id: 'poppy-smock-top',
@@ -570,7 +576,7 @@ export const PRODUCTS: Product[] = [
     },
     deets: 'One Size · Bust stretch up to 120 cm',
     description:
-      'Poppy Smock Top hadir dalam delapan pilihan warna dan motif: Butter cream, Polka white, Gingham pinkbrown, Oat, Mahogany, Soft yellow (floral), Floral blue, dan Polka brown. Ukuran One Size dengan bust stretch hingga 120 cm dan panjang 58 cm, sehingga fleksibel untuk berbagai bentuk tubuh.',
+      'Poppy Smock Top\n\nAtasan peplum smock wanita untuk daily wear maupun summer top. Hadir dalam pilihan nuansa floral, polos, dan polkadot.\n\nUkuran One Size:\n- Lingkar dada: stretch up to 120 cm\n- Panjang baju: 58 cm\n\nWajib video unboxing untuk klaim pengembalian apabila terdapat kerusakan pada produk.',
   },
   {
     id: 'camelia-blouse',
@@ -601,7 +607,7 @@ export const PRODUCTS: Product[] = [
     },
     deets: 'One Size · Bust 120 cm',
     description:
-      'Camelia Blouse adalah blus berukuran One Size dengan lingkar dada 120 cm dan panjang 60 cm. Tersedia dalam warna Porcelain, Dusty Pink, dan Espresso. Siluetnya lapang dan mudah dipadukan untuk tampilan santai maupun acara setengah formal.',
+      'Camelia Blouse\n\nBlouse motif bunga yang elegan untuk acara kondangan, pesta, dan Lebaran Raya. Siluetnya lapang dan nyaman dipakai sepanjang hari.\n\nUkuran One Size:\n- Lingkar dada: 120 cm\n- Panjang baju: 60 cm\n\nWajib video unboxing untuk klaim pengembalian apabila terdapat kerusakan pada produk.',
   },
   {
     id: 'balloon-pants',
@@ -634,7 +640,7 @@ export const PRODUCTS: Product[] = [
     },
     deets: 'All Size (fit to XL) · Pinggang 66–100 cm',
     description:
-      'Balloon Pants adalah celana berpotongan balloon yang nyaman dengan pinggang 66–100 cm (fit to XL) dan panjang 100 cm. Tersedia dalam empat pilihan warna: ivory, mahogany, black, dan beige. Cocok dipadukan dengan blouse, tunik, maupun atasan harian.',
+      'Balloon Pants\n\nCelana berpotongan balloon yang nyaman dengan pinggang fleksibel hingga ukuran XL. Cocok dipadukan dengan blouse, tunik, maupun atasan harian.\n\nUkuran All Size:\n- Lingkar pinggang: 66–100 cm\n- Panjang celana: 100 cm\n\nWajib video unboxing untuk klaim pengembalian apabila terdapat kerusakan pada produk.',
   },
   {
     id: 'dahlia-oneset',
@@ -670,35 +676,70 @@ export const PRODUCTS: Product[] = [
     },
     deets: 'Top + Pants · Pinggang 66–72/70–85 cm · Panjang 100 cm',
     description:
-      'Dahlia Oneset adalah set atasan dan celana dengan empat pilihan warna: oat, cream, dark brown, dan brown. Ukuran S/M memiliki bust 100 cm, panjang atasan 60 cm, dan pinggang celana 66–72 cm. Ukuran L/XL memiliki bust 110 cm, panjang atasan 63 cm, dan pinggang celana 70–85 cm. Panjang celana 100 cm untuk kedua ukuran.',
+      'Dahlia Oneset\n\nSet atasan dan celana dalam satu paket untuk tampilan serasi. Tersedia dalam empat pilihan warna yang mudah dipadukan untuk acara santai maupun semi formal.\n\nAtasan & celana S/M:\n- Lingkar dada: 100 cm\n- Panjang atasan: 60 cm\n- Lingkar pinggang celana: 66–72 cm\n- Panjang celana: 100 cm\n\nAtasan & celana L/XL:\n- Lingkar dada: 110 cm\n- Panjang atasan: 63 cm\n- Lingkar pinggang celana: 70–85 cm\n- Panjang celana: 100 cm\n\nWajib video unboxing untuk klaim pengembalian apabila terdapat kerusakan pada produk.',
   },
 ];
 
 export const LOOKBOOK_ITEMS: LookbookItem[] = [
   {
     src: BRAND_ASSETS.heroBase,
-    cap: 'Gaya 01 — Viola Top',
-    productId: 'viola-top',
+    cap: 'Tiga padu padan LOCAPOLA',
+    productId: 'kenanga-tunik',
   },
   {
-    src: BRAND_ASSETS.heroCollage[1].src,
-    cap: 'Gaya 02 — Detail Polka Jacket',
+    src: '/images/locapola-polka-alt.jpg',
+    cap: 'Polka Jacket warna putih',
     productId: 'polka-jacket',
   },
   {
     src: '/images/locapola-ivy-pants.jpg',
-    cap: 'Gaya 03 — Ivy Pleats Pants',
+    cap: 'Ivy Pleated Pants tiga warna',
     productId: 'ivy-pleats-pants',
   },
   {
     src: '/images/locapola-aster.jpg',
-    cap: 'Gaya 04 — Aster Blouse warna Mahogany',
+    cap: 'Aster Blouse warna Mahogany',
     productId: 'aster-blouse',
   },
   {
-    src: '/images/locapola-petal-mahogany.jpg',
-    cap: 'Gaya 05 — Petal Blouse warna Mahogany',
+    src: '/images/locapola-petal-oat.jpg',
+    cap: 'Petal Blouse warna Oat',
     productId: 'petal-blouse',
+  },
+  {
+    src: '/images/locapola-campaign.jpg',
+    cap: 'Aster Blouse hitam di luar ruang',
+    productId: 'aster-blouse',
+  },
+  {
+    src: '/images/bottom.png',
+    cap: 'Padu padan dua warna',
+    productId: 'kenanga-tunik',
+  },
+  {
+    src: '/images/locapola-aster-alt.jpg',
+    cap: 'Aster Blouse warna Broken White',
+    productId: 'aster-blouse',
+  },
+  {
+    src: '/images/locapola-polka.jpg',
+    cap: 'Polka Jacket warna hitam',
+    productId: 'polka-jacket',
+  },
+  {
+    src: '/images/locapola-petal-black.jpg',
+    cap: 'Petal Blouse warna Dark Brown',
+    productId: 'petal-blouse',
+  },
+  {
+    src: '/images/asterblousefloralpinl.png',
+    cap: 'Aster Blouse motif floral',
+    productId: 'aster-blouse',
+  },
+  {
+    src: '/images/asterblousedenim.png',
+    cap: 'Aster Blouse warna Denim',
+    productId: 'aster-blouse',
   },
 ];
 
@@ -756,10 +797,8 @@ export const FILTER_TABS: { id: CategoryFilter; label: string }[] = [
 export const NAV_ITEMS = [
   { id: 'home', idx: '01', label: 'Beranda' },
   { id: 'shop', idx: '02', label: 'Katalog' },
-  { id: 'about', idx: '03', label: 'Tentang' },
-  { id: 'koleksi', idx: '04', label: 'Koleksi' },
-  { id: 'faq', idx: '05', label: 'FAQ' },
-  { id: 'contact', idx: '06', label: 'Kontak' },
+  { id: 'faq', idx: '03', label: 'FAQ' },
+  { id: 'contact', idx: '04', label: 'Kontak' },
 ] as const;
 
 export function formatRp(n: number): string {

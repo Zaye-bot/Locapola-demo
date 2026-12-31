@@ -100,7 +100,7 @@ export function ProductDetailModal({
               >
                 {activeProduct.name}
               </h2>
-              <p className="text-sm leading-[1.65] text-foreground/80">{activeProduct.description || activeProduct.deets}</p>
+              <p className="whitespace-pre-line text-sm leading-[1.65] text-foreground/80">{activeProduct.description || activeProduct.deets}</p>
               <ProductMeta availability={effectiveAvailability} />
               {selectionMissing ? (
                 <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">

@@ -15,6 +15,16 @@ export interface ShippingCity {
   postalCode: string;
 }
 
+export interface ShippingDestination {
+  id: string;
+  label: string;
+  subdistrict: string;
+  district: string;
+  city: string;
+  province: string;
+  postalCode: string;
+}
+
 export interface ShippingCost {
   courier: string;
   courierName: string;
@@ -124,6 +134,16 @@ export async function fetchShippingCities(province?: string): Promise<ShippingCi
     ...(province ? { province } : {}),
   });
   return result.cities;
+}
+
+export async function searchShippingDestinations(search: string): Promise<ShippingDestination[]> {
+  const query = search.trim();
+  if (query.length < 3) return [];
+  const result = await invoke<{ destinations: ShippingDestination[] }>('rajaongkir', {
+    action: 'search',
+    search: query,
+  });
+  return result.destinations;
 }
 
 export async function fetchShippingCosts(input: {
