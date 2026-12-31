@@ -4,7 +4,7 @@ Website e-commerce brand fashion wanita LOCAPOLA. Menampilkan katalog produk, de
 
 ## Latar Belakang
 
-LOCAPOLA adalah brand fashion wanita kontemporer yang menjual blus, atasan, outerwear, dan celana. Sebelumnya penjualan dilakukan lewat marketplace (Shopee, TikTok Shop) dan media sosial. Dari sana muncul tiga masalah utama.
+LOCAPOLA adalah brand fashion wanita kontemporer yang menjual blus, atasan, outerwear, dan celana. Sebelumnya penjualan dilakukan lewat marketplace (Shopee, TikTok Shop) dan media sosial. Dari sana muncul 2 masalah utama.
 
 ### 1. Produksi
 Miskomunikasi dengan pihak konveksi soal produksi baju, baik salah ukuran maupun salah cutting. Tidak ada sistem terpusat untuk mencatat spesifikasi ukuran dan pengukuran per produk.
